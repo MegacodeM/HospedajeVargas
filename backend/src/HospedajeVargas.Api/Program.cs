@@ -5,6 +5,12 @@ using HospedajeVargas.Api.Middleware;
 using Hv.BuildingBlocks.Time;
 using Hv.Reporting.Contracts;
 using Hv.Reporting.Infrastructure;
+using Hv.BuildingBlocks.Events;
+using HospedajeVargas.Api.Jobs;
+using Hv.Rooms.Infrastructure.Outbox;
+using Hv.Reservations.Infrastructure.Outbox;
+using Hv.Billing.Infrastructure.Outbox;
+using Hv.Website.Infrastructure.Outbox;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -18,12 +24,27 @@ builder.Services.AddSingleton<IClock>(new SystemClock(TimeProvider.System));
 if (!string.IsNullOrWhiteSpace(connectionString))
 {
     builder.Services.AddScoped(_ => new NpgsqlConnection(connectionString));
+    builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+    builder.Services.AddSingleton<OutboxStore>();
+    if (!migrate) builder.Services.AddHostedService<OutboxWorker>();
     builder.Services.AddScoped(provider => new ReportingDbContext(
         new DbContextOptionsBuilder<ReportingDbContext>()
             .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
                 options.MigrationsHistoryTable("__reporting_migrations", "reporting"))
             .Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<ReportingDbContext>());
+    builder.Services.AddScoped(provider => new RoomsOutboxDbContext(new DbContextOptionsBuilder<RoomsOutboxDbContext>()
+        .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__rooms_outbox_migrations", "rooms")).Options));
+    builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<RoomsOutboxDbContext>());
+    builder.Services.AddScoped(provider => new ReservationsOutboxDbContext(new DbContextOptionsBuilder<ReservationsOutboxDbContext>()
+        .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__reservations_outbox_migrations", "reservations")).Options));
+    builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<ReservationsOutboxDbContext>());
+    builder.Services.AddScoped(provider => new BillingOutboxDbContext(new DbContextOptionsBuilder<BillingOutboxDbContext>()
+        .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__billing_outbox_migrations", "billing")).Options));
+    builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<BillingOutboxDbContext>());
+    builder.Services.AddScoped(provider => new WebsiteOutboxDbContext(new DbContextOptionsBuilder<WebsiteOutboxDbContext>()
+        .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__website_outbox_migrations", "website")).Options));
+    builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<WebsiteOutboxDbContext>());
     builder.Services.AddScoped<IAuditWriter, AuditWriter>();
 }
 var app = builder.Build();

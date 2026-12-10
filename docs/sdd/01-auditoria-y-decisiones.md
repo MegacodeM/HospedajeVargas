@@ -96,6 +96,10 @@ El responsable autorizó ampliar T02 a `backend/src/HospedajeVargas.Api/Program.
 
 **T03, 10/12/2026:** el responsable aceptó el spike de T02 y aprobó su checkpoint; amplió el permiso provisional local de G-BASE a T03 y autorizó T03, su migración incremental únicamente en DB test aislada y la modificación de Api/Program.cs para composición. G-BASE sigue parcial; H-01/02/04 y confirmación académica pendientes; T04 no autorizada.
 
+**T04, 10/12/2026:** el responsable aceptó la revisión técnica de T03 y autorizó su checkpoint, amplió el permiso provisional local de G-BASE a T04 y autorizó exclusivamente Outbox/proyecciones con migraciones en DB test aislada. T05 y la validación académica siguen pendientes; Notifications y la caché completa corresponden a tareas posteriores.
+
+El responsable amplió T04 a `backend/src/HospedajeVargas.Api/Program.cs` para registrar migraciones y el procesamiento Outbox, sin autorizar T05 ni dependencias funcionales posteriores.
+
 ## 5. Evidencia de aprobación que debe entregar el estudiante
 
 Plantilla (no es aprobación efectiva):

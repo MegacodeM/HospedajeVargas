@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Hv.BuildingBlocks.Events;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace HospedajeVargas.Api.MigrationRunner;
 
@@ -12,6 +15,9 @@ public static class ReleaseMigrationRunner
         if (orderedContexts.Count == 0) throw new InvalidOperationException("No hay contextos de migración registrados.");
         if (orderedContexts.Any(context => !context.Database.GetMigrations().Any()))
             throw new InvalidOperationException("Hay contextos sin migraciones registradas; no se ejecutó ninguna migración.");
+        if (orderedContexts.Any(context => context is IOutboxMigrationContext &&
+            context.GetService<IMigrationsAssembly>().ModelSnapshot is null && context.Database.GetMigrations().Skip(1).Any()))
+            throw new InvalidOperationException("Las migraciones adicionales de Outbox requieren un snapshot EF revisado.");
         if (orderedContexts.Any(context => !ReferenceEquals(context.Database.GetDbConnection(), connection)))
             throw new InvalidOperationException("El migrador requiere una conexión dedicada compartida.");
         await connection.OpenAsync(cancellationToken);

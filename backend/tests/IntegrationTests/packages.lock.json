@@ -422,7 +422,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.Billing.Contracts": "[1.0.0, )",
-          "Hv.BuildingBlocks": "[1.0.0, )"
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.billing.contracts": {
@@ -478,7 +479,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.BuildingBlocks": "[1.0.0, )",
-          "Hv.Reservations.Contracts": "[1.0.0, )"
+          "Hv.Reservations.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.reservations.contracts": {
@@ -491,7 +493,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.BuildingBlocks": "[1.0.0, )",
-          "Hv.Rooms.Contracts": "[1.0.0, )"
+          "Hv.Rooms.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.rooms.contracts": {
@@ -504,7 +507,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.BuildingBlocks": "[1.0.0, )",
-          "Hv.Website.Contracts": "[1.0.0, )"
+          "Hv.Website.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.website.contracts": {
