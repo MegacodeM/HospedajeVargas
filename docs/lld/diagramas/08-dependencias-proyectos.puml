@@ -1,0 +1,61 @@
+@startuml
+title LLD-D08 - Dependencias fisicas de proyectos
+skinparam shadowing false
+skinparam componentStyle rectangle
+component "HospedajeVargas.Api" as api
+component "Hv.BuildingBlocks" as bb
+component "Hv.Identity" as IdentityImpl
+component "Hv.Identity.Contracts" as IdentityContract
+api --> IdentityImpl : composition
+api --> IdentityContract : orchestration
+IdentityImpl --> IdentityContract
+IdentityImpl --> bb
+IdentityContract --> bb
+component "Hv.Rooms" as RoomsImpl
+component "Hv.Rooms.Contracts" as RoomsContract
+api --> RoomsImpl : composition
+api --> RoomsContract : orchestration
+RoomsImpl --> RoomsContract
+RoomsImpl --> bb
+RoomsContract --> bb
+component "Hv.Reservations" as ReservationsImpl
+component "Hv.Reservations.Contracts" as ReservationsContract
+api --> ReservationsImpl : composition
+api --> ReservationsContract : orchestration
+ReservationsImpl --> ReservationsContract
+ReservationsImpl --> bb
+ReservationsContract --> bb
+component "Hv.Billing" as BillingImpl
+component "Hv.Billing.Contracts" as BillingContract
+api --> BillingImpl : composition
+api --> BillingContract : orchestration
+BillingImpl --> BillingContract
+BillingImpl --> bb
+BillingContract --> bb
+component "Hv.Notifications" as NotificationsImpl
+component "Hv.Notifications.Contracts" as NotificationsContract
+api --> NotificationsImpl : composition
+api --> NotificationsContract : orchestration
+NotificationsImpl --> NotificationsContract
+NotificationsImpl --> bb
+NotificationsContract --> bb
+component "Hv.Reporting" as ReportingImpl
+component "Hv.Reporting.Contracts" as ReportingContract
+api --> ReportingImpl : composition
+api --> ReportingContract : orchestration
+ReportingImpl --> ReportingContract
+ReportingImpl --> bb
+ReportingContract --> bb
+component "Hv.Website" as WebsiteImpl
+component "Hv.Website.Contracts" as WebsiteContract
+api --> WebsiteImpl : composition
+api --> WebsiteContract : orchestration
+WebsiteImpl --> WebsiteContract
+WebsiteImpl --> bb
+WebsiteContract --> bb
+api --> bb
+note bottom of api
+  No references between implementation projects.
+  One deployed API; internal contracts, not HTTP.
+end note
+@enduml

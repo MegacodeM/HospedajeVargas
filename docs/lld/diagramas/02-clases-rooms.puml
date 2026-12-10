@@ -1,0 +1,108 @@
+@startuml
+title LLD-D02 - Rooms: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Rooms.Contracts" {
+  interface IRoomsFacade
+}
+package "Rooms.Implementation" {
+  class RoomsDbContext <<Persistence>>
+  class RoomsApplication <<UseCases>>
+  class RoomType <<Aggregate>> {
+    Id: Guid
+    Name: string
+    Description: string
+    Capacity: int
+    Active: bool
+    Version: long
+    +Change()
+    +Deactivate()
+  }
+  class Room <<Aggregate>> {
+    Id: Guid
+    Number: string
+    TypeId: Guid
+    Capacity: int
+    Active: bool
+    Published: bool
+    Occupancy: enum
+    Cleaning: enum
+    PhotoId: Guid?
+    Version: long
+    +Publish()
+    +Retire()
+    +Occupy()
+    +ReleaseForCleaning()
+    +MarkCleaningStarted()
+    +MarkClean()
+  }
+  class CleaningTask <<Aggregate>> {
+    Id: Guid
+    RoomId: Guid
+    StayId: Guid
+    AssigneeId: Guid?
+    Status: enum
+    StartedAt: Instant?
+    CompletedAt: Instant?
+    Version: long
+    +Assign()
+    +Start()
+    +Complete()
+  }
+  class RoomIncident <<Aggregate>> {
+    Id: Guid
+    RoomId: Guid
+    TaskId: Guid?
+    Severity: enum
+    Description: string
+    ReporterId: Guid
+    OpenedAt: Instant
+    ResolvedAt: Instant?
+    +Report()
+    +Resolve()
+  }
+  class RoomBlock <<Entity>> {
+    Id: Guid
+    RoomId: Guid
+    IncidentId: Guid?
+    Kind: enum
+    StartDate: DateOnly
+    EndDate: DateOnly?
+    OpenedAt: Instant
+    ClosedAt: Instant?
+    +Plan()
+    +OpenCritical()
+    +Close()
+  }
+  class InventoryHistory <<Entity>> {
+    RoomId: Guid
+    EffectiveAt: Instant
+    Active: bool
+    Operability: enum
+    BlockId: Guid?
+    +Append()
+  }
+  class RoomPhoto <<Entity>> {
+    Id: Guid
+    RoomId: Guid
+    StorageKey: string
+    Version: long
+    +ReplaceReference()
+  }
+}
+RoomsApplication ..|> IRoomsFacade
+RoomsDbContext ..> RoomsApplication : implements persistence ports
+RoomType "1" -- "0..*" Room
+Room "1" -- "0..*" CleaningTask
+Room "1" -- "0..*" RoomIncident
+Room "1" -- "0..*" RoomBlock
+Room "1" -- "0..*" InventoryHistory
+Room "1" -- "0..*" RoomPhoto
+RoomIncident "0..1" -- "0..1" RoomBlock
+note bottom of RoomsApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

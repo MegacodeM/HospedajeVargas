@@ -1,0 +1,45 @@
+@startuml
+title Registro, login, autorización y logout / RF-001–003,005
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor Visitante as V
+actor Usuario as U
+boundary "Portal / panel" as UI
+participant Identity as I
+database PostgreSQL as DB
+V -> UI: Datos de registro
+UI -> I: Registrar CUSTOMER
+I -> DB: Validar correo único y persistir hash
+alt válido
+ DB --> I: Cuenta CUSTOMER creada
+ I --> UI: Registro exitoso; retorno interno
+else inválido o duplicado
+ I --> UI: Rechazo sin privilegios
+end
+U -> UI: Credenciales
+UI -> I: Autenticar cuenta activa
+I -> DB: Validar credenciales, estado y sesión
+alt válida
+ I --> UI: Sesión segura, ruta según rol
+ U -> UI: Solicitud protegida
+ UI -> I: Comprobar sesión, rol y recurso
+ alt autorizado
+  I --> UI: Permitir operación protegida
+ else no autorizado
+  I --> UI: 401 / 403 o 404 uniforme
+ end
+ U -> UI: Cerrar sesión
+ UI -> I: Revocar sesión
+ I -> DB: Persistir revocación compartida
+ I --> UI: Sesión cerrada
+else inválida
+ I --> UI: Mensaje genérico
+end
+@enduml

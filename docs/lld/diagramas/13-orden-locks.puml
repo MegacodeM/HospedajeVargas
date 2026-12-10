@@ -1,0 +1,28 @@
+@startuml
+title LLD-D13 - Orden de locks de escritura
+start
+:Discover affected IDs without locks;
+:Begin shared UoW;
+if (Account admin change?) then (yes)
+  :Lock admin singleton;
+endif
+:Lock accounts by ID; validate session;
+:Lock room types by ID;
+:Lock rooms by ID;
+:Lock reservations by ID;
+:Lock tasks, incidents, blocks, payments;
+:Lock policy/projection version and K;
+if (Discovered resources changed?) then (yes)
+  :Rollback and rediscover;
+  stop
+endif
+:Read effective UTC and revalidate;
+if (Valid transition?) then (yes)
+  :Apply local module writes;
+  :Audit, outbox and K result;
+  :Commit once;
+else (no)
+  :Rollback or commit only valid expiration;
+endif
+stop
+@enduml

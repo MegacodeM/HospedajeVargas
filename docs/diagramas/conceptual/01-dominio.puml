@@ -1,0 +1,55 @@
+@startuml
+title Modelo conceptual de dominio (no ER ni clases de implementación)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+hide methods
+hide attributes
+skinparam classAttributeIconSize 0
+class Cuenta
+class TipoHabitacion
+class Habitacion
+class Reserva
+class HuespedPrincipal
+class TarifaBase
+class TarifaFestiva
+class IntentoPago
+class ReversionSimulada
+class TareaLimpieza
+class Bloqueo
+class Incidencia
+class Aviso
+class RegistroAuditoria
+class ContenidoWeb
+class ImagenPublicada
+TipoHabitacion "1" -- "0..*" Habitacion
+TipoHabitacion "1" -- "0..*" TarifaBase : historia
+TipoHabitacion "1" -- "0..*" TarifaFestiva
+Habitacion "1" -- "0..*" Reserva : intervalo histórico
+Cuenta "0..1" -- "0..*" Reserva : dueño WEB
+Reserva "1" -- "1" HuespedPrincipal : datos mínimos
+Reserva "1" -- "0..*" IntentoPago
+IntentoPago "1" -- "0..1" ReversionSimulada
+Reserva "1" -- "0..1" TareaLimpieza : salida válida
+Habitacion "1" -- "0..*" TareaLimpieza
+Cuenta "0..1" -- "0..*" TareaLimpieza : trabajador asignado
+Habitacion "1" -- "0..*" Bloqueo
+Habitacion "1" -- "0..*" Incidencia
+Incidencia "0..1" -- "0..1" Bloqueo : crítica
+Cuenta "1" -- "0..*" Aviso : destinatario
+Cuenta "0..1" -- "0..*" RegistroAuditoria : actor
+ContenidoWeb "0..*" -- "0..*" ImagenPublicada : referencias
+Habitacion "0..*" -- "0..*" ImagenPublicada : referencias
+note right of Reserva
+Una habitación física por reserva.
+Dueño obligatorio solo WEB.
+Máximo un pago aprobado por reserva.
+No define FK, tablas ni cardinalidades físicas.
+end note
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+title LLD-D01 - Identity: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Identity.Contracts" {
+  interface IIdentityFacade
+}
+package "Identity.Implementation" {
+  class IdentityDbContext <<Persistence>>
+  class IdentityApplication <<UseCases>>
+  class UserAccount <<Aggregate>> {
+    Id: Guid
+    Name: string
+    NormalizedEmail: string
+    Role: Role
+    Active: bool
+    Version: long
+    +RegisterCustomer()
+    +ChangeStaffRole()
+    +Activate()
+    +Deactivate()
+    +UpdateProfile()
+  }
+  class Session <<Entity>> {
+    Id: Guid
+    UserId: Guid
+    CreatedAt: Instant
+    LastSeenAt: Instant
+    RevokedAt: Instant?
+    RoleVersion: long
+    +Validate()
+    +Touch()
+    +Revoke()
+  }
+  class Role <<Enum>> {
+    ADMIN
+    RECEPTIONIST
+    HOUSEKEEPING
+    CUSTOMER
+  }
+  class LoginThrottle <<Entity>> {
+    AccountKey: string
+    WindowStart: Instant
+    Failures: int
+    BlockedUntil: Instant?
+    +RegisterFailure()
+    +Reset()
+  }
+}
+IdentityApplication ..|> IIdentityFacade
+IdentityDbContext ..> IdentityApplication : implements persistence ports
+UserAccount "1" -- "0..*" Session
+UserAccount ..> Role
+note bottom of IdentityApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

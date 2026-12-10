@@ -1,0 +1,27 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D08 | Modelo físico reporting
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "reporting.audit_entries" as reporting_audit_entries {
+  * id : uuid <<PK>>
+    actor_id : uuid <<FK>>
+    role : varchar(20)
+    action : varchar(80)
+    resource_id : uuid
+    at : timestamptz
+    outcome : varchar(30)
+    correlation_id : varchar(100)
+    change_summary : jsonb
+}
+identity_users o|--o{ reporting_audit_entries : actor_id
+@enduml

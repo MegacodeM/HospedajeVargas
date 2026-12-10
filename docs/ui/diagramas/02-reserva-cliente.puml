@@ -1,0 +1,27 @@
+@startuml
+title UI-D02 - Cliente: buscar, reservar y pagar
+start
+:Buscar fechas EP-31;
+:Seleccionar y cotizar EP-47;
+if (Sesion CUSTOMER?) then (si)
+else (no)
+ :Login o registro y retorno;
+endif
+:Reconsultar cotizacion y politica;
+:Consentimiento explicito;
+:EP-33 con K;
+if (Conflicto?) then (si)
+ :Mostrar error y reconsultar;
+ stop
+endif
+:Mostrar pendiente y vencimiento;
+:EP-49 con K;
+if (APROBADO y CONFIRMADA?) then (si)
+ :Mostrar codigo y constancia demo;
+else (no)
+ :Reconsultar estado y vigencia;
+ :Reintento seguro si procede;
+endif
+:Mis reservas;
+stop
+@enduml

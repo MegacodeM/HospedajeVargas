@@ -1,0 +1,47 @@
+@startuml
+title Salida atómica y limpieza / RF-012,013,024; AT-X06,10
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Recepción / ADMIN" as U
+actor "Personal de limpieza" as L
+participant Reservations as R
+participant Rooms as H
+database PostgreSQL as DB
+participant Notifications as N
+U -> R: Registrar salida
+R -> DB: Serializar y validar CHECK_IN
+alt operación válida
+ R -> DB: FINALIZADA, salida UTC, liberar asignación
+ R -> H: Liberar ocupación y crear tarea en misma transacción
+ H -> DB: LIBRE, limpieza PENDIENTE, tarea única por estancia
+ alt todo persistido
+  R -> DB: Commit + evento durable
+  R --> U: Salida y tarea
+ else fallo antes de tarea/commit
+  R -> DB: Rollback total
+  R --> U: Fallo; reintento seguro
+ end
+else reintento idéntico ya finalizado
+ R --> U: Resultado original
+else estado inválido
+ R --> U: Rechazo
+end
+== Solo después de salida confirmada ==
+U -> H: Asignar pendiente a HOUSEKEEPING activo
+H -> DB: Validar y persistir asignación/evento
+DB --> N: Aviso deduplicable
+L -> H: Iniciar tarea propia
+H -> DB: Validar asignación y habitación libre; EN_LIMPIEZA
+L -> L: Limpieza física
+L -> H: Finalizar tarea propia iniciada
+H -> DB: COMPLETADA + LIMPIA; conservar bloqueos/evento
+H --> L: Resultado; operatividad independiente
+DB --> N: Aviso de fin
+@enduml

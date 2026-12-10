@@ -1,0 +1,30 @@
+@startuml
+title CU / MOD-07 Website
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+actor "Cliente o turista" as C
+actor "Visitante" as V
+rectangle "Hospedaje Vargas / Website" {
+  usecase "CU-036\nConsultar contenido público del hospedaje" as U36
+  usecase "CU-037\nEditar portada e información general" as U37
+  usecase "CU-038\nAdministrar servicios y contacto" as U38
+  usecase "CU-039\nAdministrar textos de políticas" as U39
+  usecase "CU-040\nAdministrar galería ampliada" as U40
+}
+C -- U36
+V -- U36
+A -- U37
+A -- U38
+A -- U39
+A -- U40
+
+@enduml

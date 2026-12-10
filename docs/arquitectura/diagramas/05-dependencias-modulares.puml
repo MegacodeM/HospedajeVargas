@@ -1,0 +1,59 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D05 | Dependencias lógicas de código (sin ciclos)
+top to bottom direction
+package "Host / API / composición" as H {
+ rectangle "Orquestador UoW" as O
+}
+package "Contratos públicos separados" as C {
+ rectangle "Identity.Contracts" as IC
+ rectangle "Rooms.Contracts" as RC
+ rectangle "Reservations.Contracts" as RSC
+ rectangle "Billing.Contracts" as BC
+ rectangle "Notifications.Contracts" as NC
+ rectangle "Reporting.Contracts" as PC
+ rectangle "Website.Contracts" as WC
+}
+package "Implementaciones propietarias (7 módulos)" as M {
+ rectangle Identity as I
+ rectangle Rooms as R
+ rectangle Reservations as RS
+ rectangle Billing as B
+ rectangle Notifications as N
+ rectangle Reporting as P
+ rectangle Website as W
+}
+rectangle "BuildingBlocks mínimos\nPuertos / reloj / transacción / eventos" as BB
+O --> IC
+O --> RC
+O --> RSC
+O --> BC
+O --> NC
+O --> PC
+O --> WC
+H ..> M : composición y registro DI
+I ..> IC : implementa
+R ..> RC
+RS ..> RSC
+B ..> BC
+N ..> NC
+P ..> PC
+W ..> WC
+M --> BB
+H --> BB
+note bottom of C
+  Contratos no dependen de implementaciones.
+  Domain no depende de EF, Redis, UI ni módulos ajenos.
+  Las dependencias físicas se cierran en LLD.
+end note
+@enduml

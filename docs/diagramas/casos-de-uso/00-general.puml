@@ -1,0 +1,64 @@
+@startuml
+title Vista general de capacidades (no reemplaza los CU detallados)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+actor "Recepcionista" as R
+actor "Personal de limpieza" as L
+actor "Cliente o turista" as C
+actor "Visitante" as V
+rectangle "Hospedaje Vargas" {
+usecase "Consultar portal y disponibilidad\nCU-010,016,027,036" as P
+usecase "Registro y sesión\nCU-001–003" as I
+usecase "Gestionar personal, inventario y tarifas\nCU-004,007–009,025–026" as G
+usecase "Reservar, pagar y cancelar\nCU-017–022,028–029" as B
+usecase "Recepción y asignación\nCU-011–012,023–024" as O
+usecase "Ejecutar limpieza\nCU-013" as LIM
+usecase "Registrar incidencias\nCU-014" as IN
+usecase "Gestionar mantenimiento y resolver incidencias\nCU-015" as MANT
+usecase "Perfil propio (P1)\nCU-006" as PERF
+usecase "Avisos propios\nCU-031" as N
+usecase "Contenido público\nCU-037–040" as W
+usecase "Reportes y auditoría\nCU-032–035" as T
+}
+A -- P
+R -- P
+C -- P
+V -- P
+A -- I
+R -- I
+L -- I
+C -- I
+V -- I
+A -- G
+A -- B
+R -- B
+C -- B
+A -- O
+R -- O
+L -- LIM
+A -- IN
+R -- IN
+L -- IN
+A -- MANT
+C -- PERF
+A -- N
+R -- N
+L -- N
+C -- N
+A -- W
+A -- T
+note bottom of B
+Vista agrupada: permisos exactos en CU y FL.
+CU-019,020 y 030 internos; CU-005 transversal.
+end note
+
+@enduml

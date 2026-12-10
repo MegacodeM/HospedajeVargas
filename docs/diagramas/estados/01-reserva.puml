@@ -1,0 +1,27 @@
+@startuml
+title Estado / reserva
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+[*] --> PENDIENTE : crear válida / asignar, +15 min
+PENDIENTE --> CONFIRMADA : pago aprobado [ahora < vence]
+PENDIENTE --> EXPIRADA : [ahora >= vence] / liberar
+PENDIENTE --> CANCELADA : [vigente y política] / liberar
+CONFIRMADA --> CANCELADA : cancelación, no-show o excepción ADMIN
+/ liberar y reversión simulada si aplica
+CONFIRMADA --> CHECK_IN : [fecha, horario y habitación preparada]
+CHECK_IN --> FINALIZADA : check-out atómico / tarea única
+EXPIRADA --> [*]
+CANCELADA --> [*]
+FINALIZADA --> [*]
+note right of CANCELADA
+NO_SHOW es motivo, no estado adicional.
+No se reactivan terminales.
+end note
+@enduml

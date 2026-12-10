@@ -1,0 +1,124 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D10 | Outbox por productor y consumo
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.outbox_deliveries" as rooms_outbox_deliveries {
+  * event_id : uuid <<PK>> <<FK>>
+  * consumer : varchar(60) <<PK>>
+    state : varchar(30)
+    attempts : integer
+    next_attempt_at : timestamptz
+    lease_owner : varchar(100)
+    lease_token : uuid
+    lease_until : timestamptz
+    last_error_code : varchar(80)
+    delivered_at : timestamptz
+}
+entity "rooms.outbox_events" as rooms_outbox_events {
+  * id : uuid <<PK>>
+    type : varchar(80)
+    schema_version : integer
+    occurred_at : timestamptz
+    resource_id : uuid
+    correlation_id : varchar(100)
+    payload : jsonb
+    recipient_ids : uuid[]
+}
+entity "reservations.outbox_deliveries" as reservations_outbox_deliveries {
+  * event_id : uuid <<PK>> <<FK>>
+  * consumer : varchar(60) <<PK>>
+    state : varchar(30)
+    attempts : integer
+    next_attempt_at : timestamptz
+    lease_owner : varchar(100)
+    lease_token : uuid
+    lease_until : timestamptz
+    last_error_code : varchar(80)
+    delivered_at : timestamptz
+}
+entity "reservations.outbox_events" as reservations_outbox_events {
+  * id : uuid <<PK>>
+    type : varchar(80)
+    schema_version : integer
+    occurred_at : timestamptz
+    resource_id : uuid
+    correlation_id : varchar(100)
+    payload : jsonb
+    recipient_ids : uuid[]
+}
+entity "billing.outbox_deliveries" as billing_outbox_deliveries {
+  * event_id : uuid <<PK>> <<FK>>
+  * consumer : varchar(60) <<PK>>
+    state : varchar(30)
+    attempts : integer
+    next_attempt_at : timestamptz
+    lease_owner : varchar(100)
+    lease_token : uuid
+    lease_until : timestamptz
+    last_error_code : varchar(80)
+    delivered_at : timestamptz
+}
+entity "billing.outbox_events" as billing_outbox_events {
+  * id : uuid <<PK>>
+    type : varchar(80)
+    schema_version : integer
+    occurred_at : timestamptz
+    resource_id : uuid
+    correlation_id : varchar(100)
+    payload : jsonb
+    recipient_ids : uuid[]
+}
+entity "notifications.consumed_events" as notifications_consumed_events {
+  * event_id : uuid <<PK>>
+  * consumer : varchar(60) <<PK>>
+    processed_at : timestamptz
+    outcome : varchar(30)
+}
+entity "notifications.notifications" as notifications_notifications {
+  * id : uuid <<PK>>
+    event_id : uuid
+    recipient_id : uuid <<FK>>
+    kind : varchar(60)
+    resource_id : uuid
+    message : varchar(500)
+    created_at : timestamptz
+    read_at : timestamptz
+}
+entity "website.outbox_deliveries" as website_outbox_deliveries {
+  * event_id : uuid <<PK>> <<FK>>
+  * consumer : varchar(60) <<PK>>
+    state : varchar(30)
+    attempts : integer
+    next_attempt_at : timestamptz
+    lease_owner : varchar(100)
+    lease_token : uuid
+    lease_until : timestamptz
+    last_error_code : varchar(80)
+    delivered_at : timestamptz
+}
+entity "website.outbox_events" as website_outbox_events {
+  * id : uuid <<PK>>
+    type : varchar(80)
+    schema_version : integer
+    occurred_at : timestamptz
+    resource_id : uuid
+    correlation_id : varchar(100)
+    payload : jsonb
+    recipient_ids : uuid[]
+}
+identity_users ||--o{ notifications_notifications : recipient_id
+rooms_outbox_events ||--o{ rooms_outbox_deliveries : event_id
+reservations_outbox_events ||--o{ reservations_outbox_deliveries : event_id
+billing_outbox_events ||--o{ billing_outbox_deliveries : event_id
+website_outbox_events ||--o{ website_outbox_deliveries : event_id
+@enduml

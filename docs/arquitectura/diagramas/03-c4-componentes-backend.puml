@@ -1,0 +1,57 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D03 | C4 nivel 3 - Componentes de una API
+top to bottom direction
+rectangle "Nginx / navegador\n<<Container externo a API>>" as N
+package "ASP.NET Core API <<Container Boundary>>" {
+ rectangle "Endpoints / autorización\n<<Component>>" as E
+ rectangle "Host / orquestador transversal\n<<Component>>\nComposición y UoW" as Host
+ rectangle "Identity\n<<Component>>\nRF-001..006" as I
+ rectangle "Rooms\n<<Component>>\nRF-007..015" as R
+ rectangle "Reservations\n<<Component>>\nRF-016..024" as Res
+ rectangle "Billing\n<<Component>>\nRF-025..029" as B
+ rectangle "Notifications\n<<Component>>\nRF-030..031" as No
+ rectangle "Reporting\n<<Component>>\nRF-032..035" as Rep
+ rectangle "Website\n<<Component>>\nRF-036..040" as W
+ rectangle "Hosted services\nExpiración + relay outbox" as Jobs
+ rectangle "Adaptadores de persistencia / media / cache\n<<Component técnico>>\nCada módulo escribe su esquema" as Infra
+}
+database "PostgreSQL" as DB
+database "Redis" as C
+folder "Media / claves (privadas por separado)" as F
+N --> E : REST
+E --> I : sesión y policy
+E --> Host : caso de uso autorizado
+Host --> I : contrato
+Host --> R : contrato
+Host --> Res : contrato
+Host --> B : contrato
+Host --> No : contrato
+Host --> Rep : contrato
+Host --> W : contrato
+Jobs --> Host : coordina expiración / consumo
+I --> Infra
+R --> Infra
+Res --> Infra
+B --> Infra
+No --> Infra
+Rep --> Infra
+W --> Infra
+Infra --> DB
+Infra --> C
+Infra --> F
+note bottom of Host
+  Llamadas locales; no RPC entre módulos.
+  Adaptadores y UoW no son un octavo módulo.
+end note
+@enduml

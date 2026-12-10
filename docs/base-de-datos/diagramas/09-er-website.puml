@@ -1,0 +1,81 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D09 | Modelo físico website
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "website.contact_info" as website_contact_info {
+  * id : smallint <<PK>>
+    email : varchar(254)
+    phone : varchar(30)
+    location_text : varchar(300)
+    version : bigint
+}
+entity "website.gallery_items" as website_gallery_items {
+  * id : uuid <<PK>>
+    media_id : uuid <<FK>>
+    caption : varchar(160)
+    position : integer
+    published : boolean
+    version : bigint
+}
+entity "website.media" as website_media {
+  * id : uuid <<PK>>
+    storage_key : varchar(255)
+    content_type : varchar(32)
+    width : integer
+    height : integer
+    byte_size : bigint
+    sha256 : bytea
+    created_at : timestamptz
+}
+entity "website.policies" as website_policies {
+  * version : varchar(60) <<PK>>
+    check_in_from : time(0)
+    check_out_by : time(0)
+    hold_minutes : smallint
+    cancellation_rule : varchar(40)
+    active : boolean
+    created_at : timestamptz
+}
+entity "website.policy_texts" as website_policy_texts {
+  * policy_version : varchar(60) <<PK>> <<FK>>
+  * revision : bigint <<PK>>
+    display_text : varchar(4000)
+    created_at : timestamptz
+    created_by : uuid <<FK>>
+}
+entity "website.projection_versions" as website_projection_versions {
+  * name : varchar(40) <<PK>>
+    version : bigint
+}
+entity "website.services" as website_services {
+  * id : uuid <<PK>>
+    name : varchar(120)
+    description : varchar(2000)
+    published : boolean
+    version : bigint
+}
+entity "website.site_settings" as website_site_settings {
+  * id : uuid <<PK>>
+    singleton : boolean
+    name : varchar(120)
+    title : varchar(160)
+    description : varchar(2000)
+    cover_id : uuid <<FK>>
+    demo : boolean
+    version : bigint
+}
+website_media o|--o{ website_site_settings : cover_id
+website_policies ||--o{ website_policy_texts : policy_version
+identity_users o|--o{ website_policy_texts : created_by
+website_media ||--o{ website_gallery_items : media_id
+@enduml

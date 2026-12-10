@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D07 | Check-out atómico entre módulos
+actor Recepcionista as U
+participant "Host / Reservations" as H
+participant Rooms as R
+participant Reporting as A
+database PostgreSQL as DB
+U -> H : Check-out de estancia iniciada (clave)
+H -> DB : BEGIN; control habitación / reserva
+H -> DB : Registrar salida UTC y FINALIZADA; liberar asignación
+H -> R : Liberar ocupación y crear tarea única
+R -> DB : LIBRE + limpieza PENDIENTE + tarea
+H -> A : Anexar auditoría
+A -> DB : Registrar resultado
+H -> DB : Outbox e idempotencia
+alt Todas las escrituras válidas
+ H -> DB : COMMIT
+ H --> U : Salida registrada, tarea no asignada
+else Falla cualquier escritura
+ H -> DB : ROLLBACK de todas
+ H --> U : Error, reintento seguro
+end
+note over R,DB
+  Una tarea por estancia; importe e historia intactos.
+  Notificación se consume después del commit.
+end note
+@enduml

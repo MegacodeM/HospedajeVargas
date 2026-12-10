@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D11 | Integración y despliegue continuo
+start
+:Commit y PR en GitHub;
+:Restore, build, lint y typecheck;
+:Unitarias, integración, arquitectura y E2E;
+if (CI aprobado?) then (sí)
+ :Construir imágenes identificadas por commit/digest;
+ if (Release autorizada e infraestructura lista?) then (sí)
+  :Backup y comprobar compatibilidad;
+  :Migrador único con lock persistente;
+  if (Migración exitosa?) then (sí)
+   :Actualizar servicios, health y smoke;
+   if (Smoke aprobado?) then (sí)
+    :Registrar versión, DNS/TLS/CDN y evidencias;
+   else (no)
+    :Detener y retornar release compatible;
+    :Escalar restauración DB solo si autorizada;
+   endif
+  else (no)
+   :Detener release; investigar sin rollback ciego;
+  endif
+ else (no)
+  :Registrar CD pendiente;
+ endif
+else (no)
+ :Bloquear CD y publicar resultados reales;
+endif
+stop
+@enduml

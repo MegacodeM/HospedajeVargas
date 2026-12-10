@@ -1,0 +1,126 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D04 | Modelo físico rooms
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.cleaning_tasks" as rooms_cleaning_tasks {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    stay_id : uuid <<FK>>
+    assignee_id : uuid <<FK>>
+    status : varchar(15)
+    created_at : timestamptz
+    assigned_at : timestamptz
+    assigned_by : uuid <<FK>>
+    started_at : timestamptz
+    completed_at : timestamptz
+    observations : varchar(2000)
+    version : bigint
+}
+entity "rooms.inventory_history" as rooms_inventory_history {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    effective_at : timestamptz
+    sequence : bigint
+    active : boolean
+    type_id : uuid <<FK>>
+    capacity : integer
+    operability_snapshot : varchar(20)
+    block_id : uuid <<FK>>
+}
+entity "rooms.projection_versions" as rooms_projection_versions {
+  * name : varchar(40) <<PK>>
+    version : bigint
+}
+entity "rooms.room_blocks" as rooms_room_blocks {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    incident_id : uuid <<FK>>
+    kind : varchar(15)
+    start_date : date
+    end_date : date
+    opened_at : timestamptz
+    opened_by : uuid <<FK>>
+    closed_at : timestamptz
+    closed_by : uuid <<FK>>
+    reason : varchar(500)
+    close_reason : varchar(500)
+}
+entity "rooms.room_incidents" as rooms_room_incidents {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    task_id : uuid <<FK>>
+    severity : varchar(10)
+    description : varchar(2000)
+    reporter_id : uuid <<FK>>
+    opened_at : timestamptz
+    resolved_at : timestamptz
+    resolved_by : uuid <<FK>>
+    resolution : varchar(500)
+    version : bigint
+}
+entity "rooms.room_photos" as rooms_room_photos {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    storage_key : varchar(255)
+    content_type : varchar(32)
+    width : integer
+    height : integer
+    byte_size : bigint
+    sha256 : bytea
+    created_at : timestamptz
+    retired_at : timestamptz
+    version : bigint
+}
+entity "rooms.room_types" as rooms_room_types {
+  * id : uuid <<PK>>
+    name : varchar(120)
+    normalized_name : varchar(120)
+    description : varchar(2000)
+    capacity : integer
+    active : boolean
+    version : bigint
+}
+entity "rooms.rooms" as rooms_rooms {
+  * id : uuid <<PK>>
+    number : varchar(20)
+    normalized_number : varchar(20)
+    type_id : uuid <<FK>>
+    capacity : integer
+    active : boolean
+    published : boolean
+    occupancy : varchar(10)
+    cleaning : varchar(15)
+    version : bigint
+    created_at : timestamptz
+}
+entity "reservations.stays" as reservations_stays {
+  id <<PK>>
+}
+rooms_room_types ||--o{ rooms_rooms : type_id
+rooms_rooms ||--o{ rooms_room_photos : room_id
+rooms_rooms ||--o{ rooms_inventory_history : room_id
+rooms_room_types ||--o{ rooms_inventory_history : type_id
+rooms_room_blocks o|--o{ rooms_inventory_history : block_id,room_id
+rooms_rooms ||--o{ rooms_cleaning_tasks : room_id
+reservations_stays ||--o{ rooms_cleaning_tasks : stay_id,room_id
+identity_users o|--o{ rooms_cleaning_tasks : assignee_id
+identity_users o|--o{ rooms_cleaning_tasks : assigned_by
+rooms_rooms ||--o{ rooms_room_incidents : room_id
+rooms_cleaning_tasks o|--o{ rooms_room_incidents : task_id,room_id
+identity_users ||--o{ rooms_room_incidents : reporter_id
+identity_users o|--o{ rooms_room_incidents : resolved_by
+rooms_rooms ||--o{ rooms_room_blocks : room_id
+rooms_room_incidents o|--o{ rooms_room_blocks : incident_id,room_id
+identity_users ||--o{ rooms_room_blocks : opened_by
+identity_users o|--o{ rooms_room_blocks : closed_by
+@enduml

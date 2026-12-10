@@ -1,0 +1,48 @@
+@startuml
+title Pago y expiración / RF-019,020,028; AT-X01,09
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Cliente dueño / recepción" as U
+participant Reservations as R
+participant Billing as B
+participant "Expirador interno" as E
+database PostgreSQL as DB
+participant Notifications as N
+U -> R: Solicitar pago simulado (clave)
+R -> DB: Transacción; serializar y revalidar estado/reloj
+alt resultado previo de misma clave y contenido
+ DB --> R: Resultado original
+ R --> U: Resultado previo sin duplicar
+else pendiente no vigente
+ R -> DB: Expirar si corresponde y liberar; commit
+ R --> U: No confirmar / buscar nueva reserva
+else pendiente vigente
+ R -> B: Simular con importe congelado
+ alt aprobado
+  B -> DB: Persistir pago único en transacción común
+  R -> DB: Confirmar y guardar evento durable; commit
+  R --> U: CONFIRMADA y constancia de prueba
+  DB --> N: Evento confirmado (entrega posterior)
+ else rechazado
+  B -> DB: Registrar intento rechazado; commit
+  R --> U: Reintento con nueva clave si vigente
+ end
+end
+E -> DB: Tarea periódica o bajo demanda; mismo control
+alt PENDIENTE y ahora >= vencimiento
+ E -> DB: EXPIRADA, liberar y registrar evento único; commit
+else ya procesada o vigente
+ DB --> E: Sin efecto duplicado
+end
+note over E,DB
+Carrera pago/expiración: validación bajo bloqueo; vencimiento inclusivo.
+Proceso normal cada <=60 s; TTL Redis no libera asignaciones.
+end note
+@enduml

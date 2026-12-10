@@ -1,0 +1,34 @@
+@startuml
+ title HV-2026 - Ciclo SDD propuesto por tarea
+ skinparam backgroundColor white
+ skinparam activity {
+ BackgroundColor #F7F5F6
+ BorderColor #800020
+ FontColor #20202A
+ }
+ start
+ :Abrir raiz del proyecto;
+ :P00 / T00: auditoria de solo lectura;
+ :Revisar DP, ADR y hallazgos;
+ if (Puerta y tarea aprobadas?) then (Si)
+   :Leer AGENTS, spec, plan y tarea activa;
+   :Proponer plan y archivos minimos;
+   if (Dependencias verificadas?) then (Si)
+     :Implementar solo tarea autorizada;
+     :Ejecutar pruebas aplicables;
+     if (Pruebas satisfactorias?) then (Si)
+       :Registrar evidencia, diff y STATUS;
+       :Revision humana / checkpoint;
+       :Solicitar siguiente tarea;
+     else (No)
+       :Registrar fallo o prueba pendiente;
+       :P-ERROR / P-FIX tras aprobacion;
+     endif
+   else (No)
+     :Registrar bloqueo de dependencia;
+   endif
+ else (No)
+   :Registrar decision pendiente sin escribir codigo;
+ endif
+ stop
+@enduml

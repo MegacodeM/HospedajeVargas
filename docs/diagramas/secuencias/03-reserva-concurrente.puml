@@ -1,0 +1,51 @@
+@startuml
+title Creación concurrente / RF-017,018; AT-X02,03,05
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Solicitante A" as A
+actor "Solicitante B" as B
+participant "Reservations réplica A" as RA
+participant "Reservations réplica B" as RB
+participant "Rooms / Billing (contratos)" as C
+database PostgreSQL as DB
+par solicitudes para la misma habitación y noches
+ A -> RA: Crear con clave A y precio aceptado
+else
+ B -> RB: Crear con clave B y precio aceptado
+end
+RA -> DB: Iniciar transacción y adquirir control de habitación
+RB -> DB: Solicitar mismo control (espera)
+RA -> C: Revalidar inventario, bloqueos y tarifa
+C --> RA: Datos vigentes
+RA -> DB: Expirar pendientes pertinentes; comprobar e insertar asignación
+alt A válida y sin solape
+ DB --> RA: Exclusión satisfecha
+ RA -> DB: Persistir PENDIENTE, precio y vencimiento; commit
+ RA --> A: Código de reserva y plazo
+ DB --> RB: Control liberado; revalidar
+ RB -> C: Revalidar inventario, bloqueos y tarifa
+ C --> RB: Datos vigentes
+ RB -> DB: Validar intervalo / intentar asignación
+ DB --> RB: Solape activo con A
+ RB -> DB: Rollback de creación
+ RB --> B: Conflicto 409 / alternativas
+else A inválida, precio cambiado o conflicto previo
+ RA -> DB: Rechazar creación; finalizar transacción
+ RA --> A: Rechazo o nueva cotización para consentimiento
+ DB --> RB: Control liberado; evaluar desde datos actuales
+ RB -> RB: Aplicar las mismas validaciones y exclusión
+ RB --> B: Resultado válido según estado (no éxito garantizado)
+end
+note over RA,RB
+Se ilustra A adquiriendo primero; el orden inverso es simétrico.
+Máximo un éxito para fechas solapadas si inicialmente era elegible.
+Misma clave y contenido retorna resultado previo; no Redis como autoridad.
+end note
+@enduml

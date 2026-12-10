@@ -1,0 +1,16 @@
+@startuml
+title UI-D05 - Administrador: editar contenido
+start
+:EP-59 configuracion actual;
+:Elegir seccion;
+:Editar texto o foto y previsualizar;
+:Enviar version leida y CSRF;
+if (Guardado correcto?) then (si)
+ :Reconsultar EP-59;
+ :Verificar EP-58 publico;
+else (no)
+ :Conservar anterior y mostrar error;
+ :Releer si conflicto de version;
+endif
+stop
+@enduml

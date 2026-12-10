@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D02 | C4 nivel 2 - Contenedores
+left to right direction
+actor "5 actores\n(según permisos)" as U
+rectangle "Cloudflare\n<<Infraestructura externa>>\nDNS / HTTPS / CDN" as Edge
+package "Hospedaje Vargas <<System Boundary>>" {
+ rectangle "SPA React + TypeScript\n<<Container: navegador>>\nPortal y paneles" as Web
+ rectangle "Nginx\n<<Infraestructura>>\nEstáticos y proxy /api" as N
+ rectangle "ASP.NET Core .NET 10\n<<Container: API>>\n7 módulos + jobs internos" as API
+ database "PostgreSQL 18\n<<Container: data store>>\n7 esquemas" as DB
+ database "Redis\n<<Container: cache>>\nSolo proyecciones públicas" as Cache
+ folder "Media persistente compartida\n<<Data store>>" as Media
+ folder "Claves Data Protection\n<<Data store privado>>" as Keys
+}
+U --> Web : usa
+Web --> Edge : HTTPS REST / estáticos
+Edge --> N : HTTPS origen
+N --> API : HTTP privado /api
+N --> Media : lectura pública RO
+API --> DB : Npgsql / EF Core
+API --> Cache : Cache-Aside
+API --> Media : publica archivo validado
+API --> Keys : protege cookie / CSRF
+note bottom of API
+  Una unidad desplegable lógica.
+  Réplicas se muestran en D04.
+end note
+@enduml

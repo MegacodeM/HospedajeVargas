@@ -1,0 +1,38 @@
+@startuml
+title Cancelación y no-show / RF-022,028; AT-X07,11
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Dueño / personal autorizado" as U
+participant Reservations as R
+participant Billing as B
+database PostgreSQL as DB
+participant Notifications as N
+U -> R: Solicitar cancelación / no-show y motivo si aplica
+R -> DB: Abrir transacción; serializar estado y vigencia
+alt pendiente vencida
+ R -> DB: EXPIRADA, liberar y guardar evento; commit
+ R --> U: No cancelar; ya expirada
+else política permite (RN-009)
+ opt pago aprobado
+  R -> B: Reversión de prueba única
+  B -> DB: Persistir reversión vinculada
+ end
+ R -> DB: CANCELADA, liberar, motivo e historial; commit
+ R --> U: Confirmar cancelación
+ DB --> N: Evento persistente
+else no permitido / estancia iniciada
+ R -> DB: Rollback de mutación
+ R --> U: Rechazo sin liberar
+end
+note over R,B
+No-show desde día siguiente, solo personal; excepción crítica ADMIN.
+No-show es motivo de CANCELADA. Pago concurrente usa mismo control.
+end note
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+title Estado / limpieza
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+state Seleccion <<choice>>
+[*] --> Seleccion : alta inicial ADMIN
+Seleccion --> LIMPIA : limpia
+Seleccion --> PENDIENTE : requiere limpieza
+LIMPIA --> PENDIENTE : check-out
+PENDIENTE --> EN_LIMPIEZA : inicio de tarea asignada
+EN_LIMPIEZA --> LIMPIA : finalización válida
+note right of LIMPIA
+Limpia no equivale a operativa ni libre.
+Alta inicial pendiente: ver hallazgo H-01.
+end note
+@enduml

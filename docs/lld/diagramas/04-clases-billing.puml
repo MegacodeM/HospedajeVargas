@@ -1,0 +1,71 @@
+@startuml
+title LLD-D04 - Billing: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Billing.Contracts" {
+  interface IBillingFacade
+}
+package "Billing.Implementation" {
+  class BillingDbContext <<Persistence>>
+  class BillingApplication <<UseCases>>
+  class BaseRate <<Aggregate>> {
+    Id: Guid
+    TypeId: Guid
+    Amount: Money
+    EffectiveAt: Instant
+    Version: long
+    +SetAmount()
+  }
+  class FestiveRate <<Aggregate>> {
+    Id: Guid
+    TypeId: Guid
+    Period: DateRange
+    Amount: Money
+    Active: bool
+    Version: long
+    +Set()
+    +Retire()
+  }
+  class PaymentAttempt <<Aggregate>> {
+    Id: Guid
+    ReservationId: Guid
+    Amount: Money
+    Status: enum
+    RecordedAt: Instant
+    Scenario: enum
+    +RecordApproved()
+    +RecordRejected()
+  }
+  class PaymentReversal <<Entity>> {
+    Id: Guid
+    PaymentId: Guid
+    ReservationId: Guid
+    Amount: Money
+    RecordedAt: Instant
+    ReasonCode: string
+    +CreateOnce()
+  }
+  class Quote <<Value_object>> {
+    RoomId: Guid
+    Period: DateRange
+    Guests: int
+    Nights: PriceNight[]
+    Total: Money
+    RateVersions: string
+    PolicyVersion: string
+    +Calculate()
+    +CompareAccepted()
+  }
+}
+BillingApplication ..|> IBillingFacade
+BillingDbContext ..> BillingApplication : implements persistence ports
+PaymentAttempt "1" -- "0..1" PaymentReversal
+Quote ..> BaseRate
+Quote ..> FestiveRate
+note bottom of BillingApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

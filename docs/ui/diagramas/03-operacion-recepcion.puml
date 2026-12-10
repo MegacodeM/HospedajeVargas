@@ -1,0 +1,24 @@
+@startuml
+title UI-D03 - Recepcion: estancia y limpieza
+start
+:Agenda EP-19;
+:Buscar o abrir reserva;
+:Ver detalle y pago demo;
+if (Reserva confirmada y cuarto preparado?) then (si)
+ :Verificar identidad fisica;
+ :EP-40 check-in con K;
+ :Estancia;
+ :EP-41 check-out con K;
+ if (Respuesta exitosa?) then (si)
+  :Abrir tarea generada EP-20;
+  :Asignar EP-21;
+  note right: Candidatos de recepcion
+pendientes UI-H01
+ else (no)
+  :Reconsultar sin crear otra tarea;
+ endif
+else (no)
+ :Informar impedimento;
+endif
+stop
+@enduml

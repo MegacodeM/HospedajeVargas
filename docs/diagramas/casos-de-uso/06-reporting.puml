@@ -1,0 +1,28 @@
+@startuml
+title CU / MOD-06 Reporting
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+rectangle "Hospedaje Vargas / Reporting" {
+  usecase "CU-032\nReportar ocupación por periodo" as U32
+  usecase "CU-033\nReportar ingresos simulados" as U33
+  usecase "CU-034\nReportar reservas por estado y canal" as U34
+  usecase "CU-035\nRegistrar y consultar auditoría" as U35
+}
+A -- U32
+A -- U33
+A -- U34
+A -- U35
+note right of U35
+Registro interno de eventos; consulta solo ADMIN.
+end note
+
+@enduml

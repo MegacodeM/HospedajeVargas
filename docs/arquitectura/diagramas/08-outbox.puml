@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D08 | Eventos persistentes y deduplicación
+participant "Productor (módulo dueño)" as P
+database "PostgreSQL\nOutbox de productor" as DB
+participant "Relay (réplica A o B)" as R
+participant Notifications as N
+participant "Invalidación Redis\n(si aplica)" as C
+P -> DB : Transacción negocio + evento + auditoría
+P -> DB : Commit
+loop Lote pendiente y lease reclamable
+ R -> DB : Reclamar lease, commit corto
+ DB --> R : Envelope mínimo + consumidor
+ alt Destino Notifications
+  R -> N : Entregar evento
+  N -> DB : Insertar por (evento,destinatario) único
+ else Destino cache
+  R -> C : Invalidar claves antiguas (idempotente)
+ end
+ alt Entrega exitosa
+  R -> DB : Confirmar progreso de consumidor
+ else Fallo o crash
+  note over R,DB : Lease vence; reintento con backoff y alerta
+ end
+end
+note over DB
+  No se pierde negocio confirmado por fallo del aviso.
+  Transporte al menos una vez; efecto deduplicado.
+end note
+@enduml

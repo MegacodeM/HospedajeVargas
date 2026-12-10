@@ -1,0 +1,32 @@
+@startuml
+title LLD-D12 - Outbox lease y deduplicacion
+participant Producer as P
+participant "Relay replica A/B" as R
+participant Notifications as N
+participant CacheInvalidation as C
+database PostgreSQL as DB
+collections Redis
+P -> DB: business + audit + envelope + deliveries
+P -> DB: commit
+R -> DB: claim ready delivery SKIP LOCKED
+R -> DB: set lease token; commit claim
+alt Notifications
+  R -> N: event + recipients
+  N -> DB: consumer transaction: unique event/recipient
+  N -> DB: commit dedupe + notice
+  N --> R: success (or already consumed)
+else CacheInvalidation
+  R -> C: versions and old keys
+  C -> Redis: delete known old keys
+  C --> R: success or failure
+end
+alt success and lease token still valid
+  R -> DB: mark delivery complete
+else failure / expired lease
+  R -> DB: schedule retry or recover after lease
+end
+note bottom of DB
+  At-least-once delivery; not exactly-once transport.
+  Business commit is never undone by notification failure.
+end note
+@enduml

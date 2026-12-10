@@ -1,0 +1,34 @@
+@startuml
+title Ingreso / RF-023; AT-X04
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Recepción / ADMIN" as U
+participant Reservations as R
+participant Rooms as H
+database PostgreSQL as DB
+U -> U: Verificar físicamente identidad y llegada
+U -> R: Registrar ingreso (clave)
+R -> DB: Serializar habitación y reserva; revalidar
+R -> H: Verificar ocupación, limpieza y bloqueos
+H -> DB: Consultar estado vigente
+H --> R: Dimensiones y bloqueos
+alt CONFIRMADA, fecha local de llegada y 14:00–23:59, preparada
+ R -> DB: Registrar ingreso UTC único y CHECK_IN
+ R -> H: Actualizar ocupación en transacción común
+ H -> DB: OCUPADA; persistir
+ R -> DB: Commit
+ R --> U: Ingreso registrado
+else ya ingresada con mismo intento
+ R --> U: Resultado original sin cambiar marca
+else condición no satisfecha
+ R -> DB: Rollback
+ R --> U: Rechazar y mostrar impedimento
+end
+@enduml

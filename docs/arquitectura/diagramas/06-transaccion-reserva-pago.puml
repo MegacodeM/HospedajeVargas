@@ -1,0 +1,60 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D06 | Reserva y pago - transacciones locales
+actor Cliente as U
+participant "Host / Reservations" as H
+participant Rooms as R
+participant Billing as B
+participant Reporting as A
+database PostgreSQL as DB
+U -> H : Solicitar reserva con cotización aceptada y clave
+H -> DB : BEGIN / control por habitación vía Rooms
+H -> R : Revalidar inventario y bloqueos
+R -> DB : Leer bajo control
+H -> DB : Expirar pendientes pertinentes
+H -> B : Revalidar cotización
+B -> DB : Leer tarifa coherente
+alt Precio cambió o conflicto / no elegible
+ H -> DB : Revertir creación; persistir expiración separada si procede
+ H --> U : Rechazo / nueva cotización
+else Asignación elegible
+ H -> DB : Insertar PENDIENTE + rango con exclusión GiST
+ H -> A : Auditoría en la misma transacción
+ A -> DB : Anexar registro
+ H -> DB : Guardar idempotencia y commit
+ H --> U : Código y vencimiento
+end
+U -> H : Pago SIMULADO (nueva transacción)
+H -> DB : BEGIN; control habitación/reserva, revalidar reloj UTC
+alt now >= vence o estado no elegible
+ H -> DB : Expirar si corresponde; commit de transición
+ H --> U : No confirmar (conflicto)
+else Pendiente vigente
+ H -> B : Registrar intento con importe congelado
+ B -> DB : Escribir pago (unicidad)
+ alt Aprobado
+  H -> DB : CONFIRMADA + outbox + idempotencia
+  H -> A : Auditoría misma transacción
+  H -> DB : COMMIT
+  H --> U : Confirmada
+ else Rechazado
+  H -> DB : Commit intento/auditoría sin extender vencimiento
+  H --> U : Reintentar mientras vigente
+ end
+end
+note over H,DB
+  Ante fallo transaccional: rollback completo.
+  Repetición autorizada de misma clave retorna efecto original.
+  El commit del rechazo por expiración no crea pago.
+end note
+@enduml

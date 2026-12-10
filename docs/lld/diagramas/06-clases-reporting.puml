@@ -1,0 +1,60 @@
+@startuml
+title LLD-D06 - Reporting: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Reporting.Contracts" {
+  interface IReportingFacade
+}
+package "Reporting.Implementation" {
+  class ReportingDbContext <<Persistence>>
+  class ReportingApplication <<UseCases>>
+  class AuditEntry <<Entity>> {
+    Id: Guid
+    ActorId: Guid?
+    Role: string
+    Action: string
+    ResourceId: Guid?
+    At: Instant
+    Outcome: enum
+    CorrelationId: string
+    +Append()
+  }
+  class OccupancyReport <<Read_model>> {
+    From: DateOnly
+    To: DateOnly
+    Occupied: int
+    Eligible: int
+    Percentage: decimal?
+    AsOf: Instant
+    +Calculate()
+  }
+  class RevenueReport <<Read_model>> {
+    From: DateOnly
+    To: DateOnly
+    Gross: Money
+    Reversed: Money
+    Net: decimal
+    AsOf: Instant
+    +Calculate()
+  }
+  class ReservationReport <<Read_model>> {
+    From: DateOnly
+    To: DateOnly
+    Groups: CountByStatusChannel[]
+    AsOf: Instant
+    +Calculate()
+  }
+}
+ReportingApplication ..|> IReportingFacade
+ReportingDbContext ..> ReportingApplication : implements persistence ports
+ReportingApplication ..> AuditEntry
+ReportingApplication ..> OccupancyReport
+ReportingApplication ..> RevenueReport
+ReportingApplication ..> ReservationReport
+note bottom of ReportingApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

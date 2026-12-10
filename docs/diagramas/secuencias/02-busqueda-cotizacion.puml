@@ -1,0 +1,36 @@
+@startuml
+title Disponibilidad y cotización / RF-010,016,027
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Visitante / cliente / personal" as U
+boundary UI
+participant Reservations as R
+participant Rooms as H
+participant Billing as B
+database PostgreSQL as DB
+U -> UI: Fechas y huéspedes
+UI -> R: Buscar
+R -> R: Validar fechas y canal
+R -> H: Capacidad, publicación y bloqueos
+H -> DB: Leer inventario y bloqueos
+DB --> H: Datos autorizados
+H --> R: Elegibles por inventario
+R -> DB: Consultar intervalos activos y ocupación pertinente
+DB --> R: Disponibles por fechas
+R -> B: Cotizar por tipo y noches
+B -> DB: Leer tarifas base/festivas
+B --> R: Desglose decimal PEN
+R --> UI: Resultados y precio revalidable
+UI --> U: Mostrar opciones (sin bloqueo)
+note over R,DB
+Redis no decide disponibilidad ni precio final.
+Las pendientes vencidas se consideran lógicamente liberables.
+end note
+@enduml

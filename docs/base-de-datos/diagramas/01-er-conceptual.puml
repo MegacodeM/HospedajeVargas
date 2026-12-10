@@ -1,0 +1,48 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D01 | Modelo conceptual (simplificado)
+entity "Cuenta" as UserAccount
+entity "Tipo" as RoomType
+entity "Habitación" as Room
+entity "Reserva" as Reservation
+entity "Asignación" as Allocation
+entity "Estancia" as Stay
+entity "Tarea limpieza" as CleaningTask
+entity "Incidencia" as Incident
+entity "Bloqueo" as Block
+entity "Pago simulado" as Payment
+entity "Reversión" as Reversal
+entity "Tarifa versionada" as Rate
+entity "Política inmutable" as Policy
+entity "Notificación" as Notification
+entity "Auditoría" as Audit
+entity "Contenido público" as Website
+UserAccount "0..1" -- "0..*" Reservation : dueño (web)
+RoomType "1" -- "0..*" Room
+Room "1" -- "0..*" Reservation
+Reservation "1" -- "1" Allocation
+Reservation "1" -- "0..1" Stay
+Stay "1" -- "0..1" CleaningTask
+Room "1" -- "0..*" Incident
+Incident "1" -- "0..1" Block
+Room "1" -- "0..*" Block
+Reservation "1" -- "0..*" Payment
+Payment "1" -- "0..1" Reversal
+RoomType "1" -- "0..*" Rate
+Policy "1" -- "0..*" Reservation
+UserAccount "1" -- "0..*" Notification
+UserAccount "1" -- "0..*" Audit
+Website "1" -- "0..*" Policy
+note bottom of Allocation
+Una asignación física por reserva;
+no se solapa si activa.
+end note
+@enduml

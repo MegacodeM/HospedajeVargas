@@ -1,0 +1,58 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D04 | Despliegue objetivo - VPS único
+top to bottom direction
+actor "Usuarios / navegador" as U
+cloud "Cloudflare\nDNS, CDN, TLS" as CF
+cloud "GitHub Actions\nCI/CD autorizado" as CI
+node "VPS autorizado (por confirmar)" as VPS {
+ frame "Docker Compose - red edge" {
+  node "Nginx\n443 / 80 redirección\nBuild SPA" as NG
+  node "api-1\nASP.NET Core\n7 módulos" as A1
+  node "api-2\nASP.NET Core\n7 módulos" as A2
+ }
+ frame "Red data privada" {
+  database "postgres\n5432 interno" as PG
+  database "redis\n6379 interno" as RD
+  node "migrate\nJob único por release" as MG
+ }
+ folder "postgres_data" as PV
+ folder "media compartida" as MV
+ folder "keys privadas API" as KV
+}
+folder "Backup externo restringido\nDB + media + claves" as BK
+U --> CF : HTTPS
+CF --> NG : HTTPS Full (strict)
+NG --> A1 : /api
+NG --> A2 : /api
+A1 --> PG : SQL
+A2 --> PG : SQL
+A1 --> RD
+A2 --> RD
+MG --> PG : migración única
+PG --> PV
+A1 --> MV : RW
+A2 --> MV : RW
+NG --> MV : RO pública
+A1 --> KV : RW
+A2 --> KV : RW
+CI --> VPS : despliegue por canal autorizado
+PV --> BK : copia consistente
+MV --> BK : copia consistente
+KV --> BK : copia protegida
+note bottom of VPS
+  Ambas API pertenecen a edge y data.
+  Nginx no accede a red data.
+  No HA real: VPS/DB son puntos únicos de fallo.
+end note
+@enduml

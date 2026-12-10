@@ -1,0 +1,71 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D06 | Modelo físico billing
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.room_types" as rooms_room_types {
+  id <<PK>>
+}
+entity "reservations.reservations" as reservations_reservations {
+  id <<PK>>
+}
+entity "billing.base_rates" as billing_base_rates {
+  * id : uuid <<PK>>
+    type_id : uuid <<FK>>
+    amount : numeric(12,2)
+    effective_at : timestamptz
+    retired_at : timestamptz
+    version : bigint
+}
+entity "billing.festive_rates" as billing_festive_rates {
+  * id : uuid <<PK>>
+    series_id : uuid
+    type_id : uuid <<FK>>
+    period : daterange
+    amount : numeric(12,2)
+    active : boolean
+    version : bigint
+    effective_at : timestamptz
+    retired_at : timestamptz
+}
+entity "billing.payment_attempts" as billing_payment_attempts {
+  * id : uuid <<PK>>
+    reservation_id : uuid <<FK>>
+    amount : numeric(12,2) <<FK>>
+    currency : char(3) <<FK>>
+    status : varchar(10)
+    scenario : varchar(20)
+    recorded_at : timestamptz
+    recorded_by : uuid <<FK>>
+}
+entity "billing.payment_reversals" as billing_payment_reversals {
+  * id : uuid <<PK>>
+    payment_id : uuid <<FK>>
+    reservation_id : uuid <<FK>>
+    amount : numeric(12,2) <<FK>>
+    currency : char(3) <<FK>>
+    payment_status : varchar(10) <<FK>>
+    recorded_at : timestamptz
+    reason_code : varchar(60)
+    recorded_by : uuid <<FK>>
+}
+entity "billing.projection_versions" as billing_projection_versions {
+  * name : varchar(40) <<PK>>
+    version : bigint
+}
+rooms_room_types ||--o{ billing_base_rates : type_id
+rooms_room_types ||--o{ billing_festive_rates : type_id
+reservations_reservations ||--o{ billing_payment_attempts : reservation_id,amount,currency
+identity_users ||--o{ billing_payment_attempts : recorded_by
+billing_payment_attempts ||--o{ billing_payment_reversals : payment_id,reservation_id,amount,currency,payment_status
+identity_users ||--o{ billing_payment_reversals : recorded_by
+@enduml

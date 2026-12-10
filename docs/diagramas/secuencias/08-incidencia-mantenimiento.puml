@@ -1,0 +1,43 @@
+@startuml
+title Bloqueos y reservas existentes / RF-014,015; AT-X05
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+actor "Personal autorizado" as U
+actor ADMIN as A
+participant Rooms as H
+participant Reservations as R
+database PostgreSQL as DB
+U -> H: Registrar incidencia (propia si limpieza)
+H -> DB: Serializar habitación y validar permisos
+alt CRITICA
+ H -> DB: Persistir bloqueo inmediato abierto
+ H -> R: Identificar compromisos afectados
+ R -> DB: Consultar asignaciones activas
+ R --> H: Reservas afectadas, sin cancelar
+ H -> DB: Persistir incidencia y evento; commit
+else NORMAL
+ H -> DB: Registrar incidencia sin bloqueo crítico; commit
+end
+A -> H: Planificar mantenimiento o resolver incidencia
+H -> DB: Serializar habitación
+alt planificado intersecta asignación activa
+ H --> A: Rechazar planificado
+else resolución tras verificación física
+ H -> DB: Cerrar bloqueo con marca UTC; conservar historia
+ H --> A: Derivar estado de bloqueos restantes
+else planificado válido
+ H -> DB: Guardar intervalo [inicio,fin)
+ H --> A: Mantenimiento registrado
+end
+note over H,R
+Creación de reserva comparte serialización; no eliminar compromisos previos.
+ADMIN puede aplicar excepción de RN-009 antes de ingreso.
+end note
+@enduml

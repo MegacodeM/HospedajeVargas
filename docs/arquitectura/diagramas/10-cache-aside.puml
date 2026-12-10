@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D10 | Redis público con versión autoritativa
+actor Visitante as U
+participant "API / Website o Rooms" as A
+database PostgreSQL as DB
+database Redis as R
+participant "ADMIN / otro backend" as M
+U -> A : Leer proyección pública
+A -> DB : Consultar versión autoritativa
+DB --> A : versión v
+A -> R : GET clave pública con versión v
+alt Hit
+ R --> A : Proyección v
+else Miss o Redis caído
+ A -> DB : Leer snapshot coherente de versión y datos
+ DB --> A : Proyección v2
+ A -> R : SET versión v2 con TTL (si disponible)
+end
+A --> U : Contenido público (no disponibilidad final)
+M -> DB : Editar contenido + nueva versión + outbox; commit
+M -> R : Invalidar versión antigua después del commit
+note over DB,R
+  Un lector tardío de v no repuebla v2.
+  Fallo de invalidación: reintento y TTL.
+  Búsqueda / reserva / permisos siempre PostgreSQL.
+end note
+@enduml

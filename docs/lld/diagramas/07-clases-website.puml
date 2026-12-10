@@ -1,0 +1,78 @@
+@startuml
+title LLD-D07 - Website: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Website.Contracts" {
+  interface IWebsiteFacade
+}
+package "Website.Implementation" {
+  class WebsiteDbContext <<Persistence>>
+  class WebsiteApplication <<UseCases>>
+  class SiteSettings <<Aggregate>> {
+    Id: Guid
+    Name: string
+    Title: string
+    Description: string
+    CoverId: Guid?
+    Demo: bool
+    Version: long
+    +UpdateGeneral()
+    +ReplaceCover()
+  }
+  class ServiceItem <<Aggregate>> {
+    Id: Guid
+    Name: string
+    Description: string
+    Published: bool
+    Version: long
+    +Update()
+    +SetPublication()
+  }
+  class ContactInfo <<Aggregate>> {
+    Id: Guid
+    Email: string?
+    Phone: string?
+    LocationText: string
+    Version: long
+    +Update()
+  }
+  class PolicyText <<Aggregate>> {
+    PolicyVersion: string
+    DisplayText: string
+    Revision: long
+    +UpdateComplementaryText()
+  }
+  class GalleryItem <<Aggregate_P1>> {
+    Id: Guid
+    MediaId: Guid
+    Caption: string
+    Position: int
+    Published: bool
+    Version: long
+    +Update()
+    +Reorder()
+    +Withdraw()
+  }
+  class WebsiteMedia <<Entity>> {
+    Id: Guid
+    StorageKey: string
+    ContentType: string
+    Width: int
+    Height: int
+    +RegisterReference()
+  }
+}
+WebsiteApplication ..|> IWebsiteFacade
+WebsiteDbContext ..> WebsiteApplication : implements persistence ports
+SiteSettings "0..1" -- "0..1" WebsiteMedia : cover
+GalleryItem "0..*" -- "1" WebsiteMedia
+SiteSettings ..> ContactInfo
+SiteSettings ..> PolicyText
+SiteSettings ..> ServiceItem
+note bottom of WebsiteApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

@@ -1,0 +1,77 @@
+@startuml
+title TO-BE / ciclo hotelero propuesto
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+|Cliente o visitante|
+start
+if (Canal WEB?) then (sí)
+  :Buscar, seleccionar y autenticar CUSTOMER;
+else (presencial / telefónico)
+  |Recepcionista|
+  :Registrar datos mínimos del tercero;
+endif
+|Sistema modular|
+:Validar fechas, precio y disponibilidad PostgreSQL;
+if (Aceptación y asignación válida?) then (sí)
+  :Crear PENDIENTE y bloquear 15 minutos;
+  repeat
+    |Cliente o visitante|
+    :Cliente solicita pago o recepción lo registra;
+    |Sistema modular|
+    :Validar vigencia e idempotencia; simular;
+  repeat while (Rechazado y vigente y desea reintentar?) is (sí) not (no)
+  if (Pago aprobado vigente?) then (sí)
+    :Confirmar en transacción común;
+    if (Cancelación autorizada o no-show?) then (sí)
+      :Cancelar, liberar y revertir prueba si aplica;
+      stop
+    else (continúa)
+      |Recepcionista|
+      :Verificar físicamente identidad y llegada;
+      |Sistema modular|
+      if (Check-in válido y preparada?) then (sí)
+        :Registrar ingreso y ocupación;
+        |Cliente o visitante|
+        :Estancia;
+        |Recepcionista|
+        :Registrar salida efectiva;
+        |Sistema modular|
+        :Finalizar, liberar y crear tarea única atómicamente;
+        |Recepcionista|
+        :Asignar limpieza a trabajador activo;
+        |Personal de limpieza|
+        :Iniciar tarea propia; limpiar físicamente;
+        if (Incidencia crítica?) then (sí)
+          :Registrar incidencia;
+          |Sistema modular|
+          :Bloquear y señalar reservas afectadas;
+          |Administrador|
+          :Resolver tras inspección física cuando proceda;
+        endif
+        |Personal de limpieza|
+        :Finalizar tarea;
+        |Sistema modular|
+        :Marcar LIMPIA; mantener bloqueos restantes;
+        |Administrador|
+        :Consultar reportes y auditoría;
+      else (no)
+        :Rechazar ingreso; personal gestiona impedimento;
+        stop
+      endif
+    endif
+  else (no)
+    :Conservar PENDIENTE vigente o expirar al vencer;
+    stop
+  endif
+else (no)
+  :Rechazar conflicto o pedir nueva aceptación;
+endif
+stop
+@enduml

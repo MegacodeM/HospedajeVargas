@@ -1,0 +1,101 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D05 | Modelo físico reservations
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.rooms" as rooms_rooms {
+  id <<PK>>
+}
+entity "reservations.guest_contacts" as reservations_guest_contacts {
+  * reservation_id : uuid <<PK>> <<FK>>
+    contact_name : varchar(120)
+    guest_name : varchar(120)
+    email : varchar(254)
+    phone : varchar(30)
+}
+entity "reservations.price_nights" as reservations_price_nights {
+  * reservation_id : uuid <<PK>> <<FK>>
+  * night_date : date <<PK>>
+    amount : numeric(12,2)
+    kind : varchar(8)
+    base_rate_id : uuid <<FK>>
+    festive_rate_id : uuid <<FK>>
+}
+entity "reservations.reservation_history" as reservations_reservation_history {
+  * id : uuid <<PK>>
+    reservation_id : uuid <<FK>>
+    sequence : bigint
+    from_status : varchar(15)
+    to_status : varchar(15)
+    at : timestamptz
+    actor_id : uuid <<FK>>
+    reason_code : varchar(60)
+    reason : varchar(500)
+}
+entity "reservations.reservations" as reservations_reservations {
+  * id : uuid <<PK>>
+    code : varchar(40)
+    room_id : uuid <<FK>>
+    owner_id : uuid <<FK>>
+    registered_by : uuid <<FK>>
+    channel : varchar(15)
+    status : varchar(15)
+    period : daterange
+    guests : integer
+    total : numeric(12,2)
+    currency : char(3)
+    policy_version : varchar(60) <<FK>>
+    policy_text_revision : bigint <<FK>>
+    created_at : timestamptz
+    expires_at : timestamptz
+    version : bigint
+}
+entity "reservations.room_allocations" as reservations_room_allocations {
+  * reservation_id : uuid <<PK>> <<FK>>
+    room_id : uuid <<FK>>
+    period : daterange <<FK>>
+    reservation_status : varchar(15) <<FK>>
+    active : boolean
+}
+entity "reservations.stays" as reservations_stays {
+  * id : uuid <<PK>>
+    reservation_id : uuid <<FK>>
+    room_id : uuid <<FK>>
+    check_in_at : timestamptz
+    check_out_at : timestamptz
+    in_by : uuid <<FK>>
+    out_by : uuid <<FK>>
+}
+entity "billing.base_rates" as billing_base_rates {
+  id <<PK>>
+}
+entity "billing.festive_rates" as billing_festive_rates {
+  id <<PK>>
+}
+entity "website.policy_texts" as website_policy_texts {
+  policy_version,revision <<PK>>
+}
+rooms_rooms ||--o{ reservations_reservations : room_id
+identity_users o|--o{ reservations_reservations : owner_id
+identity_users ||--o{ reservations_reservations : registered_by
+website_policy_texts ||--o{ reservations_reservations : policy_version,policy_text_revision
+reservations_reservations ||--o{ reservations_room_allocations : reservation_id,room_id,period,reservation_status
+reservations_reservations ||--o| reservations_guest_contacts : reservation_id
+reservations_reservations ||--o{ reservations_price_nights : reservation_id
+billing_base_rates o|--o{ reservations_price_nights : base_rate_id
+billing_festive_rates o|--o{ reservations_price_nights : festive_rate_id
+reservations_reservations ||--o{ reservations_reservation_history : reservation_id
+identity_users o|--o{ reservations_reservation_history : actor_id
+reservations_reservations ||--o{ reservations_stays : reservation_id,room_id
+identity_users ||--o{ reservations_stays : in_by
+identity_users o|--o{ reservations_stays : out_by
+@enduml

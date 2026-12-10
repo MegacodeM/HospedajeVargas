@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D09 | Sesión segura entre réplicas
+actor Usuario as U
+participant "Nginx / HTTPS" as N
+participant "API 1 / Identity" as A1
+participant "API 2 / Identity" as A2
+database "PostgreSQL\nSesiones y cuenta" as DB
+collections "Claves Data Protection\nPersistentes compartidas" as K
+U -> N : GET formulario / token antiforgery
+N -> A1 : Mismo origen
+A1 -> K : Proteger token
+A1 --> U : Token/cookie según mecanismo LLD
+U -> N : POST login + CSRF
+N -> A1 : Solicitud validada
+A1 -> DB : Verificar credenciales, límite y crear sesión
+A1 -> K : Proteger cookie
+A1 --> U : HttpOnly Secure SameSite=Lax
+U -> N : Solicitud protegida
+N -> A2 : Alterna réplica
+A2 -> K : Desproteger cookie
+A2 -> DB : Verificar sesión, rol, vigencia y recurso
+alt Sesión válida y permiso
+ A2 --> U : Recurso autorizado
+else Revocada o ajeno
+ A2 --> U : 401 / 403 o 404 según contrato
+end
+U -> N : POST logout + CSRF
+N -> A1 : Revocar
+A1 -> DB : Revocar sesión persistente
+note over A1,A2
+  Ambas verifican DB; cookie anterior deja de autorizar.
+  DB caída: fallo cerrado. Redis no autoridad de sesión.
+end note
+@enduml

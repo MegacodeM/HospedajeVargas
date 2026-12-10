@@ -1,0 +1,52 @@
+@startuml
+title CU / MOD-03 Reservations
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+actor "Recepcionista" as R
+actor "Cliente o turista" as C
+actor "Visitante" as V
+rectangle "Hospedaje Vargas / Reservations" {
+  usecase "CU-016\nBuscar disponibilidad por fechas y capacidad" as U16
+  usecase "CU-017\nCrear reserva en línea" as U17
+  usecase "CU-018\nRegistrar reserva de recepción y huésped" as U18
+  usecase "CU-019\nConfirmar reserva tras pago de prueba" as U19
+  usecase "CU-020\nExpirar reservas pendientes" as U20
+  usecase "CU-021\nConsultar reservas propias o autorizadas" as U21
+  usecase "CU-022\nCancelar reserva o registrar no-show" as U22
+  usecase "CU-023\nRegistrar check-in" as U23
+  usecase "CU-024\nRegistrar check-out y generar tarea única" as U24
+}
+A -- U16
+R -- U16
+C -- U16
+V -- U16
+C -- U17
+A -- U18
+R -- U18
+A -- U21
+R -- U21
+C -- U21
+A -- U22
+R -- U22
+C -- U22
+A -- U23
+R -- U23
+A -- U24
+R -- U24
+note right of U19
+Comportamiento interno invocado por pago aprobado (CU-028, Billing).
+end note
+note right of U20
+Tarea interna o expiración bajo demanda; no actor externo.
+end note
+
+@enduml

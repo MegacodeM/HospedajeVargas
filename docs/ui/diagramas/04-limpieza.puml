@@ -1,0 +1,20 @@
+@startuml
+title UI-D04 - Limpieza: solo tareas propias
+start
+:EP-22 lista propia;
+if (Tarea asignada pendiente?) then (si)
+ :EP-23 iniciar con K;
+else (no)
+ :Mostrar estado y acciones validas;
+endif
+if (En limpieza?) then (si)
+ :Limpieza fisica;
+ if (Incidencia?) then (si)
+  :EP-25 con taskId y K;
+ endif
+ :EP-24 finalizar con K;
+ :Mostrar limpieza completada sin quitar bloqueo;
+endif
+:Reconsultar lista;
+stop
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #66555D
+skinparam rectangleBackgroundColor #F8F3F5
+skinparam rectangleBorderColor #800020
+skinparam packageBorderColor #800020
+skinparam databaseBackgroundColor #E5EFF8
+skinparam databaseBorderColor #436A8D
+skinparam actorBorderColor #800020
+skinparam actorBackgroundColor #FFFFFF
+title HLD-D12 | SPA y escalabilidad frontend
+top to bottom direction
+actor "Visitante / cliente" as V
+actor "Personal (3 roles)" as P
+rectangle "React SPA\nShell / Router / componentes comunes" as S
+rectangle "Portal público + cliente\nInicio, habitaciones, reserva, mis reservas" as Public
+rectangle "ADMIN\nChunk lazy" as A
+rectangle "RECEPTIONIST\nChunk lazy" as R
+rectangle "HOUSEKEEPING\nChunk lazy" as H
+rectangle "Cliente API del mismo origen\nCSRF, errores, estado de UI" as C
+rectangle "Nginx /api -> Backend\nAutoriza rol y recurso" as API
+cloud "Cloudflare CDN\nEstáticos versionados" as Edge
+V --> S
+P --> S
+S --> Public
+S --> A
+S --> R
+S --> H
+Public --> C
+A --> C
+R --> C
+H --> C
+C --> API : REST HTTPS
+S --> Edge : assets / media pública
+note bottom of S
+  Granate/blanco. Blur solo topbar/modal/flotante.
+  No descargar todos los paneles en inicio.
+  Guardas UI no sustituyen autorización backend.
+end note
+@enduml

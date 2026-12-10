@@ -1,0 +1,105 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D03 | Modelo físico identity
+entity "identity.admin_guard" as identity_admin_guard {
+  * id : smallint <<PK>>
+}
+entity "identity.idempotency_records" as identity_idempotency_records {
+  * actor_id : uuid <<PK>> <<FK>>
+  * operation_id : varchar(80) <<PK>>
+  * key : uuid <<PK>>
+    fingerprint : bytea
+    resource_id : uuid
+    http_status : smallint
+    result_schema_version : integer
+    result_snapshot : jsonb
+    created_at : timestamptz
+    completed_at : timestamptz
+}
+entity "identity.login_throttles" as identity_login_throttles {
+  * account_key : bytea <<PK>>
+    window_start : timestamptz
+    failures : integer
+    blocked_until : timestamptz
+}
+entity "identity.role_claims" as identity_role_claims {
+  * id : integer <<PK>>
+    role_id : uuid <<FK>>
+    claim_type : text
+    claim_value : text
+}
+entity "identity.roles" as identity_roles {
+  * id : uuid <<PK>>
+    name : varchar(256)
+    normalized_name : varchar(256)
+    concurrency_stamp : text
+}
+entity "identity.sessions" as identity_sessions {
+  * id : uuid <<PK>>
+    user_id : uuid <<FK>>
+    created_at : timestamptz
+    last_seen_at : timestamptz
+    revoked_at : timestamptz
+    role_version : bigint
+}
+entity "identity.user_claims" as identity_user_claims {
+  * id : integer <<PK>>
+    user_id : uuid <<FK>>
+    claim_type : text
+    claim_value : text
+}
+entity "identity.user_logins" as identity_user_logins {
+  * login_provider : varchar(128) <<PK>>
+  * provider_key : varchar(128) <<PK>>
+    provider_display_name : text
+    user_id : uuid <<FK>>
+}
+entity "identity.user_roles" as identity_user_roles {
+  * user_id : uuid <<PK>> <<FK>>
+  * role_id : uuid <<PK>> <<FK>>
+}
+entity "identity.user_tokens" as identity_user_tokens {
+  * user_id : uuid <<PK>> <<FK>>
+  * login_provider : varchar(128) <<PK>>
+  * name : varchar(128) <<PK>>
+    value : text
+}
+entity "identity.users" as identity_users {
+  * id : uuid <<PK>>
+    user_name : varchar(256)
+    normalized_user_name : varchar(256)
+    email : varchar(254)
+    normalized_email : varchar(256)
+    email_confirmed : boolean
+    password_hash : text
+    security_stamp : text
+    concurrency_stamp : text
+    phone_number : varchar(30)
+    phone_number_confirmed : boolean
+    two_factor_enabled : boolean
+    lockout_end : timestamptz
+    lockout_enabled : boolean
+    access_failed_count : integer
+    name : varchar(120)
+    active : boolean
+    role_version : bigint
+    version : bigint
+    created_at : timestamptz
+}
+identity_users ||--o| identity_user_roles : user_id
+identity_roles ||--o{ identity_user_roles : role_id
+identity_users ||--o{ identity_user_claims : user_id
+identity_roles ||--o{ identity_role_claims : role_id
+identity_users ||--o{ identity_user_logins : user_id
+identity_users ||--o{ identity_user_tokens : user_id
+identity_users ||--o{ identity_sessions : user_id
+identity_users ||--o{ identity_idempotency_records : actor_id
+@enduml

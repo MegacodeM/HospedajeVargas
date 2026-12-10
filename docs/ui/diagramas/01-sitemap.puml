@@ -1,0 +1,32 @@
+@startuml
+title UI-D01 - Sitemap y layouts
+left to right direction
+skinparam shadowing false
+rectangle "Portal publico compartido" {
+  [Inicio] as Home
+  [Habitaciones] as Cat
+  [Detalle / politica / contacto] as Detail
+  [Login y registro] as Auth
+  [Reservar y pagar demo] as Book
+  [Mis reservas / avisos] as Mine
+  Home --> Cat
+  Cat --> Detail
+  Detail --> Auth : anonimo
+  Detail --> Book : CUSTOMER
+  Auth --> Book : retorno permitido
+  Book --> Mine
+}
+rectangle "Paneles protegidos" {
+ [ADMIN] as Admin
+ [RECEPTIONIST] as Rec
+ [HOUSEKEEPING] as Clean
+ [Operaciones compartidas] as Ops
+ [Tareas propias] as Tasks
+ Admin --> Ops
+ Rec --> Ops
+ Clean --> Tasks
+}
+Auth --> Admin : rol
+Auth --> Rec : rol
+Auth --> Clean : rol
+@enduml

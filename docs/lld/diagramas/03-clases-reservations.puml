@@ -1,0 +1,96 @@
+@startuml
+title LLD-D03 - Reservations: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Reservations.Contracts" {
+  interface IReservationsFacade
+}
+package "Reservations.Implementation" {
+  class ReservationsDbContext <<Persistence>>
+  class ReservationsApplication <<UseCases>>
+  class Reservation <<Aggregate>> {
+    Id: Guid
+    Code: string
+    RoomId: Guid
+    OwnerId: Guid?
+    RegisteredBy: Guid
+    Channel: enum
+    Status: enum
+    Period: DateRange
+    Guests: int
+    Price: Money
+    Policy: PolicySnapshot
+    ExpiresAt: Instant
+    Version: long
+    +CreatePending()
+    +Confirm()
+    +Expire()
+    +Cancel()
+    +CheckIn()
+    +CheckOut()
+  }
+  class RoomAllocation <<Entity>> {
+    Id: Guid
+    ReservationId: Guid
+    RoomId: Guid
+    Period: DateRange
+    Active: bool
+    +Activate()
+    +Release()
+  }
+  class GuestContact <<Value_object>> {
+    ContactName: string
+    GuestName: string
+    Email: string?
+    Phone: string?
+  }
+  class Stay <<Entity>> {
+    Id: Guid
+    ReservationId: Guid
+    RoomId: Guid
+    CheckInAt: Instant
+    CheckOutAt: Instant?
+    InBy: Guid
+    OutBy: Guid?
+    +Open()
+    +Close()
+  }
+  class PriceNightSnapshot <<Value_object>> {
+    Date: DateOnly
+    Amount: Money
+    Kind: enum
+    RateVersion: long
+  }
+  class ReservationHistory <<Entity>> {
+    ReservationId: Guid
+    From: enum?
+    To: enum
+    At: Instant
+    ActorId: Guid?
+    Reason: string?
+    +Append()
+  }
+  class PolicySnapshot <<Value_object>> {
+    Version: string
+    CheckInFrom: time
+    CheckOutBy: time
+    HoldMinutes: int
+    CancellationRule: string
+    PublicTextRevision: long
+  }
+}
+ReservationsApplication ..|> IReservationsFacade
+ReservationsDbContext ..> ReservationsApplication : implements persistence ports
+Reservation "1" *-- "1" RoomAllocation
+Reservation "1" *-- "0..1" Stay
+Reservation "1" *-- "1" GuestContact
+Reservation "1" *-- "1..*" PriceNightSnapshot
+Reservation "1" *-- "1" PolicySnapshot
+Reservation "1" -- "1..*" ReservationHistory
+note bottom of ReservationsApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

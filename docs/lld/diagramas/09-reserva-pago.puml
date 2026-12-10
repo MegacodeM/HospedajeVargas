@@ -1,0 +1,47 @@
+@startuml
+title LLD-D09 - Crear reserva y confirmar pago (TX-01/02)
+actor Cliente
+participant "API / ReservationOrchestrator" as API
+participant "Identity" as I
+participant "Rooms" as R
+participant "Billing" as B
+participant "Reservations" as S
+participant "Reporting / Outbox" as O
+database PostgreSQL as DB
+Cliente -> API: POST reserva + K + token
+API -> DB: Begin UoW
+API -> I: lock actor, validate session
+API -> R: lock type and room
+API -> S: lock relevant reservations
+API -> B: recalculate quote
+API -> DB: lock policy/version/K; effective UTC
+alt replay authorized
+  API -> DB: return recorded result
+else new valid command
+  API -> S: expire due; validate and insert allocation
+  API -> O: append audit and event if needed
+  API -> DB: persist K and commit
+else overlap or quote changed
+  API -> DB: rollback / commit only valid expiry
+end
+API --> Cliente: 201 / 409 / replay
+Cliente -> API: POST payment + K
+API -> DB: Begin UoW; acquire ordered locks
+API -> I: revalidate authorization
+API -> S: revalidate pending and effective UTC
+alt expired
+  API -> S: expire and release
+  API -> O: audit and expiry event
+  API -> DB: commit result 409
+else valid
+  API -> B: record attempt using frozen price
+  alt approved by server
+    API -> S: confirm once
+    API -> O: audit + confirmation event
+  else declined
+    API -> O: audit attempt; pending unchanged
+  end
+  API -> DB: commit + K result
+end
+API --> Cliente: payment result or conflict
+@enduml

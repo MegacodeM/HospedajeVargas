@@ -1,0 +1,39 @@
+@startuml
+title LLD-D05 - Notifications: dominio y contratos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+package "Notifications.Contracts" {
+  interface INotificationsFacade
+}
+package "Notifications.Implementation" {
+  class NotificationsDbContext <<Persistence>>
+  class NotificationsApplication <<UseCases>>
+  class Notification <<Aggregate>> {
+    Id: Guid
+    EventId: Guid
+    RecipientId: Guid
+    Kind: enum
+    ResourceId: Guid
+    Message: string
+    CreatedAt: Instant
+    ReadAt: Instant?
+    +Create()
+    +MarkRead()
+  }
+  class ConsumedEvent <<Entity>> {
+    EventId: Guid
+    Consumer: string
+    ProcessedAt: Instant
+    +Record()
+  }
+}
+NotificationsApplication ..|> INotificationsFacade
+NotificationsDbContext ..> NotificationsApplication : implements persistence ports
+ConsumedEvent ..> Notification : deduplicates
+note bottom of NotificationsApplication
+  Collaboration through public contracts
+  Cross-module IDs are not EF navigations
+end note
+@enduml

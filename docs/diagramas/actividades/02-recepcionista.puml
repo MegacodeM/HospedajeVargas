@@ -1,0 +1,53 @@
+@startuml
+title FL-02 / Recepcionista
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+start
+:Autenticarse como RECEPTIONIST;
+if (Sesión válida?) then (sí)
+  :Consultar agenda y tablero operativo;
+  repeat
+    :Elegir operación de recepción;
+    if (Nueva reserva?) then (sí)
+      :Registrar canal y datos mínimos del huésped;
+      :Buscar por intervalo y capacidad; cotizar;
+      if (Precio aceptado e inventario válido?) then (sí)
+        :Crear PENDIENTE con control PostgreSQL;
+      else (no)
+        :Corregir datos o buscar otra habitación;
+      endif
+    elseif (Pago?) then (sí)
+      :Simular pago de reserva vigente;
+      :Confirmar solo aprobación válida;
+    elseif (Ingreso?) then (sí)
+      :Verificar físicamente identidad y llegada;
+      if (Confirmada, horario válido, libre, limpia y operativa?) then (sí)
+        :Registrar check-in;
+      else (no)
+        :Rechazar ingreso y resolver impedimento;
+      endif
+    elseif (Salida?) then (sí)
+      :Registrar check-out atómico;
+      :Ver tarea única pendiente;
+    elseif (Asignar limpieza?) then (sí)
+      :Asignar tarea pendiente a trabajador activo;
+    elseif (Cancelar o no-show?) then (sí)
+      :Validar política y motivo; liberar y revertir si aplica;
+    else (consulta / incidencia)
+      :Consultar avisos o registrar incidencia;
+      :Escalar bloqueo crítico al ADMIN;
+    endif
+  repeat while (Continuar?) is (sí) not (no)
+  :Cerrar sesión;
+else (no)
+  :Denegar acceso;
+endif
+stop
+@enduml

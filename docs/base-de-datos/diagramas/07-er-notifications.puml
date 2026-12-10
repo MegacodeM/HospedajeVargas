@@ -1,0 +1,32 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D07 | Modelo físico notifications
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "notifications.consumed_events" as notifications_consumed_events {
+  * event_id : uuid <<PK>>
+  * consumer : varchar(60) <<PK>>
+    processed_at : timestamptz
+    outcome : varchar(30)
+}
+entity "notifications.notifications" as notifications_notifications {
+  * id : uuid <<PK>>
+    event_id : uuid
+    recipient_id : uuid <<FK>>
+    kind : varchar(60)
+    resource_id : uuid
+    message : varchar(500)
+    created_at : timestamptz
+    read_at : timestamptz
+}
+identity_users ||--o{ notifications_notifications : recipient_id
+@enduml

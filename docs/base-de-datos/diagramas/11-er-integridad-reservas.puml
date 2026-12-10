@@ -1,0 +1,123 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D11 | Integridad de reserva, estancia, pago y limpieza
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.cleaning_tasks" as rooms_cleaning_tasks {
+  * id : uuid <<PK>>
+    room_id : uuid <<FK>>
+    stay_id : uuid <<FK>>
+    assignee_id : uuid <<FK>>
+    status : varchar(15)
+    created_at : timestamptz
+    assigned_at : timestamptz
+    assigned_by : uuid <<FK>>
+    started_at : timestamptz
+    completed_at : timestamptz
+    observations : varchar(2000)
+    version : bigint
+}
+entity "rooms.rooms" as rooms_rooms {
+  id <<PK>>
+}
+entity "reservations.price_nights" as reservations_price_nights {
+  * reservation_id : uuid <<PK>> <<FK>>
+  * night_date : date <<PK>>
+    amount : numeric(12,2)
+    kind : varchar(8)
+    base_rate_id : uuid <<FK>>
+    festive_rate_id : uuid <<FK>>
+}
+entity "reservations.reservations" as reservations_reservations {
+  * id : uuid <<PK>>
+    code : varchar(40)
+    room_id : uuid <<FK>>
+    owner_id : uuid <<FK>>
+    registered_by : uuid <<FK>>
+    channel : varchar(15)
+    status : varchar(15)
+    period : daterange
+    guests : integer
+    total : numeric(12,2)
+    currency : char(3)
+    policy_version : varchar(60) <<FK>>
+    policy_text_revision : bigint <<FK>>
+    created_at : timestamptz
+    expires_at : timestamptz
+    version : bigint
+}
+entity "reservations.room_allocations" as reservations_room_allocations {
+  * reservation_id : uuid <<PK>> <<FK>>
+    room_id : uuid <<FK>>
+    period : daterange <<FK>>
+    reservation_status : varchar(15) <<FK>>
+    active : boolean
+}
+entity "reservations.stays" as reservations_stays {
+  * id : uuid <<PK>>
+    reservation_id : uuid <<FK>>
+    room_id : uuid <<FK>>
+    check_in_at : timestamptz
+    check_out_at : timestamptz
+    in_by : uuid <<FK>>
+    out_by : uuid <<FK>>
+}
+entity "billing.base_rates" as billing_base_rates {
+  id <<PK>>
+}
+entity "billing.festive_rates" as billing_festive_rates {
+  id <<PK>>
+}
+entity "billing.payment_attempts" as billing_payment_attempts {
+  * id : uuid <<PK>>
+    reservation_id : uuid <<FK>>
+    amount : numeric(12,2) <<FK>>
+    currency : char(3) <<FK>>
+    status : varchar(10)
+    scenario : varchar(20)
+    recorded_at : timestamptz
+    recorded_by : uuid <<FK>>
+}
+entity "billing.payment_reversals" as billing_payment_reversals {
+  * id : uuid <<PK>>
+    payment_id : uuid <<FK>>
+    reservation_id : uuid <<FK>>
+    amount : numeric(12,2) <<FK>>
+    currency : char(3) <<FK>>
+    payment_status : varchar(10) <<FK>>
+    recorded_at : timestamptz
+    reason_code : varchar(60)
+    recorded_by : uuid <<FK>>
+}
+entity "website.policy_texts" as website_policy_texts {
+  policy_version,revision <<PK>>
+}
+rooms_rooms ||--o{ reservations_reservations : room_id
+identity_users o|--o{ reservations_reservations : owner_id
+identity_users ||--o{ reservations_reservations : registered_by
+website_policy_texts ||--o{ reservations_reservations : policy_version,policy_text_revision
+reservations_reservations ||--o{ reservations_room_allocations : reservation_id,room_id,period,reservation_status
+reservations_reservations ||--o{ reservations_stays : reservation_id,room_id
+identity_users ||--o{ reservations_stays : in_by
+identity_users o|--o{ reservations_stays : out_by
+rooms_rooms ||--o{ rooms_cleaning_tasks : room_id
+reservations_stays ||--o{ rooms_cleaning_tasks : stay_id,room_id
+identity_users o|--o{ rooms_cleaning_tasks : assignee_id
+identity_users o|--o{ rooms_cleaning_tasks : assigned_by
+reservations_reservations ||--o{ billing_payment_attempts : reservation_id,amount,currency
+identity_users ||--o{ billing_payment_attempts : recorded_by
+billing_payment_attempts ||--o{ billing_payment_reversals : payment_id,reservation_id,amount,currency,payment_status
+identity_users ||--o{ billing_payment_reversals : recorded_by
+reservations_reservations ||--o{ reservations_price_nights : reservation_id
+billing_base_rates o|--o{ reservations_price_nights : base_rate_id
+billing_festive_rates o|--o{ reservations_price_nights : festive_rate_id
+@enduml

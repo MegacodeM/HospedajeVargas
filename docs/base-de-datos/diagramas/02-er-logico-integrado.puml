@@ -1,0 +1,148 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam entity {
+ BackgroundColor #FFF9FA
+ BorderColor #800020
+ FontColor #331522
+}
+title BD-D02 | ER lógico integrado (PK/FK)
+entity "identity.roles" as identity_roles {
+  id <<PK>>
+}
+entity "identity.sessions" as identity_sessions {
+  id <<PK>>
+}
+entity "identity.user_roles" as identity_user_roles {
+  user_id,role_id <<PK>>
+}
+entity "identity.users" as identity_users {
+  id <<PK>>
+}
+entity "rooms.cleaning_tasks" as rooms_cleaning_tasks {
+  id <<PK>>
+}
+entity "rooms.inventory_history" as rooms_inventory_history {
+  id <<PK>>
+}
+entity "rooms.room_blocks" as rooms_room_blocks {
+  id <<PK>>
+}
+entity "rooms.room_incidents" as rooms_room_incidents {
+  id <<PK>>
+}
+entity "rooms.room_photos" as rooms_room_photos {
+  id <<PK>>
+}
+entity "rooms.room_types" as rooms_room_types {
+  id <<PK>>
+}
+entity "rooms.rooms" as rooms_rooms {
+  id <<PK>>
+}
+entity "reservations.guest_contacts" as reservations_guest_contacts {
+  reservation_id <<PK>>
+}
+entity "reservations.price_nights" as reservations_price_nights {
+  reservation_id,night_date <<PK>>
+}
+entity "reservations.reservation_history" as reservations_reservation_history {
+  id <<PK>>
+}
+entity "reservations.reservations" as reservations_reservations {
+  id <<PK>>
+}
+entity "reservations.room_allocations" as reservations_room_allocations {
+  reservation_id <<PK>>
+}
+entity "reservations.stays" as reservations_stays {
+  id <<PK>>
+}
+entity "billing.base_rates" as billing_base_rates {
+  id <<PK>>
+}
+entity "billing.festive_rates" as billing_festive_rates {
+  id <<PK>>
+}
+entity "billing.payment_attempts" as billing_payment_attempts {
+  id <<PK>>
+}
+entity "billing.payment_reversals" as billing_payment_reversals {
+  id <<PK>>
+}
+entity "notifications.notifications" as notifications_notifications {
+  id <<PK>>
+}
+entity "reporting.audit_entries" as reporting_audit_entries {
+  id <<PK>>
+}
+entity "website.contact_info" as website_contact_info {
+  id <<PK>>
+}
+entity "website.gallery_items" as website_gallery_items {
+  id <<PK>>
+}
+entity "website.media" as website_media {
+  id <<PK>>
+}
+entity "website.policies" as website_policies {
+  version <<PK>>
+}
+entity "website.policy_texts" as website_policy_texts {
+  policy_version,revision <<PK>>
+}
+entity "website.services" as website_services {
+  id <<PK>>
+}
+entity "website.site_settings" as website_site_settings {
+  id <<PK>>
+}
+identity_users ||--o| identity_user_roles : user_id
+identity_roles ||--o{ identity_user_roles : role_id
+identity_users ||--o{ identity_sessions : user_id
+rooms_room_types ||--o{ rooms_rooms : type_id
+rooms_rooms ||--o{ rooms_room_photos : room_id
+rooms_rooms ||--o{ rooms_inventory_history : room_id
+rooms_room_types ||--o{ rooms_inventory_history : type_id
+rooms_room_blocks o|--o{ rooms_inventory_history : block_id,room_id
+rooms_rooms ||--o{ rooms_cleaning_tasks : room_id
+reservations_stays ||--o{ rooms_cleaning_tasks : stay_id,room_id
+identity_users o|--o{ rooms_cleaning_tasks : assignee_id
+identity_users o|--o{ rooms_cleaning_tasks : assigned_by
+rooms_rooms ||--o{ rooms_room_incidents : room_id
+rooms_cleaning_tasks o|--o{ rooms_room_incidents : task_id,room_id
+identity_users ||--o{ rooms_room_incidents : reporter_id
+identity_users o|--o{ rooms_room_incidents : resolved_by
+rooms_rooms ||--o{ rooms_room_blocks : room_id
+rooms_room_incidents o|--o{ rooms_room_blocks : incident_id,room_id
+identity_users ||--o{ rooms_room_blocks : opened_by
+identity_users o|--o{ rooms_room_blocks : closed_by
+rooms_rooms ||--o{ reservations_reservations : room_id
+identity_users o|--o{ reservations_reservations : owner_id
+identity_users ||--o{ reservations_reservations : registered_by
+website_policy_texts ||--o{ reservations_reservations : policy_version,policy_text_revision
+reservations_reservations ||--o{ reservations_room_allocations : reservation_id,room_id,period,reservation_status
+reservations_reservations ||--o| reservations_guest_contacts : reservation_id
+reservations_reservations ||--o{ reservations_price_nights : reservation_id
+billing_base_rates o|--o{ reservations_price_nights : base_rate_id
+billing_festive_rates o|--o{ reservations_price_nights : festive_rate_id
+reservations_reservations ||--o{ reservations_reservation_history : reservation_id
+identity_users o|--o{ reservations_reservation_history : actor_id
+reservations_reservations ||--o{ reservations_stays : reservation_id,room_id
+identity_users ||--o{ reservations_stays : in_by
+identity_users o|--o{ reservations_stays : out_by
+rooms_room_types ||--o{ billing_base_rates : type_id
+rooms_room_types ||--o{ billing_festive_rates : type_id
+reservations_reservations ||--o{ billing_payment_attempts : reservation_id,amount,currency
+identity_users ||--o{ billing_payment_attempts : recorded_by
+billing_payment_attempts ||--o{ billing_payment_reversals : payment_id,reservation_id,amount,currency,payment_status
+identity_users ||--o{ billing_payment_reversals : recorded_by
+identity_users ||--o{ notifications_notifications : recipient_id
+identity_users o|--o{ reporting_audit_entries : actor_id
+website_media o|--o{ website_site_settings : cover_id
+website_policies ||--o{ website_policy_texts : policy_version
+identity_users o|--o{ website_policy_texts : created_by
+website_media ||--o{ website_gallery_items : media_id
+@enduml

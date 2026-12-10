@@ -1,0 +1,33 @@
+@startuml
+title LLD-D10 - Check-out atomico y limpieza (TX-04/05)
+actor Recepcionista as R
+actor Housekeeping as H
+participant Api
+participant Reservations as S
+participant Rooms as M
+participant Reporting as A
+database PostgreSQL as DB
+R -> Api: check-out + K
+Api -> DB: begin; ordered locks; authorization
+Api -> S: close stay and release allocation
+Api -> M: release room and set PENDIENTE
+Api -> M: create task once by StayId
+Api -> A: append audit and outbox
+alt all writes valid
+  Api -> DB: commit + K
+  Api --> R: reservation and task id
+else failure
+  Api -> DB: rollback all
+  Api --> R: error, safe retry
+end
+R -> Api: assign task to active worker
+Api -> DB: ordered account/room/task locks
+Api -> M: assign pending; outbox
+Api -> DB: commit
+H -> Api: start assigned task + K
+Api -> M: validate assignment and room free; start
+Api -> DB: commit
+H -> Api: complete assigned task + K
+Api -> M: complete; LIMPIA; preserve operational block
+Api -> DB: commit
+@enduml

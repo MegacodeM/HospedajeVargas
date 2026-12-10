@@ -1,0 +1,45 @@
+@startuml
+title CU / MOD-01 Identity
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+actor "Recepcionista" as R
+actor "Personal de limpieza" as L
+actor "Cliente o turista" as C
+actor "Visitante" as V
+rectangle "Hospedaje Vargas / Identity" {
+  usecase "CU-001\nRegistrar cliente" as U1
+  usecase "CU-002\nAutenticar usuario" as U2
+  usecase "CU-003\nCerrar sesión" as U3
+  usecase "CU-004\nGestionar cuentas y roles" as U4
+  usecase "CU-005\nAutorizar por rol y recurso" as U5
+  usecase "CU-006\nActualizar perfil del cliente" as U6
+}
+V -- U1
+A -- U2
+R -- U2
+L -- U2
+C -- U2
+A -- U3
+R -- U3
+L -- U3
+C -- U3
+A -- U4
+A -- U5
+R -- U5
+L -- U5
+C -- U5
+C -- U6
+note right of U5
+Control transversal de cada operación protegida.
+end note
+
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+title Estado / tarea limpieza
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+[*] --> PENDIENTE : check-out / sin asignar
+PENDIENTE --> PENDIENTE : asignar/reasignar antes del inicio
+PENDIENTE --> EN_LIMPIEZA : [asignado vigente y habitación libre]
+EN_LIMPIEZA --> COMPLETADA : [trabajador asignado] / marca UTC
+COMPLETADA --> [*]
+note right of EN_LIMPIEZA
+No reasignar durante ejecución.
+No completar sin inicio.
+end note
+@enduml

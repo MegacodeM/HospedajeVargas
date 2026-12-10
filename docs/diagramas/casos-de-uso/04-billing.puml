@@ -1,0 +1,37 @@
+@startuml
+title CU / MOD-04 Billing
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+left to right direction
+actor "Administrador" as A
+actor "Recepcionista" as R
+actor "Cliente o turista" as C
+actor "Visitante" as V
+rectangle "Hospedaje Vargas / Billing" {
+  usecase "CU-025\nGestionar tarifa base" as U25
+  usecase "CU-026\nGestionar tarifa festiva" as U26
+  usecase "CU-027\nCalcular cotización de estancia" as U27
+  usecase "CU-028\nProcesar pago simulado idempotente" as U28
+  usecase "CU-029\nConsultar pago y constancia interna" as U29
+}
+A -- U25
+A -- U26
+A -- U27
+R -- U27
+C -- U27
+V -- U27
+A -- U28
+R -- U28
+C -- U28
+A -- U29
+R -- U29
+C -- U29
+
+@enduml

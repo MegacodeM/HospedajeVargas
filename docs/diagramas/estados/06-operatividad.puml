@@ -1,0 +1,26 @@
+@startuml
+title Estado / operatividad
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+[*] --> OPERATIVA : sin bloqueo vigente
+OPERATIVA --> MANTENIMIENTO : inicio bloqueo planificado
+OPERATIVA --> FUERA_DE_SERVICIO : crítico inmediato
+MANTENIMIENTO --> FUERA_DE_SERVICIO : crítico prevalece
+MANTENIMIENTO --> OPERATIVA : fin/cierre sin otros bloqueos
+FUERA_DE_SERVICIO --> MANTENIMIENTO : cierre último crítico
+[planificado vigente]
+FUERA_DE_SERVICIO --> OPERATIVA : cierre último crítico
+[sin bloqueo vigente]
+note right of FUERA_DE_SERVICIO
+Estado derivado de bloqueos vigentes;
+conservar historia; no cancelar reservas silenciosamente.
+Desactivación de inventario es otra condición.
+end note
+@enduml

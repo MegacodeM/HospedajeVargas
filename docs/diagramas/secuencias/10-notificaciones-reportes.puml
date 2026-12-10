@@ -1,0 +1,34 @@
+@startuml
+title Avisos, auditoría y reportes / RF-030–035
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+participant "Módulo de negocio" as M
+database PostgreSQL as DB
+participant Notifications as N
+participant Reporting as R
+actor "Destinatario" as U
+actor ADMIN as A
+M -> DB: Commit de operación y evento durable
+DB --> N: Evento confirmado (entrega reintentable)
+N -> DB: Persistir aviso por evento/destinatario único
+DB --> R: Evidencia de operación crítica
+R -> DB: Registrar auditoría según mecanismo durable acordado
+U -> N: Consultar / marcar leído propio
+N -> DB: Validar destinatario y actualizar idempotente
+N --> U: Avisos autorizados sin PII innecesaria
+A -> R: Consultar reportes por periodo / auditoría
+R -> DB: Leer registros e historia por contratos
+R -> R: Aplicar fórmulas RN-018 y filtros
+R --> A: Ocupación, ingresos simulados y reservas
+note over N,R
+Fallo de aviso no revierte negocio; reintento sin pérdida silenciosa.
+Auditoría no editable por UI; mecanismo exacto en LLD.
+end note
+@enduml

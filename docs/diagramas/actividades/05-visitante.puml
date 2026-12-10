@@ -1,0 +1,39 @@
+@startuml
+title FL-05 / Visitante
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #69515A
+skinparam usecase {
+ BackgroundColor #F8F1F3
+ BorderColor #800020
+}
+start
+:Ingresar al portal público;
+:Consultar portada, catálogo, servicios y políticas;
+if (Desea buscar?) then (sí)
+  :Indicar fechas y número de huéspedes;
+  :Consultar disponibilidad y cotización;
+  if (Hay opción?) then (sí)
+    :Seleccionar habitación;
+    if (Desea reservar?) then (sí)
+      :Conservar selección no sensible;
+      if (Tiene cuenta?) then (sí)
+        :Ir a inicio de sesión;
+      else (no)
+        :Registrar cuenta solo CUSTOMER;
+      endif
+      if (Autenticación válida?) then (sí)
+        :Continuar FL-04; revalidar selección;
+      else (no)
+        :No crear reserva ni bloqueo;
+      endif
+    endif
+  else (no)
+    :Mostrar alternativas o corregir criterios;
+  endif
+endif
+:Continuar navegación pública o salir;
+stop
+@enduml

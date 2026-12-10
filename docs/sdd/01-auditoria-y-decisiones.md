@@ -1,0 +1,113 @@
+# Fase 09 — Auditoría, decisiones y puertas de autorización
+
+**HV-2026 · 10/12/2026 · propuesta para revisión humana.** Este documento registra recomendaciones, no aprobaciones. Los documentos originales de F01–08 se preservan. La autoridad normativa sigue siendo RF/RNF/RN de F03 y alcance F02; ADR, LLD, BD, UI y SDD son diseños propuestos que deben concordar. Un cambio de regla requiere actualizar las referencias afectadas (RF/RN, AT, CU/HU, EP, BD, UI, ADR, spec/plan/tasks) y registrar decisión, fecha, responsable y motivo. No hacer prevalecer un documento posterior solo por su fecha. No inferir consentimiento por recibir el ZIP.
+
+## 1. Revisión de consistencia y hallazgos priorizados
+
+Se cotejaron los paquetes exactos F01–03 y F04–08; los archivos de fuentes, modelos, contratos, decisiones y matrices se conservaron. Se verificaron inventario, cobertura de IDs y dependencias de tareas; no se certifica la veracidad de los datos de campo, corrección semántica exhaustiva, compatibilidad de paquetes ni funcionamiento. Los 16 criterios se verificaron con la rúbrica original incluida como [imagen](rubrica-docente.png); no tiene pesos definidos. Ningún hallazgo se marca resuelto por redactar una propuesta.
+
+| ID | Gravedad | Origen y problema | Propuesta y condición de cierre | Bloquea |
+|---|---|---|---|---|
+| H-01 | Alta | RF-008, RN-014/016 permiten alta PENDIENTE; la tarea se origina por estancia al check-out | Recomendar LIMPIA inicial tras inspección física ADMIN. Si se mantiene PENDIENTE, diseñar tarea inicial de inventario sin estancia, regla de unicidad propia, actualizar BD y RF/AT. Elegir y firmar; nunca fabricar estancia. | T06/T13/T14 |
+| H-02 | Alta | RN-016 ofrece futura habitación sucia; llegada hoy depende de horario de preparación no definido | Recomendar, para MVP, llegada hoy solo si libre/limpia/operativa ahora; futuras sucias elegibles si no hay bloqueos. Cambia alcance de oferta mismo día, por lo que ajustar RN-016, RF-016/023, AT y UI tras aprobación. No inventar duración de limpieza. | T10/T13 |
+| H-03 | Alta | Carreras pago/expiración y espera atravesando vencimiento | Mantener LLD: lock ordenado por cuenta/tipo/cuarto/reserva, hora efectiva UTC tras lock (no `now()` congelado), vencimiento inclusivo, reintento idempotente y expiración DB. Prueba AT-X01 con reloj controlado y lock real. Pendiente spike/pruebas. | T02/T10/T11 |
+| H-04 | Alta | Bloqueo por fechas vs cierre UTC y reportes por noche | Adoptar solo si se aprueba semántica LLD-04 §3 y BD-04: planificado por noches locales, crítico desde apertura real UTC hasta cierre; no cancelar compromisos automáticamente, revalidar check-in; cierre libera para nuevas reservas si no queda otro bloqueo. Para histórico usar corte de medianoche y vigencia real. Casos apertura/cierre mismo día, múltiples bloqueos, medianoche, ocupación prolongada. Aprobación de RN-015/016/018 y fixtures antes de implementar. | T10/T15/T18 |
+| H-05 | Alta | Entrega durable, sesiones y medios entre réplicas | ADR-005/006/009, outbox por productor + entrega/lease/ACK + dedupe; DB sesión revocable, keyring y media compartidos separados. Pendiente validación de fallos y autorización de ADR; no introducir broker. | T04/T05/T17/T26 |
+| H-06 | Alta | Denominador histórico y reversión por fecha propia | Mantener hechos temporales del BD y fórmula RN-018, corte local de noches cerradas, N/D si no hay elegibles, neto puede ser negativo. Verificar con fixtures y reportes, no reconstruir desde estado actual. | T18 |
+| H-07 | Alta para caso/despliegue | DP-01/10: caso, PDF regional, docente SDD, recursos, herramientas, cuota, autorización y plazo | Confirmar caso académico simulado, conservar fuentes regionales como limitadas y validar con asesor; confirmar interpretación de SDD y entorno. VPS/dominio/permiso son puertas externas, no bloquear desarrollo local si resto aprobado. Sin resultados ficticios. | T01/G-BASE, T29/G-DEP, informe |
+| UI-H01 | Alta P0 | EP-21 necesita trabajador elegible; EP-05 solo ADMIN | Aprobar cambio de contrato mínimo propuesto (ver §2); no ampliar EP-05, no pedir UUID manual ni usar datos privados. | T14/T22 |
+| UI-H02 | Media | EP-17 acepta typeId, proyección pública solo typeName | Mantener búsqueda por fechas/huéspedes y catálogo sin filtro de tipo público en MVP; si se necesita filtro real, aprobar contrato público mínimo. No filtrar solo página. | T09/T19 |
+| UI-H03 | Media P0 | EP-22 paginado sin detalle propio por ID | Drawer desde tarjeta propia; sin acceso a tareas de recepción; si deep link no resuelve, retornar al listado. Propuesta no agrega endpoint. | T23 |
+| UI-H04 | Media | EP-19 tablero paginado no es total global; EP-54–56 no series | Mostrar solo datos devueltos, totales de página etiquetados y reportes ADMIN por periodo; sin curvas/KPI fabricados. | T16/T21/T22 |
+| UI-H05 | Media | Maquetas muestran controles no especificados | Quitar pausa, porcentaje, búsqueda DNI/nombre, cambio directo de cuarto, fotos de incidente u otras acciones sin contrato. | T21–23 |
+| UI-H06 | Alta P0 | QuoteView EP-47/48 solo policyVersion, EP-58 texto vigente puede cambiar antes de reservar | Aprobar vinculación de revisión textual exacta al token/consentimiento (ver §2); actualizar DTO, ejemplos JSON, AT y BD/UX. No alterar política ejecutable por edición de texto. | T07/T08/T10/T20 |
+| F09-H01 | Media | RNF-01–15 indica dataset funcional de 25 cuartos/5 tipos/4 empleados/10 clientes; BD-05 demo mínimo 4 cuartos/2 clientes | Distinguir fixtures unitarios/integración aislados (4 o menos según caso) de demo funcional RNF (25, 5, >=4, >=10) y PERF 20 000 reservas históricas. Adoptar meta más exigente en prueba RNF sin inventar resultado. Aprobar precisión de BD-05. | T24/T28 |
+| F09-H02 | Alta | Mapeo EF, claves espejo/cascada, `active` generado y exclusiones son diseños aún no ejecutados | Spike en PostgreSQL aislado T02; comprobar schema Identity y locks reales, migrador y constraints. Si falla, registrar ADR sucesor y mantener invariantes; no usar InMemory ni una FK más débil. | T02/T10 |
+| F09-H03 | Media | Las 19 unidades .NET, siete módulos, 38 RF P0 y 15 RNF son ambiciosos para 5 días | Cronograma por dependencia y P0 primero, recortar solo P1 o solicitar cambio formal de alcance/plazo. Si se queda parcial, reportar con evidencias, no reducir calidad/seguridad. | Cronograma y entrega |
+
+## 2. Propuestas concretas de contrato (NO incorporadas al catálogo original)
+
+### CR-01 — UI-H01, candidatos de limpieza
+
+Opción recomendada: extender contrato mínimo de Identity a través de operaciones, preservando autorización en servidor. Propuesta **EP-69**, `GET /api/v1/operations/housekeeping-candidates?page=1&pageSize=20`, ADMIN y RECEPTIONIST activos, paginación estable por nombre normalizado e ID, solo cuentas activas HOUSEKEEPING. Respuesta 200 `Page<HousekeepingCandidateView>` con `items` de `{id, name}`, `page`, `pageSize`, `total`. No correo, teléfono, hash, roles de otras cuentas, ni buscar por PII. 401 anónimo, 403 CUSTOMER/HOUSEKEEPING; 400 paginación inválida. No K ni CSRF para GET de lectura. El selector llama EP-69, pero PUT EP-21 debe verificar elegibilidad, rol, versión y tarea PENDIENTE bajo los locks, aunque el candidato haya aparecido en el listado. Pruebas: recepción ve solo candidatos activos, cuenta desactivada entre GET y PUT no se asigna, roles no autorizados no ven datos; sin amplificar el listado ADMIN. Asociar RF-012/RN-001/011/014/020, AT-RF-012, RNF-01/02/03, OPS-06. Alternativa: ampliar EP-20 con candidatos mínimos paginados explícitos si se prefiere un único contrato, no ambas. **Pendiente de aprobación:** elegir alternativa, cambiar catálogo LLD/DTO, ejemplos, matriz UI y spec/task afectadas; si se acepta EP-69 habrá 69 rutas (no 68). Hasta entonces el catálogo sigue con 68 y T14/T22 no pueden cerrar asignación completa.
+
+### CR-02 — UI-H06, consentimiento textual
+
+Propuesta: EP-47/48 `QuoteView` añade `policyTextRevision` (entero positivo) y `policyText` (snapshot de texto plano público aprobado) vinculados al `quoteToken` junto con `policyVersion` ejecutable, versiones de tarifas, cuarto/intervalo/huéspedes/audiencia y vigencia. EP-33/34 reciben el token aceptado, sin monto ni texto autoritativo suministrado por cliente; mostrar snapshot antes del consentimiento. Si cambia una revisión textual/ejecutable o tarifa antes de crear, devolver 409 con nueva cotización, exigir aceptación y nueva intención K; no confirmar silenciosamente aun si total igual. Persistir la revisión y versión aceptadas en reserva, mantener histórico inmutable. Personal confirma que comunicó condiciones; no guardar datos extra. EP-58 sigue siendo contenido público, no fuente de consentimiento si diverge del token. Pruebas: misma tarifa con cambio de texto exige reconfirmación; reserva histórica conserva revisión anterior; manipulación de token rechazada; actor ajeno no recibe recurso privado. Asociar RF-017/018/027/039, RN-005/009/019, AT-X03 y UX-T05. **Pendiente:** aprobar ajuste DTO y ejemplo, sin aumentar rutas; cotejar snapshot, seguridad y FK en BD.
+
+### CR-03 — dataset de evidencia
+
+Propuesta F09-H01: usar fixtures mínimos por escenario y dataset DEMO RNF completo de 25 habitaciones/5 tipos, al menos 4 cuentas personal y 10 CUSTOMER ficticios. PERF separado con 25 habitaciones y 20 000 reservas históricas coherentes + actividad actual. Registrar semilla/fecha y conteos reales. No relajar RNF ni confundir ambas bases. Aprobar precisión documental.
+
+## 3. Puertas de inicio y responsables (todas pendientes)
+
+| Puerta | Debe constar explícitamente | Quién aprueba | Alcance |
+|---|---|---|---|
+| G-BASE | DP-01 (caso simulado o validado), parte local DP-10 (SDD, stack, cuota y herramientas), ADR-001/002/006/008/009 (parte local)/010/011 aplicables, LLD-DP01/02; constitution/AGENTS y plan T01. Verificar herramientas P00. | Estudiante, docente para SDD/alcance académico; ADMIN si caso real | Autoriza solo bootstrap local después de P00 y autorización T01; no obliga a crear resto |
+| G-BD | ADR-003/004/005/007 y LLD-DP03/04/07, BD-DP01–10 como propuestas técnicas; aceptar spike, migraciones en DB test y restricciones. Aprobar resultados/ajustes del spike antes de migración de negocio. | Estudiante y revisión técnica | T02–T18, T25/26/28 según tarea |
+| G-POL | DP-02 a DP-09 individuales: horarios, estancia, vencimiento, cancelación/no-show, PEN/tarifas, ingreso/salida, mantenimiento, media, sesión. Revisar límites LLD-DP05/06/09/10. Confirmar texto de política académica y no cobros reales. | Estudiante/ADMIN si real; docente si afecta alcance | RF que depende de política; consultar regla exacta |
+| G-OPS | H-01, H-02, H-04, H-06, LLD-DP08 y BD-DP05/07; reglas operativas y corte histórico | Estudiante/ADMIN si real | T06, T10, T13–18; no cerrar tareas afectadas sin firma |
+| G-API | CR-01 (UI-H01), CR-02 (UI-H06) y ajustes contractuales vinculados. Actualizar norma y trazabilidad aprobadas antes de código. | Estudiante y revisión técnica | T07/08/10/14/20/22 |
+| G-UI | UI-DP01–05, UI-H02/03/04/05, UX de cinco actores y librerías propuestas F09-DP01; no maquetas como datos | Estudiante | T09, T14, T16/17, T19–25 |
+| G-DEP | ADR-009/010, parte externa DP-10: recursos y acceso al VPS, dominio/subdominio, Cloudflare, GitHub, costo y permiso de cada acción; secretos por canal seguro | Titular de recursos y estudiante | T29. Puede quedar pendiente sin impedir desarrollo local; no simular criterio DNS/CD |
+
+El orden lógico es aprobar G-BASE tras P00 y autorizar T01; resolver G-BD antes de T02/migrar; G-POL, G-OPS y G-API antes de sus tareas; G-UI antes de construir UI; G-DEP antes de ejecutar acciones externas. No exigir pago de VPS ni un dominio para P00. Una aprobación de puerta no equivale a haber pasado pruebas. Si la institución no define SDD como Spec-Driven Development, adaptar metodología antes de invocar Spec Kit.
+
+## 4. Registro de decisiones propuesto (rellenar con datos reales)
+
+En esta edición todos los IDs se mantienen PROPUESTA/PENDIENTE. Consultar las tablas originales completas; no es sustitución. Aceptar/rechazar cada grupo o ID explícitamente, registrando divergencias. Para decisiones que no se acepten, congelar tareas afectadas.
+
+| Familia | Fuente exacta | IDs | Estado inicial |
+|---|---|---|---|
+| Negocio | [F03 reglas §1](../06-reglas-de-negocio.md) | DP-01–10 | Pendiente |
+| Arquitectura | [índice ADR](../arquitectura/00-indice.md) | ADR-001–011 | Propuesto |
+| Bajo nivel | [LLD-05](../lld/05-trazabilidad-y-pendientes.md) | LLD-DP01–10 | Propuesto |
+| Físico | [BD-07](../base-de-datos/07-revision-y-codex.md) | BD-DP01–10 | Propuesto |
+| UX | [UI-07](../ui/07-validacion-y-pendientes.md) | UI-DP01–05 | Propuesto |
+| Ajustes | Esta auditoría | H-01–07, UI-H01–06, F09-H01–03, CR-01–03 | Pendiente |
+
+**F09-DP01 (propuesta técnica):** conservar React/Vite/TS/Tailwind; elegir React Router para rutas, lucide-react para iconos y `fetch` tipado con hooks/estado de consulta simple inicialmente. No Redux, TanStack Query ni paquetes de UI extra obligatorios. Aprobar paquetes concretos tras verificar compatibilidad y licencias; si se necesita caché cliente más compleja, registrar justificación. El servidor controla sesión y estado. 
+
+**F09-DP02:** 33 tareas globales (T00–32), una por interacción o dividida en subtareas revisadas; mantener P1 diferido. Usar spec/plan/tasks local compatible conceptualmente con SDD, no instalar ni regenerar Spec Kit automáticamente. 
+
+**F09-DP03:** conservar guía/prompts F01–03 en `docs/sdd/historico/`, crear nuevas guías de raíz; no cambiar los 138 archivos restantes. El manifiesto conserva hash y ruta anterior. 
+
+| ID/puerta | Decisión APROBADA / RECHAZADA / AJUSTAR | Responsable | Fecha | Evidencia o cambios requeridos |
+|---|---|---|---|---|
+| G-BASE | PARCIAL: componente técnico local aprobado; confirmación académica pendiente | Responsable del proyecto | 10/12/2026 | Autorización en conversación; no representa aprobación docente |
+| G-BD | PENDIENTE | — | — | — |
+| G-POL | PENDIENTE | — | — | — |
+| G-OPS | PENDIENTE | — | — | — |
+| G-API | PENDIENTE | — | — | — |
+| G-UI | PENDIENTE | — | — | — |
+| G-DEP | PENDIENTE | — | — | — |
+
+Para cada decisión concreta agregar una fila con ID, opción elegida, fecha, quién aprobó, documentos actualizados y AT revisado. Copiar la decisión al STATUS.md, no marcar manualmente pruebas como pasadas.
+
+### Registro de revisión y ajuste de procedimiento — 10/12/2026
+
+El responsable acepta los informes P00, P00-A y P00-B y autoriza cerrar T00 sin commit de auditoría. Aprueba DP-01 como caso académico simulado con datos sintéticos; DP-10 en su parte de entorno y stack local; ADR-001, 002, 006, 008, 009 solo local, 010 y 011; LLD-DP01/02; constitution, AGENTS y plan T01. Autoriza exclusivamente T01 local, provisional y reversible, y restauración de dependencias desde fuentes oficiales respetando permisos. Sin aprobación de G-BD, demás puertas ni T02.
+
+El responsable ajusta el procedimiento para separar la preparación técnica local de la validación académica: permite T01 provisional antes de completar G-BASE, siempre que no contradiga una exigencia expresa del docente. No consta evidencia de dicha prohibición ni confirmación docente. Modalidad del caso, alcance y significado de SDD permanecen pendientes de confirmación académica; G-BASE no está completamente aprobada. Este ajuste no autoriza acciones externas de despliegue ni modifica RF/RN o arquitectura.
+
+## 5. Evidencia de aprobación que debe entregar el estudiante
+
+Plantilla (no es aprobación efectiva):
+
+```text
+He revisado los hallazgos de Fase 09.
+Caso: [académico simulado / real con validación]. SDD: [confirmado con docente / pendiente].
+Apruebo G-BASE: [IDs aceptados y ajustes].
+Apruebo G-BD: [IDs y autorización del spike de test / pendiente].
+DP-02 a DP-09: [decisiones aceptadas y modificaciones].
+H-01: [alta LIMPIA tras inspección / diseñar tarea inicial].
+H-02: [solo preparada hoy / otra política concreta].
+H-04/H-06: [semántica/corte aprobados / ajustes].
+UI-H01: [CR-01 EP-69 / alternativa / pendiente].
+UI-H06: [CR-02 / ajustes / pendiente].
+UI-DP01–05 y F09-DP01–03: [aprobación / ajustes].
+G-DEP: [pendiente hasta contar con recursos / permiso específico].
+Autorizo a Codex a ejecutar únicamente T01 en local: [sí/no].
+```
+
+**No enviar esta plantilla con opciones sin escoger como aprobación.** No hace falta resolver G-DEP para iniciar T01. Antes de aplicar un cambio de RF/EP, el estudiante debe autorizar la modificación documental concreta. P00 es una inspección de solo lectura y está permitida ahora.

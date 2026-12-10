@@ -1,0 +1,22 @@
+@startuml
+title LLD-D14 - Redis cache aside versionada
+actor Visitor
+participant API
+database PostgreSQL as DB
+collections Redis
+Visitor -> API: GET public catalog
+API -> DB: read authoritative versions
+API -> Redis: GET versioned key
+alt hit
+  Redis --> API: projection of requested version
+else miss / Redis unavailable
+  API -> DB: read coherent projection + version
+  DB --> API: projection
+  API -> Redis: SET same version + TTL (best effort)
+end
+API --> Visitor: public DTO
+note over API,DB
+  Availability and reservation creation never use Redis as truth.
+  Admin edits increment version in the business commit.
+end note
+@enduml

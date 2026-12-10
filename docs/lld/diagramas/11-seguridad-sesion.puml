@@ -1,0 +1,27 @@
+@startuml
+title LLD-D11 - Cookie revocable, CSRF y autorizacion
+actor Browser
+participant "API replica A" as A
+participant "API replica B" as B
+database "PostgreSQL sessions" as DB
+collections "Shared Data Protection keys" as K
+Browser -> A: GET /auth/csrf
+A -> K: protect antiforgery
+A --> Browser: request token + antiforgery cookie
+Browser -> A: POST /auth/login + CSRF
+A -> DB: validate Identity and create session
+A -> K: protect session ticket
+A --> Browser: HttpOnly Secure cookie
+Browser -> B: GET /auth/me + cookie
+B -> K: unprotect ticket
+B -> DB: verify active account/session and touch
+B --> Browser: current user/role
+Browser -> B: GET /auth/csrf (renew after login)
+B --> Browser: new request token
+Browser -> B: POST /auth/logout + CSRF
+B -> DB: revoke session
+B --> Browser: 204 + clear cookie
+Browser -> A: old cookie request
+A -> DB: session revoked
+A --> Browser: 401 ProblemDetails
+@enduml

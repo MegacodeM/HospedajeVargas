@@ -1,0 +1,25 @@
+@startuml
+title UI-D06 - Componentes React (diseno)
+skinparam componentStyle rectangle
+[App Router] as Router
+[PublicLayout] as Pub
+[StaffLayout] as Staff
+[Features por modulo] as Feat
+[Componentes UI reutilizables] as UI
+[Cliente HTTP typed] as Http
+[Sesion y CSRF] as Sess
+[API REST /api/v1] as API
+Router --> Pub
+Router --> Staff
+Pub --> Feat
+Staff --> Feat
+Feat --> UI
+Feat --> Http
+Router --> Sess
+Sess --> Http
+Http --> API : mismo origen
+note bottom of API
+Autorizacion y reglas en servidor
+No acceso directo a PostgreSQL/Redis
+end note
+@enduml
