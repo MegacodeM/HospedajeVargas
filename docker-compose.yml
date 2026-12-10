@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB}
+      HV_MIGRATOR_PASSWORD: ${HV_MIGRATOR_PASSWORD:?Defina HV_MIGRATOR_PASSWORD}
+      HV_RUNTIME_PASSWORD: ${HV_RUNTIME_PASSWORD:?Defina HV_RUNTIME_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/postgresql/init:/docker-entrypoint-initdb.d:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:8.2.3
+    networks: [private]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+networks:
+  private:
+    internal: true
+volumes:
+  postgres_data:
+  redis_data:

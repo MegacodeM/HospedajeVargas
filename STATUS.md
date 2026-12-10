@@ -3,19 +3,19 @@
 **10/12/2026 · T00 revisada; T01 autorizada de forma provisional.** La validación académica de caso, alcance y SDD sigue pendiente. G-BASE está parcialmente aprobada; no hay aprobación docente inferida.
 
 ## Estado de hoy
-- Tarea activa: T01 técnicamente verificada y aprobada; preparar T02 según autorización específica.
+- Tarea activa: T02 aceptada técnicamente; preparar T03 según autorización expresa; confirmación académica pendiente.
 - Repositorio/commit: Git local; checkpoint de T01 identificado por el historial Git.
 - Entorno: Git 2.51.0, SDK .NET 10.0.204/10.0.402, Node 24.15.0, npm 11.12.1; Docker Engine 29.5.3 y Compose 5.1.4 responden fuera del aislamiento, contexto desktop-linux y WSL docker-desktop activo, comprobado el 10/12/2026.
-- Decisiones: G-BASE parcial (componente técnico local aprobado; validación académica pendiente); G-BD/G-POL/G-OPS/G-API/G-UI/G-DEP pendientes; ver [registro](docs/sdd/01-auditoria-y-decisiones.md).
+- Decisiones: G-BASE parcial (permiso local provisional ampliado a T02); G-BD aprobada técnicamente condicionada al spike; G-POL/G-OPS/G-API/G-UI/G-DEP pendientes; ver [registro](docs/sdd/01-auditoria-y-decisiones.md).
 - Pruebas software: T01 arquitectura 4/4 aprobadas; RF P0 verificados: 0/38; P1 no implementados; RNF no medidos integralmente. No adjudicar nota.
-- Siguiente paso: revisar G-BD y autorización específica T02; confirmación académica pendiente.
+- Siguiente paso: T03 según autorización expresa; revisar resultados del spike antes de migraciones de negocio.
 
 ## Seguimiento de tareas
 | ID | Entrega | Estado | Commit / evidencia | Bloqueo / siguiente acción |
 |---|---|---|---|---|
 | T00 | Auditoría y entorno (solo lectura) | VERIFICADA | P00, P00-A y P00-B revisados por responsable en conversación 10/12/2026 | Sin commit para auditoría; validación docente permanece pendiente |
-| T01 | Bootstrap del repositorio y host | VERIFICADA | Build backend/frontend; 4 pruebas arquitectura; health HTTP 200; revisión humana aprobada 10/12/2026 | Checkpoint local en historial Git; G-BASE parcial y confirmación docente pendiente |
-| T02 | Persistencia común y spike de integridad | PENDIENTE | — | G-BASE; G-BD para aplicar diseño físico |
+| T01 | Bootstrap del repositorio y host | VERIFICADA | 75bc38033fdee325c3efd857879c7652ffdf4cce; build backend/frontend; 4 pruebas arquitectura; health HTTP 200 | G-BASE parcial y confirmación docente pendiente |
+| T02 | Persistencia común y spike de integridad | VERIFICADA | Spike Testcontainers 1/1; unitarias 1/1; arquitectura 4/4; build PASS; Compose healthy; aceptado por responsable 10/12/2026 | Checkpoint local en historial Git; grants DML por migración; confirmación académica pendiente |
 | T03 | Base de auditoría y contratos de errores | PENDIENTE | — | G-BASE; G-BD |
 | T04 | Infraestructura Outbox y versiones de proyección | PENDIENTE | — | G-BASE; G-BD |
 | T05 | Identity P0 | PENDIENTE | — | G-BASE; G-BD; G-POL (DP-09) |
@@ -54,10 +54,15 @@ Estados: PENDIENTE, BLOQUEADA (dependencia/decisión), EN CURSO, PARCIAL (implem
 |---|---|---|---|
 | T00 / G-BASE técnica / T01 | Revisión T00, ajuste de procedimiento, decisiones técnicas y T01 local provisional autorizados; confirmación académica pendiente | Responsable del proyecto / 10/12/2026 | docs/sdd/01-auditoria-y-decisiones.md |
 | T01 checkpoint | Revisión técnica aprobada y primer checkpoint local autorizado | Responsable del proyecto / 10/12/2026 | Conversación; confirmación docente pendiente |
+| T02 / G-BD | ADR-003/004/005/007, LLD-DP03/04/07 y BD-DP01–10 aprobados condicionados al spike; T02 local autorizado | Responsable del proyecto / 10/12/2026 | docs/sdd/01-auditoria-y-decisiones.md |
+| T02 aceptación | Spike revisado y aceptado; checkpoint autorizado | Responsable del proyecto / 10/12/2026 | Conversación; H-01, H-02, H-04 pendientes |
 
 ## Bitácora de ejecución (agregar una fila por tarea)
 | Fecha | Tarea | Commit | Archivos | Comando y resultado real | Pruebas fallidas/no ejecutadas | Próximo paso |
 |---|---|---|---|---|---|---|
-| 10/12/2026 | T01 | Primer checkpoint local: ver historial Git | backend/, frontend/, .gitignore, .env.example, STATUS.md, registro de decisiones, README.md | restore NuGet/npm fuera del aislamiento; dotnet build PASS; npm run build PASS; dotnet test arquitectura 4/4 PASS; GET /health 200; manifiesto 140/140 hashes coinciden | Suite de negocio e integración no ejecutadas | Preparar T02 con su autorización específica; confirmación académica pendiente |
+| 10/12/2026 | T01 | 75bc38033fdee325c3efd857879c7652ffdf4cce | backend/, frontend/, .gitignore, .env.example, STATUS.md, registro de decisiones, README.md | restore NuGet/npm fuera del aislamiento; dotnet build PASS; npm run build PASS; dotnet test arquitectura 4/4 PASS; GET /health 200; manifiesto 140/140 hashes coinciden | Suite de negocio e integración no ejecutadas | T02 autorizado; confirmación académica pendiente |
+| 10/12/2026 | T02 | Checkpoint local: ver historial Git | docker-compose.yml, database/postgresql/init/, BuildingBlocks, Api/Program y MigrationRunner, tests, lockfiles, .env.example, STATUS y decisiones | compose config PASS; postgres/redis healthy; roles y 7 esquemas; dotnet build PASS 0 advertencias; unit 1/1, arquitectura 4/4, integración 1/1 PASS | No hay contextos de negocio registrados; grants DML futuros pendientes; no migraciones de negocio | T03 autorizado; confirmación académica pendiente |
+
+La prueba integrada usa DB efímera, PostgreSQL 18.1 y Redis 8.2.3, y comprueba conexión API/DB, GiST/23P01, rangos contiguos, FK espejo/cascada, active generado, índice parcial, rollback y commit entre dos contextos, siete tablas del modelo Identity generado y migración experimental ejecutada una vez por dos migradores concurrentes. El comando `--migrate` rechaza ejecutarse sin contextos registrados; no se ejecutaron migraciones de negocio. Compose de prueba `hvt02check52a38e49` mantiene servicios y volúmenes aislados; sus contraseñas sintéticas se generaron para esa ejecución y no se escribieron en Git. No se eliminaron volúmenes existentes. El runtime ASP.NET Core instalado 10.0.13 está dentro del rango afectado por GHSA-47j5-f64q-w7xc; revisar actualización 10.0.16 antes de habilitar Identity/passkeys o exposición. El paquete de prueba Identity se fijó en 10.0.16; no se actualizó software del sistema.
 
 Mantener breve. Detalle en docs/evidencias cuando se generen archivos reales. No pegar secretos ni PII. Si cambia una regla, registrar ID, decisión, aceptación actualizada y responsable.

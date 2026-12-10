@@ -75,7 +75,7 @@ En esta edición todos los IDs se mantienen PROPUESTA/PENDIENTE. Consultar las t
 | ID/puerta | Decisión APROBADA / RECHAZADA / AJUSTAR | Responsable | Fecha | Evidencia o cambios requeridos |
 |---|---|---|---|---|
 | G-BASE | PARCIAL: componente técnico local aprobado; confirmación académica pendiente | Responsable del proyecto | 10/12/2026 | Autorización en conversación; no representa aprobación docente |
-| G-BD | PENDIENTE | — | — | — |
+| G-BD | APROBADA técnicamente bajo condición de spike y revisión de resultados | Responsable del proyecto | 10/12/2026 | ADR-003/004/005/007, LLD-DP03/04/07, BD-DP01–10; no aprueba políticas H-01/02/04 |
 | G-POL | PENDIENTE | — | — | — |
 | G-OPS | PENDIENTE | — | — | — |
 | G-API | PENDIENTE | — | — | — |
@@ -89,6 +89,10 @@ Para cada decisión concreta agregar una fila con ID, opción elegida, fecha, qu
 El responsable acepta los informes P00, P00-A y P00-B y autoriza cerrar T00 sin commit de auditoría. Aprueba DP-01 como caso académico simulado con datos sintéticos; DP-10 en su parte de entorno y stack local; ADR-001, 002, 006, 008, 009 solo local, 010 y 011; LLD-DP01/02; constitution, AGENTS y plan T01. Autoriza exclusivamente T01 local, provisional y reversible, y restauración de dependencias desde fuentes oficiales respetando permisos. Sin aprobación de G-BD, demás puertas ni T02.
 
 El responsable ajusta el procedimiento para separar la preparación técnica local de la validación académica: permite T01 provisional antes de completar G-BASE, siempre que no contradiga una exigencia expresa del docente. No consta evidencia de dicha prohibición ni confirmación docente. Modalidad del caso, alcance y significado de SDD permanecen pendientes de confirmación académica; G-BASE no está completamente aprobada. Este ajuste no autoriza acciones externas de despliegue ni modifica RF/RN o arquitectura.
+
+**T02, 10/12/2026:** el responsable aprueba ADR-003/004/005/007, LLD-DP03/04/07 y BD-DP01–10 como propuestas técnicas sujetas a la validación del spike; amplía el permiso provisional local de G-BASE exclusivamente a T02 y autoriza T02 y pruebas/migraciones experimentales en DB aislada desechable. Las decisiones H-01/02/04, políticas operativas, migraciones completas de negocio y validación docente permanecen pendientes. La revisión del spike precede toda aprobación de migraciones de negocio.
+
+El responsable autorizó ampliar T02 a `backend/src/HospedajeVargas.Api/Program.cs` para el comando del migrador y la comprobación de PostgreSQL, sin ampliar a T03 ni a migraciones de negocio.
 
 ## 5. Evidencia de aprobación que debe entregar el estudiante
 
