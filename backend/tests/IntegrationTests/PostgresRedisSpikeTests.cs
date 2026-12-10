@@ -9,6 +9,10 @@ using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 using Xunit;
 using HospedajeVargas.Api.MigrationRunner;
+using Hv.Reporting.Contracts;
+using Hv.Reporting.Infrastructure;
+using Hv.BuildingBlocks.Time;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using System.Diagnostics;
@@ -108,6 +112,36 @@ public class PostgresRedisSpikeTests
         Assert.Equal(7, identity.Model.GetEntityTypes().Count());
         await new NpgsqlCommand(identity.Database.GenerateCreateScript(), conn).ExecuteNonQueryAsync();
         Assert.Equal(7L, await new NpgsqlCommand("SELECT count(*) FROM information_schema.tables WHERE table_schema='identity' AND table_type='BASE TABLE'", conn).ExecuteScalarAsync());
+        // Fixture mínimo para a FK: Identity de negócio ainda não foi implementado.
+        await new NpgsqlCommand("CREATE TABLE identity.users (id uuid PRIMARY KEY); CREATE ROLE hv_runtime NOLOGIN", conn).ExecuteNonQueryAsync();
+        await using var auditConnection = new NpgsqlConnection(postgres.GetConnectionString());
+        var auditOptions = new DbContextOptionsBuilder<ReportingDbContext>()
+            .UseNpgsql(auditConnection, options => options.MigrationsHistoryTable("__reporting_migrations", "reporting")).Options;
+        await using var auditContext = new ReportingDbContext(auditOptions);
+        await ReleaseMigrationRunner.RunAsync(auditConnection, [auditContext]);
+        Assert.Equal(true, await new NpgsqlCommand("SELECT has_table_privilege('hv_runtime','reporting.audit_entries','INSERT') AND NOT has_table_privilege('hv_runtime','reporting.audit_entries','UPDATE') AND NOT has_table_privilege('hv_runtime','reporting.audit_entries','DELETE')", conn).ExecuteScalarAsync());
+        var auditWriter = new AuditWriter(auditContext, new SystemClock(TimeProvider.System), NullLogger<AuditWriter>.Instance);
+        var facts = new AuditFacts(null, AuditRole.SYSTEM, AuditAction.RESOURCE_CHANGED, Guid.NewGuid(), Guid.NewGuid());
+        await auditConnection.OpenAsync();
+        await SharedUnitOfWork.ExecuteAsync(auditConnection, [auditContext], ct => auditWriter.AppendSuccessAsync(facts, ct));
+        Assert.Equal(1L, await new NpgsqlCommand("SELECT count(*) FROM reporting.audit_entries WHERE outcome='SUCCESS'", conn).ExecuteScalarAsync());
+        await using var businessContext = new SpikeContext(new DbContextOptionsBuilder<SpikeContext>().UseNpgsql(auditConnection).Options);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SharedUnitOfWork.ExecuteAsync(auditConnection, [businessContext, auditContext], async ct =>
+        {
+            await businessContext.Database.ExecuteSqlRawAsync("INSERT INTO billing.spike VALUES (3)", ct);
+            await auditWriter.AppendSuccessAsync(facts, ct);
+            throw new InvalidOperationException("Fallo deliberado de operación");
+        }));
+        Assert.Equal(1L, await new NpgsqlCommand("SELECT count(*) FROM reporting.audit_entries WHERE outcome='SUCCESS'", conn).ExecuteScalarAsync());
+        Assert.Equal(0L, await new NpgsqlCommand("SELECT count(*) FROM billing.spike WHERE id=3", conn).ExecuteScalarAsync());
+        Assert.True(await auditWriter.AppendRejectionAsync(facts));
+        Assert.Equal(1L, await new NpgsqlCommand("SELECT count(*) FROM reporting.audit_entries WHERE outcome='REJECTED'", conn).ExecuteScalarAsync());
+        Assert.Equal(0L, await new NpgsqlCommand("SELECT count(*) FROM reporting.audit_entries WHERE change_summary IS NOT NULL", conn).ExecuteScalarAsync());
+        var unavailableOptions = new DbContextOptionsBuilder<ReportingDbContext>().UseNpgsql(
+            new NpgsqlConnectionStringBuilder { Host = "127.0.0.1", Port = 1, Username = "test", Password = Guid.NewGuid().ToString("N"), Database = "test", Timeout = 1 }.ConnectionString).Options;
+        await using var unavailableContext = new ReportingDbContext(unavailableOptions);
+        var unavailableWriter = new AuditWriter(unavailableContext, new SystemClock(TimeProvider.System), NullLogger<AuditWriter>.Instance);
+        Assert.False(await unavailableWriter.AppendRejectionAsync(facts));
         await new NpgsqlCommand("CREATE SCHEMA migration_spike", conn).ExecuteNonQueryAsync();
         await using var migrationConnection1 = new NpgsqlConnection(postgres.GetConnectionString());
         await using var migrationConnection2 = new NpgsqlConnection(postgres.GetConnectionString());

@@ -94,6 +94,8 @@ El responsable ajusta el procedimiento para separar la preparación técnica loc
 
 El responsable autorizó ampliar T02 a `backend/src/HospedajeVargas.Api/Program.cs` para el comando del migrador y la comprobación de PostgreSQL, sin ampliar a T03 ni a migraciones de negocio.
 
+**T03, 10/12/2026:** el responsable aceptó el spike de T02 y aprobó su checkpoint; amplió el permiso provisional local de G-BASE a T03 y autorizó T03, su migración incremental únicamente en DB test aislada y la modificación de Api/Program.cs para composición. G-BASE sigue parcial; H-01/02/04 y confirmación académica pendientes; T04 no autorizada.
+
 ## 5. Evidencia de aprobación que debe entregar el estudiante
 
 Plantilla (no es aprobación efectiva):

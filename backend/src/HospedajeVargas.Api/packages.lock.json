@@ -91,7 +91,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.BuildingBlocks": "[1.0.0, )",
-          "Hv.Reporting.Contracts": "[1.0.0, )"
+          "Hv.Reporting.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.reporting.contracts": {

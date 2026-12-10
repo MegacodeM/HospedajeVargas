@@ -216,10 +216,120 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "hv.buildingblocks": {
+      "hospedajevargas.api": {
         "type": "Project",
         "dependencies": {
+          "Hv.Billing": "[1.0.0, )",
+          "Hv.Billing.Contracts": "[1.0.0, )",
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Identity": "[1.0.0, )",
+          "Hv.Identity.Contracts": "[1.0.0, )",
+          "Hv.Notifications": "[1.0.0, )",
+          "Hv.Notifications.Contracts": "[1.0.0, )",
+          "Hv.Reporting": "[1.0.0, )",
+          "Hv.Reporting.Contracts": "[1.0.0, )",
+          "Hv.Reservations": "[1.0.0, )",
+          "Hv.Reservations.Contracts": "[1.0.0, )",
+          "Hv.Rooms": "[1.0.0, )",
+          "Hv.Rooms.Contracts": "[1.0.0, )",
+          "Hv.Website": "[1.0.0, )",
+          "Hv.Website.Contracts": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+        }
+      },
+      "hv.billing": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.Billing.Contracts": "[1.0.0, )",
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.billing.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.buildingblocks": {
+        "type": "Project"
+      },
+      "hv.identity": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Identity.Contracts": "[1.0.0, )"
+        }
+      },
+      "hv.identity.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Notifications.Contracts": "[1.0.0, )"
+        }
+      },
+      "hv.notifications.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.reporting": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Reporting.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+        }
+      },
+      "hv.reporting.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.reservations": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Reservations.Contracts": "[1.0.0, )"
+        }
+      },
+      "hv.reservations.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.rooms": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Rooms.Contracts": "[1.0.0, )"
+        }
+      },
+      "hv.rooms.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
+        }
+      },
+      "hv.website": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )",
+          "Hv.Website.Contracts": "[1.0.0, )"
+        }
+      },
+      "hv.website.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Hv.BuildingBlocks": "[1.0.0, )"
         }
       }
     }
