@@ -6,6 +6,40 @@ namespace Hv.ArchitectureTests;
 public class ModuleBoundariesTests
 {
     private static readonly string[] Modules = ["Identity", "Rooms", "Reservations", "Billing", "Notifications", "Reporting", "Website"];
+    [Fact] public void Identity_presentation_and_authentication_application_respect_layer_boundaries()
+    {
+        var assembly = Assembly.Load("Hv.Identity");
+        var presentation = Types.InAssembly(assembly).That().ResideInNamespace("Hv.Identity.Presentation")
+            .ShouldNot().HaveDependencyOnAny("Hv.Identity.Infrastructure", "Hv.Identity.Application", "Hv.Identity.Domain", "Microsoft.EntityFrameworkCore", "Npgsql").GetResult();
+        Assert.True(presentation.IsSuccessful);
+        var application = Types.InAssembly(assembly).That().ResideInNamespace("Hv.Identity.Application")
+            .ShouldNot().HaveDependencyOnAny("Hv.Identity.Infrastructure", "Microsoft.EntityFrameworkCore", "Npgsql", "Microsoft.AspNetCore.Http").GetResult();
+        Assert.True(application.IsSuccessful);
+    }
+    [Fact] public void Host_security_endpoints_do_not_access_module_contexts_directly()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "src", "Modules"))) root = root.Parent;
+        Assert.NotNull(root);
+        var host = Path.Combine(root!.FullName, "src", "HospedajeVargas.Api");
+        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var apiAssembly = Assembly.LoadFrom(Path.Combine(host, "bin", configuration, "net10.0", "HospedajeVargas.Api.dll"));
+        var result = Types.InAssembly(apiAssembly).That().ResideInNamespace("HospedajeVargas.Api.Security")
+            .ShouldNot().HaveDependencyOnAny("Hv.Identity.Infrastructure", "Hv.Reporting.Infrastructure").GetResult();
+        Assert.True(result.IsSuccessful);
+        foreach (var file in Directory.GetFiles(host, "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(host, file).Replace('\\', '/');
+            if (relative == "Program.cs" || relative == "Orchestration/AuthenticationInfrastructure.cs" ||
+                relative.StartsWith("MigrationRunner/", StringComparison.Ordinal) || relative.StartsWith("Jobs/", StringComparison.Ordinal) ||
+                relative.StartsWith("obj/", StringComparison.Ordinal) || relative.StartsWith("bin/", StringComparison.Ordinal)) continue;
+            var source = File.ReadAllText(file);
+            Assert.DoesNotContain("IdentityDbContext", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("ReportingDbContext", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("Hv.Identity.Infrastructure", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("Hv.Reporting.Infrastructure", source, StringComparison.Ordinal);
+        }
+    }
     [Fact] public void Implementations_do_not_reference_other_implementations()
     {
         foreach (var module in Modules) {

@@ -17,6 +17,7 @@
 *.p12
 *.pem
 *.key
+**/data-protection-keys/
 credentials.json
 service-account*.json
 media/

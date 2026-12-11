@@ -6,11 +6,13 @@
 
 ## T05 — Identity P0
 
-- [ ] Confirmar G-BASE; G-BD; G-POL (DP-09); verificar dependencias T02, T03 en STATUS.md.
+- [x] Confirmar permiso local provisional G-BASE; G-BD y G-POL (DP-09); verificar dependencias T02, T03 en STATUS.md. La confirmación académica sigue pendiente.
 - [ ] Aplicar solamente el alcance autorizado: Identity, Api/Security, frontend aún no conectado, pruebas.
 - [ ] Identity con registro CUSTOMER, login/logout, CSRF incluso login/registro, cookie revocable DB, hash, bloqueo, última cuenta ADMIN, rol único y permisos por recurso. Validar desactivación con dependencia de tareas (contrato y fixture; integración real T14); bootstrap admin desde secreto.
 - [ ] Verificar AT-RF-001–005, AT-NF-01/02; roles/propiedad, CSRF, sesión cruzada, último ADMIN y trabajador con tarea.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+
+**Incremento técnico local aceptado:** EP-01–07 y bootstrap ejercitados en backend HTTPS; Presentation y Application separados de persistencia, con prueba arquitectónica; la contención de guardia se provoca y observa en PostgreSQL. La consulta real de tareas y cierre de RF-004 quedan para T14; mientras tanto desactivación/cambio de rol de trabajador devuelve 503 si no puede comprobarse. Propiedad de recursos RF-005, E2E y aceptación académica siguen pendientes. Consultar STATUS.md; no marcar RF-004/005 ni aceptación integral como verificadas.
 
 **RF de este módulo:** RF-001, RF-002, RF-003, RF-004, RF-005. **RF globales:** RF-001, RF-002, RF-003, RF-004, RF-005.
 

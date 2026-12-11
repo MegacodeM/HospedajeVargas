@@ -6,6 +6,8 @@ SELECT format('CREATE ROLE hv_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
 SELECT format('CREATE ROLE hv_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L', :'runtime_password') \gexec
 SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', :'db_name') \gexec
 SELECT format('GRANT CONNECT ON DATABASE %I TO hv_migrator, hv_runtime', :'db_name') \gexec
+-- EF comprueba/crea esquemas durante migración; solo el rol migrador puede hacerlo.
+SELECT format('GRANT CREATE ON DATABASE %I TO hv_migrator', :'db_name') \gexec
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE SCHEMA identity AUTHORIZATION hv_migrator;

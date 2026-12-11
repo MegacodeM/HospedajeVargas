@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace HospedajeVargas.Api.Middleware;
 
@@ -26,6 +27,9 @@ public sealed class ProblemDetailsMiddleware(RequestDelegate next, ILogger<Probl
                 RequestValidationException => 400,
                 UnauthorizedAccessException => 403,
                 DbUpdateConcurrencyException => 409,
+                DbUpdateException { InnerException: NpgsqlException } => 503,
+                NpgsqlException => 503,
+                TimeoutException => 503,
                 _ => 500
             };
             logger.LogError("Error técnico controlado {ErrorCategory} {StatusCode} {CorrelationId}", exception.GetType().Name, status, correlation);
@@ -56,6 +60,13 @@ public sealed class ProblemDetailsMiddleware(RequestDelegate next, ILogger<Probl
             >= 400 and < 500 => ("INVALID_REQUEST", "Solicitud no válida", "Revisa la solicitud."),
             _ => ("INTERNAL_ERROR", "Error interno", "No se pudo completar la operación.")
         };
+        if (context.Items["ProblemCode"] is string specificCode)
+        {
+            code = specificCode;
+            if (specificCode == "INVALID_CREDENTIALS") { title = "Credenciales no válidas"; detail = "No se pudo iniciar sesión."; }
+            if (specificCode == "DUPLICATE_RESOURCE") { title = "Conflicto"; detail = "No se pudo completar la operación."; }
+            if (specificCode == "CSRF_INVALID") { title = "Solicitud no válida"; detail = "Renueva el token de seguridad."; }
+        }
         context.Response.StatusCode = status;
         context.Response.Headers.CacheControl = "no-store";
         context.Response.ContentType = "application/problem+json";

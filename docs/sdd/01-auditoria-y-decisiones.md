@@ -100,6 +100,12 @@ El responsable autorizó ampliar T02 a `backend/src/HospedajeVargas.Api/Program.
 
 El responsable amplió T04 a `backend/src/HospedajeVargas.Api/Program.cs` para registrar migraciones y el procesamiento Outbox, sin autorizar T05 ni dependencias funcionales posteriores.
 
+**T05, 10/12/2026:** el responsable aceptó el checkpoint de T04, amplió el permiso provisional local de G-BASE exclusivamente a T05 y aprobó DP-09 de G-POL: cuatro roles, CUSTOMER público, rol único, sesión revocable DB, cookies, CSRF, bloqueo documentado y protección del último ADMIN. Otras políticas y confirmación académica siguen pendientes. Autorizó actualizar SDK/runtime .NET 10 desde fuentes oficiales; la revisión automática rechazó la instalación local y está pendiente solución autorizada. T06 no autorizada.
+
+El responsable amplió T05 a `backend/src/HospedajeVargas.Api/Program.cs` para composición de Identity, CSRF, cookies y orden de migraciones; ello no autoriza T06 ni otras políticas.
+
+El responsable autorizó ampliar T05 a `database/postgresql/init/01-roles-schemas.sql` para conceder CREATE en la base solo al migrador, después de observar SQLSTATE 42501 en EF. El rol migrador sigue sin superusuario y runtime sin CREATE; las bases ya inicializadas requieren ajuste explícito posterior, no se modificaron volúmenes existentes.
+
 ## 5. Evidencia de aprobación que debe entregar el estudiante
 
 Plantilla (no es aprobación efectiva):

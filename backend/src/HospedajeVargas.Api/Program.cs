@@ -11,6 +11,21 @@ using Hv.Rooms.Infrastructure.Outbox;
 using Hv.Reservations.Infrastructure.Outbox;
 using Hv.Billing.Infrastructure.Outbox;
 using Hv.Website.Infrastructure.Outbox;
+using Hv.Identity.Infrastructure;
+using HospedajeVargas.Api.Security;
+using HospedajeVargas.Api.Orchestration;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
+using System.Security.Cryptography.X509Certificates;
+using System.Security.Claims;
+using System.Text.Json.Serialization;
+using Hv.Identity.Application;
+using Hv.Identity.Presentation;
+using Hv.Identity.Domain;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Hv.Identity.Contracts;
+using Hv.BuildingBlocks.Transactions;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -18,6 +33,64 @@ builder.Logging.AddJsonConsole();
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Logging.AddFilter("Microsoft.AspNetCore.Routing", LogLevel.Warning);
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+builder.Services.AddScoped<IPasswordHasher<HvUser>, PasswordHasher<HvUser>>();
+builder.Services.AddScoped<IInitialAdministrator, InitialAdministrator>();
+builder.Services.AddScoped<IUserDirectory, UserDirectory>();
+builder.Services.AddScoped<ISessionValidator, SessionValidator>();
+builder.Services.AddScoped<IIdentityFacade, IdentityFacade>();
+builder.Services.AddScoped<IAuthenticationStore, AuthenticationStore>();
+builder.Services.AddScoped<AuthenticationService>();
+builder.Services.AddScoped<IWorkerTaskQuery, UnavailableWorkerTaskQuery>();
+builder.Services.AddAuthentication("hv-session").AddCookie("hv-session", options =>
+{
+    options.Cookie.Name = "__Host-hv-session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.Path = "/";
+    options.SlidingExpiration = false;
+    options.Events.OnRedirectToLogin = context => { context.Response.StatusCode = 401; return Task.CompletedTask; };
+    options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        if (!Guid.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var user) ||
+            !Guid.TryParse(context.Principal?.FindFirstValue("hv-session-id"), out var session))
+        { context.RejectPrincipal(); return; }
+        var validator = context.HttpContext.RequestServices.GetRequiredService<IIdentityFacade>();
+        var current = await validator.ValidateSessionAsync(user, session, context.HttpContext.RequestAborted);
+        if (current is null) { context.RejectPrincipal(); return; }
+        context.ReplacePrincipal(new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, current.UserId.ToString()),
+            new Claim("hv-session-id", current.SessionId.ToString()),
+            new Claim(ClaimTypes.Role, current.Role)], "hv-session")));
+    };
+});
+builder.Services.AddAuthorization();
+var keyDirectory = builder.Configuration["DataProtection:KeyDirectory"];
+var keyCertificatePath = builder.Configuration["DataProtection:CertificatePath"];
+var keyCertificatePassword = builder.Configuration["DataProtection:CertificatePassword"];
+var protectionConfigured = !string.IsNullOrWhiteSpace(keyDirectory) &&
+    !string.IsNullOrWhiteSpace(keyCertificatePath) && !string.IsNullOrEmpty(keyCertificatePassword);
+if (protectionConfigured)
+{
+    if (!Directory.Exists(keyDirectory))
+        throw new InvalidOperationException("El directorio compartido de claves Data Protection debe existir.");
+    var certificate = X509CertificateLoader.LoadPkcs12FromFile(keyCertificatePath!, keyCertificatePassword);
+    if (!certificate.HasPrivateKey)
+        throw new InvalidOperationException("El certificado Data Protection requiere clave privada.");
+    builder.Services.AddDataProtection().SetApplicationName("HospedajeVargas")
+        .PersistKeysToFileSystem(new DirectoryInfo(keyDirectory!)).ProtectKeysWithCertificate(certificate);
+}
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "__Host-hv-csrf";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.Path = "/";
+});
 var migrate = args.Contains("--migrate", StringComparer.Ordinal);
 var connectionString = builder.Configuration.GetConnectionString(migrate ? "Migrator" : "Database");
 builder.Services.AddSingleton<IClock>(new SystemClock(TimeProvider.System));
@@ -27,6 +100,12 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
     builder.Services.AddSingleton<OutboxStore>();
     if (!migrate) builder.Services.AddHostedService<OutboxWorker>();
+    builder.Services.AddScoped(provider => new IdentityDbContext(
+        new DbContextOptionsBuilder<IdentityDbContext>()
+            .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
+                options.MigrationsHistoryTable("__identity_migrations", "identity"))
+            .Options));
+    builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<IdentityDbContext>());
     builder.Services.AddScoped(provider => new ReportingDbContext(
         new DbContextOptionsBuilder<ReportingDbContext>()
             .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
@@ -46,8 +125,36 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__website_outbox_migrations", "website")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<WebsiteOutboxDbContext>());
     builder.Services.AddScoped<IAuditWriter, AuditWriter>();
+    builder.Services.AddScoped<AuthenticationInfrastructure>();
+    builder.Services.AddScoped<IAuthenticationAudit>(provider => provider.GetRequiredService<AuthenticationInfrastructure>());
+    builder.Services.AddScoped<IAuthenticationTransaction>(provider => provider.GetRequiredService<AuthenticationInfrastructure>());
 }
 var app = builder.Build();
+if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
+{
+    var name = builder.Configuration["Identity:Bootstrap:Name"];
+    var email = builder.Configuration["Identity:Bootstrap:Email"];
+    var password = builder.Configuration["Identity:Bootstrap:Password"];
+    if (string.IsNullOrWhiteSpace(connectionString) || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+    {
+        Console.Error.WriteLine("Se requieren conexión y credenciales externas para inicializar el administrador.");
+        return 1;
+    }
+    await using var scope = app.Services.CreateAsyncScope();
+    var connection = scope.ServiceProvider.GetRequiredService<NpgsqlConnection>();
+    var identity = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+    var reporting = scope.ServiceProvider.GetRequiredService<ReportingDbContext>();
+    var bootstrap = scope.ServiceProvider.GetRequiredService<IInitialAdministrator>();
+    var audit = scope.ServiceProvider.GetRequiredService<IAuditWriter>();
+    await connection.OpenAsync();
+    await SharedUnitOfWork.ExecuteAsync(connection, [identity, reporting], async ct =>
+    {
+        var result = await bootstrap.CreateIfAbsentAsync(name, email, password, ct);
+        if (result.Created)
+            await audit.AppendSuccessAsync(new AuditFacts(null, AuditRole.SYSTEM, AuditAction.RESOURCE_CHANGED, result.UserId, Guid.NewGuid()), ct);
+    });
+    return 0;
+}
 if (migrate)
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -66,6 +173,48 @@ if (migrate)
     return 0;
 }
 app.UseMiddleware<ProblemDetailsMiddleware>();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/v1") && (!protectionConfigured ||
+        (string.IsNullOrWhiteSpace(connectionString) &&
+         (context.Request.Cookies.ContainsKey("__Host-hv-session") ||
+          context.Request.Path.StartsWithSegments("/api/v1/admin") ||
+          (context.Request.Path.StartsWithSegments("/api/v1/auth") &&
+           !context.Request.Path.Equals("/api/v1/auth/csrf", StringComparison.OrdinalIgnoreCase))))))
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return;
+    }
+    await next(context);
+});
+app.UseAuthentication();
+app.UseMiddleware<CsrfMiddleware>();
+app.UseAuthorization();
+if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    app.MapIdentityAuthentication();
+    app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>
+    {
+        if (context.User.Identity?.IsAuthenticated != true) return Results.StatusCode(401);
+        if (!context.User.IsInRole("ADMIN")) return Results.StatusCode(403);
+        var query = context.Request.Query;
+        if (query.Keys.Any(key => key is not ("page" or "pageSize" or "role" or "active")) || query.Any(pair => pair.Value.Count != 1)) return Results.BadRequest();
+        if (!int.TryParse(query["page"].FirstOrDefault() ?? "1", out var page) || page < 1 ||
+            !int.TryParse(query["pageSize"].FirstOrDefault() ?? "20", out var size) || size is < 1 or > 50) return Results.BadRequest();
+        var role = query["role"].FirstOrDefault();
+        if (role is not null && role is not ("ADMIN" or "RECEPTIONIST" or "HOUSEKEEPING" or "CUSTOMER")) return Results.BadRequest();
+        bool? active = null;
+        if (query.TryGetValue("active", out var activeValue)) { if (!bool.TryParse(activeValue, out var parsed)) return Results.BadRequest(); active = parsed; }
+        context.Response.Headers.CacheControl = "no-store";
+        return Results.Ok(await directory.ListAsync(page, size, role, active, context.RequestAborted));
+    });
+}
+app.MapGet("/api/v1/auth/csrf", (HttpContext context, IAntiforgery antiforgery) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new { requestToken = tokens.RequestToken });
+});
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 app.MapGet("/health/ready", async (CancellationToken cancellationToken) =>
 {
