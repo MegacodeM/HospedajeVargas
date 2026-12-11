@@ -30,6 +30,7 @@ public interface IAuthenticationStore
     Task<IdentityAccount?> GetAccountAsync(Guid id, CancellationToken ct);
     Task<bool> AnyAdminAsync(CancellationToken ct);
     Task<UserDirectoryPage> ListAsync(int page, int pageSize, string? role, bool? active, CancellationToken ct);
+    Task<HousekeepingCandidatePage> ListHousekeepingCandidatesAsync(int page,int pageSize,CancellationToken ct);
 }
 
 public interface IIdentityLocalTransaction : IAsyncDisposable { Task CommitAsync(CancellationToken ct); }

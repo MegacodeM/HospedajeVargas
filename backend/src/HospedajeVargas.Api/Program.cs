@@ -57,7 +57,7 @@ builder.Services.AddScoped<ISessionValidator, SessionValidator>();
 builder.Services.AddScoped<IIdentityFacade, IdentityFacade>();
 builder.Services.AddScoped<IAuthenticationStore, AuthenticationStore>();
 builder.Services.AddScoped<AuthenticationService>();
-builder.Services.AddScoped<IWorkerTaskQuery, UnavailableWorkerTaskQuery>();
+builder.Services.AddScoped<IWorkerTaskQuery, WorkerTaskQuery>();
 builder.Services.AddAuthentication("hv-session").AddCookie("hv-session", options =>
 {
     options.Cookie.Name = "__Host-hv-session";
@@ -180,6 +180,13 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__cleaning_task_migrations","rooms")).Options));
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<CleaningTaskDb>());
     builder.Services.AddScoped<IStayRoomOperations,StayRoomOperations>();
+    builder.Services.AddScoped<IWorkerCleaningTasks,WorkerCleaningTasks>();
+    builder.Services.AddScoped<ICleaningStore,CleaningStore>();
+    builder.Services.AddScoped<IUpcomingArrivals,UpcomingArrivals>();
+    builder.Services.AddScoped<ICleaningService>(p=>new CleaningCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IStayRoomOperations>(),p.GetRequiredService<ICleaningStore>(),p.GetRequiredService<IUpcomingArrivals>(),
+        p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IStayStore,StayStore>();
     builder.Services.AddScoped<IStayClock,DatabaseStayClock>();
     builder.Services.AddScoped<IStayService>(p=>new StayCoordinator(p.GetRequiredService<NpgsqlConnection>(),
@@ -314,6 +321,8 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapReservations();
     app.MapCancellation();
     app.MapStays();
+    app.MapHousekeepingCandidates();
+    app.MapCleaning();
     app.MapPayments();
     app.MapPricing();
     app.MapWebsite();

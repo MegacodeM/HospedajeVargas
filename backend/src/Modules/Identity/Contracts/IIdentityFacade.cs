@@ -1,6 +1,8 @@
 namespace Hv.Identity.Contracts;
 
 public sealed record IdentityAccount(Guid Id, string Name, string Role, long RoleVersion);
+public sealed record HousekeepingCandidate(Guid Id,string Name);
+public sealed record HousekeepingCandidatePage(IReadOnlyList<HousekeepingCandidate> Items,int Page,int PageSize,int Total);
 public sealed record CreateStaff(string? Name, string? Email, string? Password, string? Role);
 public sealed record StaffCreationResult(int Status, DirectoryUser? User = null);
 public sealed record UpdateUser(bool? Active, string? Role, long? Version);
@@ -17,6 +19,7 @@ public interface IWorkerTaskQuery
 
 public interface IIdentityFacade
 {
+    Task<HousekeepingCandidatePage> ListHousekeepingCandidatesAsync(int page,int pageSize,CancellationToken cancellationToken = default);
     Task<IdentityAccount?> GetActiveUserAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IdentityAccount?> GetEligibleWorkerAsync(Guid id, CancellationToken cancellationToken = default);
     Task<AuthenticatedSession?> ValidateSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);

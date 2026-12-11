@@ -102,8 +102,13 @@ K = Idempotency-Key obligatorio. Todos los ejemplos que siguen son diseños (no 
 | EP-66 | RF-040 | `POST /admin/website/gallery` | ADMIN | 201 | No |
 | EP-67 | RF-040 | `PATCH /admin/website/gallery/{id}` | ADMIN | 200 | No |
 | EP-68 | RF-005 | `GET /auth/csrf` | Público | 200 | No |
+| EP-69 | RF-012 | `GET /operations/housekeeping-candidates` | ADMIN/RECEPTIONIST | 200 | No |
 
 ## 3. Contratos detallados
+
+### EP-69 — `GET /operations/housekeeping-candidates`
+
+**Cambio CR-01/UI-H01 aprobado para T14.** Acceso ADMIN/RECEPTIONIST; `page` y `pageSize` según paginación general. Devuelve `{items:[{id,name}],page,pageSize,total}` con cuentas activas HOUSEKEEPING, ordenadas por nombre normalizado e ID. No expone correo ni otros datos privados. EP-21 vuelve a comprobar la elegibilidad bajo bloqueo. 401 sin sesión, 403 sin rol y 400 si la paginación es inválida.
 
 ### EP-01 — `POST /auth/register`
 

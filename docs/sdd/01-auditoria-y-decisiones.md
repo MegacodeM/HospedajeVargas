@@ -35,6 +35,10 @@ Se cotejaron los paquetes exactos F01–03 y F04–08; los archivos de fuentes, 
 
 ### CR-01 — UI-H01, candidatos de limpieza
 
+**Aprobación T14, 11/12/2026:** el responsable aprueba el contrato mínimo para ADMIN/RECEPTIONIST, exclusivamente con identificador y nombre de cuentas activas HOUSEKEEPING. Se adopta la propuesta EP-69 descrita abajo, con paginación estable; EP-05 conserva sus permisos. La elegibilidad se revalida al asignar bajo bloqueo. Aprobación limitada al caso académico; confirmación docente pendiente.
+
+**Propuesta original, conservada como antecedente:** sus referencias a una aprobación pendiente y al catálogo de 68 rutas reflejan el estado anterior a esta decisión.
+
 Opción recomendada: extender contrato mínimo de Identity a través de operaciones, preservando autorización en servidor. Propuesta **EP-69**, `GET /api/v1/operations/housekeeping-candidates?page=1&pageSize=20`, ADMIN y RECEPTIONIST activos, paginación estable por nombre normalizado e ID, solo cuentas activas HOUSEKEEPING. Respuesta 200 `Page<HousekeepingCandidateView>` con `items` de `{id, name}`, `page`, `pageSize`, `total`. No correo, teléfono, hash, roles de otras cuentas, ni buscar por PII. 401 anónimo, 403 CUSTOMER/HOUSEKEEPING; 400 paginación inválida. No K ni CSRF para GET de lectura. El selector llama EP-69, pero PUT EP-21 debe verificar elegibilidad, rol, versión y tarea PENDIENTE bajo los locks, aunque el candidato haya aparecido en el listado. Pruebas: recepción ve solo candidatos activos, cuenta desactivada entre GET y PUT no se asigna, roles no autorizados no ven datos; sin amplificar el listado ADMIN. Asociar RF-012/RN-001/011/014/020, AT-RF-012, RNF-01/02/03, OPS-06. Alternativa: ampliar EP-20 con candidatos mínimos paginados explícitos si se prefiere un único contrato, no ambas. **Pendiente de aprobación:** elegir alternativa, cambiar catálogo LLD/DTO, ejemplos, matriz UI y spec/task afectadas; si se acepta EP-69 habrá 69 rutas (no 68). Hasta entonces el catálogo sigue con 68 y T14/T22 no pueden cerrar asignación completa.
 
 ### CR-02 — UI-H06, consentimiento textual

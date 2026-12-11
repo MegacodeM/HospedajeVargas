@@ -41,11 +41,15 @@ T13 PARCIAL: el puerto consulta estancias y tareas persistidas; la comprobación
 
 ## T14 — Asignación y ejecución de limpieza
 
-- [ ] Confirmar G-POL; G-OPS; G-API (UI-H01); G-UI; verificar dependencias T13, T05 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Rooms, contrato mínimo Identity aprobado, Api/Orchestration.
-- [ ] Asignar/reasignar PENDIENTE a personal activo con version; candidato mínimo autorizado si se aprueba contrato, nunca ampliar EP-05. Inicio/fin solo HOUSEKEEPING asignado, sin datos de huésped; preservar incidencias, no suplantar; test desactivación real.
+CR-01/UI-H01 aprobado para T14: EP-69 lista exclusivamente ID y nombre de personal HOUSEKEEPING activo para ADMIN/RECEPTIONIST; EP-21 revalida bajo bloqueo. EP-05 no cambia. T05 y T13 aceptadas como incrementos técnicos, conservando pendientes.
+
+- [x] Confirmar G-POL; G-OPS; G-API (UI-H01); G-UI; verificar dependencias T13, T05 en STATUS.md.
+- [x] Aplicar solamente el alcance autorizado: Rooms, contrato mínimo Identity aprobado, Api/Orchestration.
+- [x] Asignar/reasignar PENDIENTE a personal activo con version; candidato mínimo autorizado, nunca ampliar EP-05. Inicio/fin solo HOUSEKEEPING asignado, sin datos de huésped; preservar incidencias, no suplantar; test desactivación real. Preservación de bloqueo verificada con fixture hasta T15.
 - [ ] Verificar AT-RF-012/013 y cierre de RF-004; una tarea, permisos y versiones, denegar reasignación en curso; UX-T06/07 en T24.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+
+Incremento backend PARCIAL: EP-20–24/69, migración incremental, tarea procedente de check-out real y consultas coordinadas con Identity; pruebas de aceptación backend, concurrencia y rollback descritas en STATUS.md. Cierre integral RF-004/005, T10/T15 reales y UX/E2E siguen pendientes.
 
 **RF de este módulo:** RF-012, RF-013. **RF globales:** RF-012, RF-013.
 

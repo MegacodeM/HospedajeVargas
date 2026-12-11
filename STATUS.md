@@ -147,7 +147,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T11 | Pago simulado y confirmación atómica | PARCIAL | Backend y pruebas; ver detalle al final | Aceptación integral y E2E pendientes |
 | T12 | Cancelación, no-show y reversión | PARCIAL | Backend y pruebas; ver detalle al final | Incidencias T15, estancias T13 y aceptación integral pendientes |
 | T13 | Estancias: check-in y check-out | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T15, T14 y aceptación integral pendientes |
-| T14 | Asignación y ejecución de limpieza | PENDIENTE | — | G-POL; G-OPS; G-API (UI-H01); G-UI |
+| T14 | Asignación y ejecución de limpieza | PARCIAL | Incremento backend y pruebas; ver detalle al final | T15, aceptación integral y UX pendientes |
 | T15 | Incidencias y mantenimiento | PENDIENTE | — | G-OPS (H-04); G-BD; G-POL |
 | T16 | Tablero operativo | PENDIENTE | — | G-UI |
 | T17 | Notifications: consumo y bandeja | PENDIENTE | — | G-BASE; G-BD; G-UI |
@@ -250,3 +250,13 @@ EP-40/41 implementados con sesión y rol revalidados, idempotencia, reloj de Pos
 En Windows, desde `backend`, base `a199f39`: compilación sin errores; unitarias 46/46, arquitectura 10/10. Regresión integrada 21/21 con HTTPS, PostgreSQL 18.1 y Redis efímeros; se ejecutó antes de los últimos ajustes de validación de EP-40/41, que se repitieron en las pruebas específicas 2/2 con PostgreSQL. Migraciones desde vacío y desde T12 con reserva existente. Reloj controlado solo en el host de pruebas de estancias; producción consulta PostgreSQL.
 
 Evidencia parcial backend de AT-RF-023/024: fecha y límite horario, verificación física, habitación ocupada/sucia/bloqueada, rechazo con mantenimiento desconocido, carrera de ingreso, salida anticipada y tardía, replay y clave alterada, rol manipulado, CSRF y auditoría. El fallo inducido antes de insertar limpieza revirtió estancia, reserva, ocupación, limpieza y asignación; SQL no detectó estancias activas duplicadas ni tareas repetidas por estancia. Se comprobaron la estancia prolongada, conservación del precio y liberación de asignación. T06 consultó tarea real; T10 detectó estancia prolongada real y T12 rechazó cancelar estancia activa. AT-X04/06/10 y aceptación completa siguen pendientes de contraste integral; T14, T15, UI/E2E y aceptación docente no ejecutados.
+
+## Día 3 · T14 · Limpieza — PARCIAL, 11/12/2026
+
+El responsable aceptó T13 `df1c0a7b116620c37c42c7f3e05c0cfa2ebe32a6`, autorizó T14/G-BASE/G-POL/G-OPS/G-UI, reutilizó G-BD y aprobó CR-01/UI-H01: EP-69 ofrece solo ID y nombre de HOUSEKEEPING activo a ADMIN/RECEPTIONIST. EP-05 conserva sus permisos; confirmación docente pendiente.
+
+EP-20–24 y EP-69 implementados; migración incremental `20261212001000_CleaningExecution` añade marcas, restricciones e historial a las tareas de T13. Asignación versionada, inicio/fin, estados de habitación, auditoría y Outbox comparten transacción. Identity consulta tareas reales de Rooms bajo los mismos locks de cuenta: desactivación y cambio de rol rechazan tareas abiertas; sin tareas permiten la operación. El listado prioriza próxima llegada desde Reservations y no expone huéspedes. Incidencias y mantenimiento siguen siendo T15; la conservación de bloqueo se probó con fixture, no con el módulo real.
+
+En Windows, desde `backend`, base `df1c0a7`: `dotnet build --no-restore -v:q` pasó sin errores ni advertencias; unitarias 46/46, arquitectura 10/10 e integración completa 23/23 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Se repitió la prueba específica de T14 tras añadir una aserción sobre desactivación durante la ejecución: 1/1. La primera regresión dio 22/23 por una expectativa antigua de 503 en T05; se actualizó y la segunda pasó. Migraciones desde vacío y T13 con tarea pendiente conservada.
+
+Evidencia backend AT-RF-012/013: candidatos mínimos, asignación/reasignación, versiones, rechazo de rol o cuenta inactiva, tareas propias, inicio/fin, marcas y replay, 401/403, CSRF, auditoría y rollback inducido. Se creó una tarea mediante check-out real de T13; el puerto de compromisos T06 rechazó la baja con tarea en curso; T05 rechazó desactivar/cambiar rol con tarea abierta y permitió baja tras finalizar. Una carrera asignación/desactivación y dos finalizaciones concurrentes conservaron las invariantes; SQL no encontró tareas duplicadas, asignados incompatibles ni estados abiertos incoherentes. La integración de disponibilidad T10 con mantenimiento real, RF-004/005 integrales, UI/E2E, UX-T06/07 y aceptación docente permanecen pendientes.

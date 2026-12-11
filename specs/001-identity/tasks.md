@@ -14,6 +14,8 @@
 
 **Incremento técnico local aceptado:** EP-01–07 y bootstrap ejercitados en backend HTTPS; Presentation y Application separados de persistencia, con prueba arquitectónica; la contención de guardia se provoca y observa en PostgreSQL. La consulta real de tareas y cierre de RF-004 quedan para T14; mientras tanto desactivación/cambio de rol de trabajador devuelve 503 si no puede comprobarse. Propiedad de recursos RF-005, E2E y aceptación académica siguen pendientes. Consultar STATUS.md; no marcar RF-004/005 ni aceptación integral como verificadas.
 
+**Actualización T14:** la consulta de tareas de limpieza usa Rooms bajo transacción compartida; se probaron rechazo con tareas abiertas, desactivación tras cerrarlas y carrera entre asignación y desactivación. RF-004/005 integrales, E2E y aceptación docente siguen pendientes; los resultados y límites se registran en STATUS.md.
+
 **RF de este módulo:** RF-001, RF-002, RF-003, RF-004, RF-005. **RF globales:** RF-001, RF-002, RF-003, RF-004, RF-005.
 
 ## T31 — Perfil cliente P1

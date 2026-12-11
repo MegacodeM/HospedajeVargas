@@ -127,7 +127,7 @@ Característica: RF-012 Asignar tareas de limpieza
     Y la segunda se rechaza sin cambiar el responsable
 ```
 
-**Caso e historia:** CU-012 / HU-14. **RNF:** RNF-01, RNF-03. **API/proceso:** EP-20, EP-21. **UI:** OPS-06. **Tarea:** T14.
+**Caso e historia:** CU-012 / HU-14. **RNF:** RNF-01, RNF-03. **API/proceso:** EP-20, EP-21 y EP-69 (CR-01/UI-H01 aprobado para candidatos mínimos). **UI:** OPS-06. **Tarea:** T14.
 
 ### RF-013 — Ejecutar limpieza y consultar tareas propias
 

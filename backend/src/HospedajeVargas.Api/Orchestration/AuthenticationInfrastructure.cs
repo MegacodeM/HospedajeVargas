@@ -3,16 +3,18 @@ using Hv.Identity.Contracts;
 using Hv.Identity.Infrastructure;
 using Hv.Reporting.Contracts;
 using Hv.Reporting.Infrastructure;
+using Hv.Rooms.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace HospedajeVargas.Api.Orchestration;
 
 // Adaptadores de composición: el módulo Identity no conoce la implementación de Reporting.
 public sealed class AuthenticationInfrastructure(NpgsqlConnection connection, IdentityDbContext identity,
-    ReportingDbContext reporting, IAuditWriter audit) : IAuthenticationTransaction, IAuthenticationAudit
+    ReportingDbContext reporting, IAuditWriter audit, CleaningTaskDb? cleaning = null) : IAuthenticationTransaction, IAuthenticationAudit
 {
     public Task ExecuteAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default) =>
-        SharedUnitOfWork.ExecuteAsync(connection, [identity, reporting], work, cancellationToken);
+        SharedUnitOfWork.ExecuteAsync(connection, cleaning is null ? [identity, reporting] : [identity, reporting, cleaning], work, cancellationToken);
 
     public Task AppendSuccessAsync(AuthenticationAuditFacts facts, CancellationToken cancellationToken = default) =>
         audit.AppendSuccessAsync(Map(facts), cancellationToken);

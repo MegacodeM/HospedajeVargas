@@ -66,4 +66,12 @@ public sealed class AuthenticationStore(IdentityDbContext db) : IAuthenticationS
         var rows = skip > int.MaxValue ? [] : await query.OrderBy(u => u.Id).Skip((int)skip).Take(pageSize).ToListAsync(ct);
         return new(rows.Select(u => new DirectoryUser(u.Id, u.Name, u.Email!, u.Role!, u.Active, u.Version)).ToList(), page, pageSize, total);
     }
+    public async Task<HousekeepingCandidatePage> ListHousekeepingCandidatesAsync(int page,int pageSize,CancellationToken ct)
+    {
+        var query=from u in db.Users.AsNoTracking() join ur in db.UserRoles on u.Id equals ur.UserId join r in db.Roles on ur.RoleId equals r.Id
+                  where u.Active && r.Name=="HOUSEKEEPING" select new {u.Id,u.Name};
+        var total=await query.CountAsync(ct);var skip=((long)page-1)*pageSize;
+        var rows=skip>int.MaxValue?[]:await query.OrderBy(x=>x.Name.ToUpper()).ThenBy(x=>x.Id).Skip((int)skip).Take(pageSize).ToListAsync(ct);
+        return new(rows.Select(x=>new HousekeepingCandidate(x.Id,x.Name)).ToList(),page,pageSize,total);
+    }
 }

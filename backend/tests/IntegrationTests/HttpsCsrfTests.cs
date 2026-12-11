@@ -175,7 +175,6 @@ public sealed partial class HttpsCsrfTests
                 Assert.Equal(1, (await adminUsers.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("total").GetInt32());
             }
             await using var connection = new NpgsqlConnection(db); await connection.OpenAsync();
-            using (var unavailableTasks = await Patch(workerId, new { active = false, version = 1 }, token)) Assert.Equal(HttpStatusCode.ServiceUnavailable, unavailableTasks.StatusCode);
             Guid adminSession;
             await using (var lookupSession = new NpgsqlCommand("SELECT id FROM identity.sessions WHERE user_id=@id AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 1", connection))
             {
