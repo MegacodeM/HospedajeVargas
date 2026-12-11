@@ -27,6 +27,8 @@ Se cotejaron los paquetes exactos F01–03 y F04–08; los archivos de fuentes, 
 
 ## 2. Propuestas concretas de contrato (NO incorporadas al catálogo original)
 
+**T09, 11/12/2026:** el responsable aceptó T08 `e495d7ebfc6aee220f5daec51ebf34d52bdf2978`, autorizó T09 y G-BASE local, reutilizó G-BD/G-POL (DP-05 y DP-08) y aprobó G-UI para el alcance T09. Para UI-H02 mantiene la búsqueda por fechas y huéspedes/capacidad y no autoriza un endpoint adicional de filtrado por tipo; la interfaz pública corresponde a T19 y la disponibilidad real a T10. Confirmación docente pendiente.
+
 **T08, 11/12/2026:** el responsable acepta T07 `66a7c9dfb3ac99c61ee2270e2e2cedd8f85bb54d`, autoriza T08, G-BASE para esta tarea y reutilizar G-BD y G-API/UI-H06/CR-02. Aprueba para el caso académico simulado DP-02 (America/Lima, ingreso 14:00–23:59, salida 12:00, 1–30 noches, llegada hasta 365 días y sin fechas pasadas), DP-03 (retención no prorrogable de 15 minutos; T10), DP-04 (cancelación antes del ingreso y reversión simulada total, sin cancelar estancia iniciada; T12), DP-05 (PEN, dos decimales, tarifas base/festivas por noche, sin solapes por tipo y con precio/política históricos), y DP-06 (sin recargos ni devoluciones por diferencia de salida; T13). Conserva reglas documentadas de no-show y excepciones. La validación docente y de campo sigue pendiente; estas decisiones no describen el negocio real.
 
 ### CR-01 — UI-H01, candidatos de limpieza

@@ -1,6 +1,18 @@
 # STATUS — Estado verificable del proyecto
 
+## Día 2 · T09 · Publicación y catálogo — incremento técnico local VERIFICADO, 11/12/2026
+
+El responsable aceptó T08 `e495d7ebfc6aee220f5daec51ebf34d52bdf2978`, autorizó T09/G-BASE, reutilizó G-BD y G-POL/DP-05/08 y aprobó G-UI para T09. UI-H02 prioriza fechas y huéspedes/capacidad, sin endpoint nuevo de filtro por tipo; T10 implementará disponibilidad y T19 la interfaz. Confirmación docente pendiente.
+
+EP-15–18 implementados: foto raster validada en volumen compartido, publicación ADMIN de habitación activa con tipo/descripción/foto y tarifa base, retirada con versión y catálogo/detalle públicos sin número interno ni promesa de disponibilidad. El precio referencial procede de Billing. Mutaciones de publicación, imagen y datos de inventario incrementan la versión de catálogo y registran Outbox/auditoría en la transacción; una publicación de foto fallida no modifica el estado anterior.
+
+Migración `20261211000400_RoomCatalog` probada desde vacío y desde una base T08 reconstruida con el SQL de la migración histórica original y su historial EF; preservó la tabla Outbox y la versión anterior. En Windows, desde `backend`, base `e495d7e`: `dotnet build --no-restore -v:q` 0 errores/advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore -v:q` 38/38; arquitectura 9/9; integración completa `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore` 10/10; prueba específica `--filter FullyQualifiedName~RoomCatalog_migrates` 1/1. HTTPS, PostgreSQL 18.1 y Redis efímeros. Dos intentos previos de preparar la base T08 fallaron porque EF no resolvía el identificador abreviado de la migración anterior como destino; se aplicó su SQL original y se repitió la prueba con éxito.
+
+AT-RF-009/010 tienen evidencia backend: imágenes PNG/JPG/WebP en dos hosts, rechazo de formato/tamaño y rollback de auditoría, acceso anónimo a catálogo/detalle, exclusión de no publicados, precio referencial y 401/403/CSRF. Disponibilidad y compromisos reales requieren T10; UI/E2E y validación académica, T19 y revisión docente. RF-040 permanece diferido.
+
 ## Día 2 · T08 · Billing — incremento técnico local VERIFICADO, 11/12/2026
+
+Checkpoint local T08: `e495d7ebfc6aee220f5daec51ebf34d52bdf2978` · `feat: implement room pricing and protected quotations`. Este registro del hash es posterior al commit y queda sin confirmar.
 
 El responsable aceptó T07 `66a7c9dfb3ac99c61ee2270e2e2cedd8f85bb54d`, autorizó T08 y G-BASE para esta tarea, reutilizó G-BD/G-API y aprobó DP-02–06 exclusivamente para el caso académico simulado. Confirmación docente y validación de campo pendientes; ver el registro de decisiones.
 

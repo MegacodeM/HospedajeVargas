@@ -132,10 +132,16 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<DbContext>(p => p.GetRequiredService<InventoryDb>());
     builder.Services.AddScoped<IInventoryTransaction>(p => new InventoryTransaction(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(), p.GetRequiredService<ReportingDbContext>()],
-        p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>()));
+        p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryStore, InventoryStore>();
     builder.Services.AddScoped<IInventoryCommitments, UnknownCommitments>();
     builder.Services.AddScoped<IRoomsFacade, RoomsFacade>();
+    builder.Services.AddScoped<ICatalogStore,CatalogStore>();
+    builder.Services.AddScoped<IRoomCatalogFacade,CatalogService>();
+    builder.Services.AddSingleton<IRoomMediaStore,RoomCatalogMedia>();
+    builder.Services.AddScoped<ICatalogTransaction>(p=>new RoomCatalogTransaction(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped(provider => new ReservationsOutboxDbContext(new DbContextOptionsBuilder<ReservationsOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__reservations_outbox_migrations", "reservations")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<ReservationsOutboxDbContext>());
@@ -220,7 +226,8 @@ if (migrate)
 app.UseMiddleware<ProblemDetailsMiddleware>();
 app.Use(async (context,next) =>
 {
-    if (context.Request.Path.Equals("/api/v1/admin/website/cover",StringComparison.OrdinalIgnoreCase))
+    if (context.Request.Path.Equals("/api/v1/admin/website/cover",StringComparison.OrdinalIgnoreCase) ||
+        (context.Request.Path.StartsWithSegments("/api/v1/admin/rooms") && context.Request.Path.Value!.EndsWith("/photo",StringComparison.OrdinalIgnoreCase)))
     {
         const long limit=5*1024*1024+65536; // Multipart envelope in addition to the binary limit.
         if(context.Request.ContentLength>limit) { context.Response.StatusCode=413; return; }
@@ -250,6 +257,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
     app.MapInventory();
+    app.MapRoomCatalog();
     app.MapPricing();
     app.MapWebsite();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>

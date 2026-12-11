@@ -19,11 +19,11 @@
 
 ## T09 — Publicar habitaciones y catálogo
 
-- [ ] Confirmar G-BASE; G-POL; G-UI; verificar dependencias T06, T07, T08 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Rooms, frontend público se integra en T19, almacenamiento compartido.
-- [ ] Foto principal, publicar solo elegible, catálogo/detalle con tipo, precio referencial y contenido permitido. No cachear disponibilidad; resolver UI-H02 conforme decisión. Reusar medio de T07.
-- [ ] Verificar AT-RF-009/010; acceso anónimo, filtrado, publicación/version y archivo inválido.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] G-BASE local, G-POL y G-UI aprobadas para T09; dependencias T06, T07 y T08 verificadas.
+- [x] Rooms, composición y almacenamiento compartido; interfaz pública en T19.
+- [x] Foto principal, publicación elegible, catálogo/detalle y precio referencial por Billing; sin prometer disponibilidad. UI-H02 registrada.
+- [x] Contrastar AT-RF-009/010 en backend con dos hosts, acceso anónimo, publicación/version y archivos inválidos; evidencia en STATUS.md.
+- [ ] Verificar disponibilidad/compromisos con T10 y aceptación UI/E2E con T19 y docente.
 
 **RF de este módulo:** RF-009, RF-010. **RF globales:** RF-009, RF-010.
 

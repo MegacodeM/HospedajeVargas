@@ -48,6 +48,7 @@ public sealed class Room
     public int Capacity { get; private set; }
     public bool Active { get; private set; } = true;
     public bool Published { get; private set; }
+    public Guid? PhotoId { get; private set; }
     public string Occupancy { get; private set; } = "LIBRE";
     public string Cleaning { get; private set; } = "LIMPIA";
     public long Version { get; private set; }
@@ -70,5 +71,5 @@ public sealed class Room
         Active = active;
         Version++;
     }
-    public RoomView View() => new(Id, Number, TypeId, Capacity, Active, Published, Occupancy, Cleaning, "OPERATIVA", null, Version);
+    public RoomView View() => new(Id, Number, TypeId, Capacity, Active, Published, Occupancy, Cleaning, "OPERATIVA", PhotoId is Guid id ? new RoomPhoto(id,$"/media/rooms/{id:D}.png") : null, Version);
 }

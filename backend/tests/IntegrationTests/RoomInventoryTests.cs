@@ -167,7 +167,7 @@ public sealed partial class HttpsCsrfTests
             var identityStore=new Hv.Identity.Infrastructure.AuthenticationStore(identity);
             var accounts=new Hv.Identity.Application.IdentityFacade(identityStore,new Hv.Identity.Application.SessionValidator(identityStore),null!,null!,null!,null!,null!);
             var audit=new Hv.Reporting.Infrastructure.AuditWriter(reporting,new Hv.BuildingBlocks.Time.SystemClock(TimeProvider.System),Microsoft.Extensions.Logging.Abstractions.NullLogger<Hv.Reporting.Infrastructure.AuditWriter>.Instance);
-            var tx=new HospedajeVargas.Api.Orchestration.InventoryTransaction(connection,[inventory,identity,reporting],accounts,audit);
+            var tx=new HospedajeVargas.Api.Orchestration.InventoryTransaction(connection,[inventory,identity,reporting],accounts,audit,new Hv.BuildingBlocks.Events.OutboxStore());
             var app=new RoomsFacade(new InventoryStore(inventory),tx,new CommitmentsFixture(room,dependencies.Item1,dependencies.Item2,dependencies.Item3));
             await using var admin=new NpgsqlCommand("SELECT u.id FROM identity.users u WHERE normalized_email='ADMIN@EXAMPLE.TEST'",connection);
             var actor=new InventoryActor((Guid)(await admin.ExecuteScalarAsync())!,Guid.Empty,Guid.NewGuid());

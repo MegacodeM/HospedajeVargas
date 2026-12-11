@@ -54,6 +54,7 @@ public sealed class RoomsFacade(IInventoryStore store, IInventoryTransaction tra
         {
             var type = await store.LockTypeAsync(id,token) ?? throw new InventoryException(404);
             InventoryRules.CheckVersion(input.Version,type.Version);
+            if(input.Description is not null && string.IsNullOrWhiteSpace(input.Description) && (await store.AssociatedAsync(id,token)).Any(r=>r.Published)) throw new InventoryException(409);
             var capacity = InventoryRules.Capacity(input.Capacity ?? type.Capacity);
             var active = input.Active ?? type.Active;
             if (capacity < type.Capacity || (type.Active && !active))
@@ -91,6 +92,7 @@ public sealed class RoomsFacade(IInventoryStore store, IInventoryTransaction tra
             InventoryRules.CheckVersion(input.Version,room.Version);
             if (room.TypeId != oldType) throw new InventoryException(409);
             var active = input.Active ?? room.Active;
+            if(room.Published && !active) throw new InventoryException(409);
             var capacity = InventoryRules.Capacity(input.Capacity ?? room.Capacity);
             if ((room.Active && !active) || capacity < room.Capacity || nextType != oldType)
             {
