@@ -144,7 +144,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T08 | Billing: tarifas y cotización | PENDIENTE | — | G-BASE; G-BD; G-POL; G-API (UI-H06) |
 | T09 | Publicar habitaciones y catálogo | PENDIENTE | — | G-BASE; G-POL; G-UI |
 | T10 | Reservas pendientes, disponibilidad y expiración | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T13–T15 y aceptación integral pendientes |
-| T11 | Pago simulado y confirmación atómica | PENDIENTE | — | G-POL; G-BD; G-API |
+| T11 | Pago simulado y confirmación atómica | PARCIAL | Backend y pruebas; ver detalle al final | Aceptación integral y E2E pendientes |
 | T12 | Cancelación, no-show y reversión | PENDIENTE | — | G-POL; G-OPS |
 | T13 | Estancias: check-in y check-out | PENDIENTE | — | G-POL; G-OPS; G-BD |
 | T14 | Asignación y ejecución de limpieza | PENDIENTE | — | G-POL; G-OPS; G-API (UI-H01); G-UI |
@@ -210,3 +210,13 @@ EP-31–36 implementados para disponibilidad, creación web/personal y lectura p
 **Límite funcional:** las fuentes reales de estancias, limpieza y mantenimiento aún no existen. El host normal falla cerrado con 503 cuando necesita comprobar elegibilidad; H-02/H-04 se ejercitan con un fixture PostgreSQL exclusivo de pruebas. Por ello AT-RF-016/017/018/020/021 permanecen PARCIALES hasta integrar las dependencias y completar aceptación; pago corresponde a T11, AT-X05 a T15 y UI/E2E a tareas posteriores. No se ejecutaron estas tareas ni se da por aprobada la aceptación académica.
 
 En Windows, desde `backend`, base `80b8e33`, `dotnet build --no-restore -v:q` PASS, 0 errores/advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore -v:q` 38/38; arquitectura equivalente 10/10. Integración con HTTPS y PostgreSQL/Redis efímeros: regresión 15/15 y filtro `FullyQualifiedName~Reservation` 5/5. El código de pruebas conserva las comprobaciones: 10/10 rondas de dos y 1/1 ronda de veinte solicitudes independientes con exactamente una creación cada una; consulta SQL sin asignaciones activas superpuestas. AT-X02, AT-X03 y AT-X09 ejercitados; migración desde vacío y T09, expiración exacta y sin tráfico, permisos, CSRF, rollback y snapshot histórico comprobados. Una prueba inicial sin el lock común produjo 40P01; tras aplicar el orden documentado pasó. En Windows se ajustó la carga del certificado sintético de pruebas para Schannel.
+
+## Día 2 · T11 · Pago simulado y confirmación — PARCIAL, 11/12/2026
+
+El responsable aceptó el incremento técnico T10, autorizó T11/G-BASE y aprobó las reglas de pago académico con G-BD, G-API y G-POL/DP-03/DP-05 previamente aprobadas. T04 aporta Outbox, T08 el precio congelado y T10 reservas y expiración; T10 sigue PARCIAL por T13–T15. Confirmación académica pendiente.
+
+EP-49–51 implementados, migración incremental `20261211000600_SimulatedPayments`: intento append-only, FK al importe congelado, único aprobado por reserva; confirmación, historial, auditoría, idempotencia y Outbox comparten transacción. La constancia se proyecta por ID de pago, sin tabla tributaria. El host habilita escenarios solo con `Billing:AcademicDemoEnabled=true`; por defecto devuelve 503 para pagos. No hay tarjeta ni cobro real.
+
+Evidencia backend AT-RF-019/028/029 y AT-X01: solicitudes HTTPS, rechazo sin prórroga, replay y clave reutilizada, concurrencia, vencimiento y espera de lock observable con expiración en otro host, dueño/roles/CSRF, rollback inducido y migraciones desde vacío y T10; conteos SQL sin aprobados duplicados, confirmadas sin pago, aprobados pendientes/expirados ni discrepancias de importe. La prueba de actualización T10 inicialmente confundió `DBNull` con `null`; se corrigió y se repitió. Aceptación integral, UI/E2E, reversión T12 e integración operativa T13–T15 siguen pendientes.
+
+En Windows, desde `backend`, base `0607b37`, `dotnet build --no-restore -v:q` PASS sin errores ni advertencias; `dotnet test` unitarias 38/38 y arquitectura 10/10. Regresión integrada 17/17 con `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore`; fue ejecutada antes de añadir la comprobación de asignación activa, que se repitió con las pruebas específicas de pagos y acceso. PostgreSQL 18.1 y Redis efímeros, HTTPS. No se ejecutaron T12 ni frontend.

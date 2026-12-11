@@ -16,11 +16,10 @@
 
 ## T11 — Pago simulado y confirmación atómica
 
-- [ ] Confirmar G-POL; G-BD; G-API; verificar dependencias T10, T08, T04 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Billing + Reservations + Api/Orchestration + tests.
-- [ ] EP-49 único paso de aprobación: K, importe congelado, modo demo allowlist, rechazos sin prórroga, reloj post-lock inclusivo, confirmación y pago en un commit, recibo interno. Consultas privadas EP-50/51.
-- [ ] Verificar AT-RF-019/028/029, AT-X01; rechazo/duplicación y carrera con vencimiento; conteos DB.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] Autorización T11/G-BASE y reutilización de G-POL, G-BD y G-API; dependencias T10, T08 y T04 comprobadas con límites en STATUS.
+- [x] EP-49–51: pago simulado, rechazo sin prórroga, idempotencia, confirmación y constancia privada; reloj post-lock y una transacción compartida.
+- [x] Evidencia backend AT-RF-019/028/029 y AT-X01, incluidas solicitudes concurrentes, espera de lock, expiración en segundo host y consultas SQL de invariantes.
+- [ ] Aceptación integral y E2E posteriores; integración operativa T13–T15 pendiente.
 
 **RF de este módulo:** RF-028, RF-029. **RF globales:** RF-019, RF-028, RF-029.
 

@@ -176,6 +176,16 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>()
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__reservation_migrations","reservations")).Options));
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<ReservationDb>());
+    builder.Services.AddScoped(p=>new PaymentDb(new DbContextOptionsBuilder<PaymentDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__payment_migrations","billing")).Options));
+    builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<PaymentDb>());
+    builder.Services.AddScoped<IPaymentReservations,PaymentReservations>();
+    builder.Services.AddScoped<IPaymentStore,PaymentStore>();
+    builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
+        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),
+        builder.Configuration.GetValue<bool>("Billing:AcademicDemoEnabled")));
     builder.Services.AddScoped<IReservationReadStore,ReservationReadStore>();
     builder.Services.AddScoped<IReservationCommitments,ReservationCommitments>();
     builder.Services.AddScoped<IReservationsReader,ReservationReader>();
@@ -286,6 +296,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapInventory();
     app.MapRoomCatalog();
     app.MapReservations();
+    app.MapPayments();
     app.MapPricing();
     app.MapWebsite();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>

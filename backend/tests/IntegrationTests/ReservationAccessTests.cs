@@ -35,6 +35,7 @@ public sealed partial class HttpsCsrfTests
                 return status is 200 or 201?await response.Content.ReadFromJsonAsync<JsonElement>():default;
             }
             Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync("reservations")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync($"reservations/{Guid.NewGuid():D}/payments")).StatusCode);
             using(var anonymous=new HttpRequestMessage(HttpMethod.Post,"reservations"){Content=JsonContent.Create(new {})})
             {
                 anonymous.Headers.Add("X-CSRF-TOKEN",await Token());anonymous.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));
@@ -59,6 +60,23 @@ public sealed partial class HttpsCsrfTests
             var list=await Get("reservations");Assert.Single(list.GetProperty("items").EnumerateArray());Assert.Equal(own,list.GetProperty("items")[0].GetProperty("id").GetGuid());
             Assert.Equal(own,(await Get($"reservations/{own:D}")).GetProperty("id").GetGuid());
             Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync($"reservations/{other:D}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync($"reservations/{other:D}/payments")).StatusCode);
+            using(var paymentWithoutCsrf=new HttpRequestMessage(HttpMethod.Post,$"reservations/{own:D}/payments"){Content=JsonContent.Create(new {scenario="STANDARD_DEMO"})})
+            {
+                paymentWithoutCsrf.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));
+                Assert.Equal(HttpStatusCode.BadRequest,(await client.SendAsync(paymentWithoutCsrf)).StatusCode);
+            }
+            using(var paymentDemoDisabled=new HttpRequestMessage(HttpMethod.Post,$"reservations/{own:D}/payments"){Content=JsonContent.Create(new {scenario="STANDARD_DEMO"})})
+            {
+                paymentDemoDisabled.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));paymentDemoDisabled.Headers.Add("X-CSRF-TOKEN",await Token());
+                Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.SendAsync(paymentDemoDisabled)).StatusCode);
+            }
+            Stop(host);host=null;host=StartHost(port,pfx,password,ring,db,academicDemo:true);await WaitReady(client,port,host);
+            using(var paymentEnabled=new HttpRequestMessage(HttpMethod.Post,$"reservations/{own:D}/payments"){Content=JsonContent.Create(new {scenario="STANDARD_DEMO"})})
+            {
+                paymentEnabled.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));paymentEnabled.Headers.Add("X-CSRF-TOKEN",await Token());
+                Assert.Equal(HttpStatusCode.Created,(await client.SendAsync(paymentEnabled)).StatusCode);
+            }
             var day=DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("America/Lima")).DateTime).AddDays(60);
             var query=$"?roomId={room:D}&arrival={day:yyyy-MM-dd}&departure={day.AddDays(1):yyyy-MM-dd}&guests=1";
             var quote=await Get("public/quote"+query);var token=await Token();
@@ -77,6 +95,15 @@ public sealed partial class HttpsCsrfTests
                 forbidden.Headers.Add("X-CSRF-TOKEN",await Token());forbidden.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));
                 Assert.Equal(HttpStatusCode.Forbidden,(await client.SendAsync(forbidden)).StatusCode);
             }
+            await Send(HttpMethod.Post,"auth/logout",new {},await Token(),204);
+            var housekeeper=Guid.NewGuid();
+            await Scalar($"""
+                INSERT INTO identity.users(id,name,active,role_version,version,created_at,user_name,normalized_user_name,email,normalized_email,email_confirmed,password_hash,security_stamp,concurrency_stamp,phone_number_confirmed,two_factor_enabled,lockout_enabled,access_failed_count)
+                SELECT '{housekeeper:D}','Limpieza sintética',true,1,1,clock_timestamp(),'clean@example.test','CLEAN@EXAMPLE.TEST','clean@example.test','CLEAN@EXAMPLE.TEST',false,password_hash,gen_random_uuid()::text,gen_random_uuid()::text,false,false,false,0 FROM identity.users WHERE id='{actor:D}';
+                INSERT INTO identity.user_roles(user_id,role_id) SELECT '{housekeeper:D}',id FROM identity.roles WHERE name='HOUSEKEEPING';
+                """);
+            await Send(HttpMethod.Post,"auth/login",new {email="clean@example.test",password},await Token(),200);
+            Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync($"reservations/{own:D}/payments")).StatusCode);
             await Send(HttpMethod.Post,"auth/logout",new {},await Token(),204);
             await Send(HttpMethod.Post,"auth/login",new {email="admin@example.test",password},await Token(),200);
             await Scalar($"UPDATE rooms.rooms SET published=false WHERE id='{room:D}'");

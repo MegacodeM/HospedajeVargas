@@ -7,6 +7,7 @@ using HospedajeVargas.Api.Security;
 using Hv.Billing.Application;
 using Hv.Billing.Contracts;
 using Hv.Billing.Infrastructure;
+using Hv.Billing.Presentation;
 using Hv.BuildingBlocks.Events;
 using Hv.BuildingBlocks.Time;
 using Hv.Identity.Application;
@@ -62,6 +63,7 @@ internal static class ReservationFixtureHost
     {
         var builder=WebApplication.CreateBuilder(new WebApplicationOptions {EnvironmentName="Development"});
         builder.Logging.ClearProviders();
+        builder.Services.ConfigureHttpJsonOptions(o=>o.SerializerOptions.UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow);
         builder.WebHost.ConfigureKestrel(k=>k.Listen(IPAddress.Loopback,0,l=>l.UseHttps(cert)));
         builder.Services.AddAuthorization();builder.Services.AddAntiforgery(o=>{o.HeaderName="X-CSRF-TOKEN";o.Cookie.SecurePolicy=CookieSecurePolicy.Always;});
         builder.Services.AddSingleton<IClock>(new SystemClock(TimeProvider.System));builder.Services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
@@ -71,6 +73,7 @@ internal static class ReservationFixtureHost
         builder.Services.AddScoped(p=>new PricingDb(new DbContextOptionsBuilder<PricingDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped(p=>new ContentDb(new DbContextOptionsBuilder<ContentDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new PaymentDb(new DbContextOptionsBuilder<PaymentDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped(p=>new ReportingDbContext(new DbContextOptionsBuilder<ReportingDbContext>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped<IIdentityFacade>(p=>{var store=new AuthenticationStore(p.GetRequiredService<IdentityDbContext>());return new IdentityFacade(store,new SessionValidator(store),null!,null!,null!,null!,null!);});
         builder.Services.AddScoped<IRoomsFacade>(p=>new RoomsFacade(new InventoryStore(p.GetRequiredService<InventoryDb>()),null!,null!));
@@ -81,6 +84,9 @@ internal static class ReservationFixtureHost
             [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IWebsiteFacade>()));
         builder.Services.AddSingleton<IQuoteToken,QuoteToken>();builder.Services.AddScoped<IQuoteFacade,QuoteService>();
         builder.Services.AddScoped<IOperationalEligibility,FixtureBlocks>();builder.Services.AddScoped<IExpiryStore,ExpiryStore>();builder.Services.AddScoped<IAuditWriter,AuditWriter>();
+        builder.Services.AddScoped<IExpiryCoordinator>(p=>new ReservationExpiryCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<ReportingDbContext>()],
+            p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
         builder.Services.AddScoped<IReservationCreateStore,ReservationCreateStore>();builder.Services.AddScoped<IReservationReadStore,ReservationReadStore>();builder.Services.AddScoped<IReservationsReader,ReservationReader>();
         builder.Services.AddScoped<IReservationIdempotency>(p=>new ReservationIdempotency(p.GetRequiredService<NpgsqlConnection>(),p.GetRequiredService<IdentityDbContext>()));
         builder.Services.AddScoped<IReservationCreationCoordinator>(p=>new ReservationCreationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
@@ -92,6 +98,11 @@ internal static class ReservationFixtureHost
             [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],
             p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IReservationCreateStore>(),p.GetRequiredService<IExpiryStore>()));
         builder.Services.AddScoped<IReservationAvailability,ReservationAvailability>();
+        builder.Services.AddScoped<IPaymentReservations,PaymentReservations>();builder.Services.AddScoped<IPaymentStore,PaymentStore>();
+        builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
+            p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
+            p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),true));
         var app=builder.Build();app.UseMiddleware<ProblemDetailsMiddleware>();
         app.Use(async(h,next)=>
         {
@@ -101,7 +112,7 @@ internal static class ReservationFixtureHost
         });
         app.UseMiddleware<CsrfMiddleware>();app.UseAuthorization();
         app.MapGet("/api/v1/auth/csrf",(HttpContext h,IAntiforgery anti)=>Results.Ok(new {requestToken=anti.GetAndStoreTokens(h).RequestToken}));
-        app.MapReservations();await app.StartAsync();
+        app.MapReservations();app.MapPayments();await app.StartAsync();
         var url=app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
         return (app,new Uri(url+"/api/v1/"));
     }

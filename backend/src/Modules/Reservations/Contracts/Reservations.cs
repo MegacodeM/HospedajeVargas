@@ -13,6 +13,16 @@ public interface IReservationsReader
 }
 public interface IReservationExpiry { Task<int> ExpireBatchAsync(CancellationToken ct); }
 public interface IReservationCommitments { Task<bool> HasActiveAsync(Guid roomId,CancellationToken ct); }
+public sealed record PayableReservation(Guid Id, Guid RoomId, Guid? OwnerId, Guid RegisteredBy, string Code,
+    DateOnly Arrival, DateOnly Departure, int Guests, string Channel, string Status, decimal Total,
+    string Currency, string PolicyVersion, DateTimeOffset ExpiresAt, long Version);
+public interface IPaymentReservations
+{
+    Task<Guid?> FindRoomAsync(Guid id, CancellationToken ct);
+    Task<PayableReservation?> GetAsync(Guid id, bool forUpdate, CancellationToken ct);
+    Task<bool> HasActiveAllocationAsync(Guid id, CancellationToken ct);
+    Task ConfirmAsync(PayableReservation reservation, Guid actor, DateTimeOffset now, CancellationToken ct);
+}
 public sealed record ReservationContact(string? Email,string? Phone);
 public sealed record CreateReservation(Guid RoomId,DateOnly Arrival,DateOnly Departure,int Guests,string QuoteToken,string GuestName,ReservationContact Contact,string? Channel=null,string? ContactName=null);
 public sealed record CreateReservationResult(int Status,ReservationView? Reservation=null,bool Replay=false,AvailabilityQuote? NewQuote=null,string? ProblemCode=null);
