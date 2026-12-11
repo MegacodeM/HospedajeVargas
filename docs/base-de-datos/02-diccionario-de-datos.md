@@ -925,6 +925,7 @@ Versiones de texto inmutables por política; vigente = mayor revisión de polít
 | `policy_version` | `varchar(60)` | NN | Versión ejecutable. |
 | `revision` | `bigint` | NN | Versión monotónica del texto. |
 | `display_text` | `varchar(4000)` | NN | Texto compatible con política. |
+| `operational_text` | `varchar(1000)` | NN | Resumen generado desde la política ejecutable y conservado inmutable con la revisión. |
 | `created_at` | `timestamptz` | NN | UTC. |
 | `created_by` | `uuid` | NULL | ADMIN o bootstrap. |
 

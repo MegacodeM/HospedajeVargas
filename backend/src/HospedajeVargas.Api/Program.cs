@@ -15,6 +15,10 @@ using Hv.Rooms.Presentation;
 using Hv.Reservations.Infrastructure.Outbox;
 using Hv.Billing.Infrastructure.Outbox;
 using Hv.Website.Infrastructure.Outbox;
+using Hv.Website.Contracts;
+using Hv.Website.Infrastructure;
+using Hv.Website.Application;
+using Hv.Website.Presentation;
 using Hv.Identity.Infrastructure;
 using HospedajeVargas.Api.Security;
 using HospedajeVargas.Api.Orchestration;
@@ -137,6 +141,15 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(provider => new WebsiteOutboxDbContext(new DbContextOptionsBuilder<WebsiteOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__website_outbox_migrations", "website")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<WebsiteOutboxDbContext>());
+    builder.Services.AddScoped(p=>new ContentDb(new DbContextOptionsBuilder<ContentDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__content_migrations","website")).Options));
+    builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<ContentDb>());
+    builder.Services.AddScoped<IContentStore,ContentStore>();
+    builder.Services.AddSingleton<ICoverStore>(new CoverStore(builder.Configuration["Website:MediaDirectory"],builder.Environment.ContentRootPath));
+    builder.Services.AddScoped<IWebsiteFacade,WebsiteFacade>();
+    builder.Services.AddScoped<IWebsiteTransaction>(p=>new WebsiteTransaction(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IAuditWriter, AuditWriter>();
     builder.Services.AddScoped<AuthenticationInfrastructure>();
     builder.Services.AddScoped<IAuthenticationAudit>(provider => provider.GetRequiredService<AuthenticationInfrastructure>());
@@ -186,6 +199,17 @@ if (migrate)
     return 0;
 }
 app.UseMiddleware<ProblemDetailsMiddleware>();
+app.Use(async (context,next) =>
+{
+    if (context.Request.Path.Equals("/api/v1/admin/website/cover",StringComparison.OrdinalIgnoreCase))
+    {
+        const long limit=5*1024*1024+65536; // Multipart envelope in addition to the binary limit.
+        if(context.Request.ContentLength>limit) { context.Response.StatusCode=413; return; }
+        var feature=context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+        if(feature is { IsReadOnly:false }) feature.MaxRequestBodySize=limit;
+    }
+    await next(context);
+});
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api/v1") && (!protectionConfigured ||
@@ -207,6 +231,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
     app.MapInventory();
+    app.MapWebsite();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>
     {
         if (context.User.Identity?.IsAuthenticated != true) return Results.StatusCode(401);

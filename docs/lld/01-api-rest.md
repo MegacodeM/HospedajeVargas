@@ -1162,6 +1162,8 @@ Sin cuerpo.
 
 **Validación / efecto:** Canal WEB y owner desde sesión; revalidar cotización; 409 si solape o precio cambió.
 
+CR-02 (T10): verificar la versión ejecutable, la revisión textual y el texto vinculados al token aceptado. Un cambio de revisión exige 409, nueva cotización, aceptación y nueva intención K aun cuando el precio coincida. Guardar la versión y la revisión aceptadas en la reserva, conservando su referencia histórica.
+
 **Petición JSON:**
 ```json
 {
@@ -1205,6 +1207,8 @@ Sin cuerpo.
 **Acceso:** ADMIN/RECEPTIONIST · **RF:** RF-018 · **DTO:** CreateStaffReservation → ReservationView · **Éxito:** 201 · **K:** sí.
 
 **Validación / efecto:** Canal PRESENCIAL/TELEFONICO; sin asociar cuenta por correo; actor registrador desde sesión.
+
+Aplicar la misma revalidación y persistencia de CR-02 que en EP-33. El personal confirma haber comunicado el texto exacto de la cotización.
 
 **Petición JSON:**
 ```json
@@ -1667,6 +1671,8 @@ Sin cuerpo.
 
 **Validación / efecto:** Cuarto publicado; precio calculado en servidor, no garantiza inventario.
 
+CR-02 (T08): obtener el snapshot en Website y vincular policyVersion, policyTextRevision y policyText al quoteToken junto con los datos de precio, audiencia y vigencia. El texto presentado y vinculado debe incluir tanto operationalText como displayText, exactamente como se muestran. Si falta política publicada, la cotización está indisponible.
+
 **Petición JSON:**
 Sin cuerpo.
 
@@ -1692,6 +1698,8 @@ Sin cuerpo.
   ],
   "total": "250.00",
   "policyVersion": "demo-v1",
+  "policyTextRevision": 1,
+  "policyText": "Condiciones de demostración",
   "quoteToken": "<token-opaco-de-ejemplo>"
 }
 ```
@@ -1705,6 +1713,8 @@ Sin cuerpo.
 
 **Validación / efecto:** Cotizar activas no publicadas también; revalidación posterior.
 
+Vincular al token el mismo snapshot textual de CR-02 que en EP-47.
+
 **Petición JSON:**
 Sin cuerpo.
 
@@ -1730,6 +1740,8 @@ Sin cuerpo.
   ],
   "total": "250.00",
   "policyVersion": "demo-v1",
+  "policyTextRevision": 1,
+  "policyText": "Condiciones de demostración",
   "quoteToken": "<token-opaco-de-ejemplo>"
 }
 ```
@@ -2011,6 +2023,8 @@ Sin cuerpo.
 
 **Validación / efecto:** Solo contenido publicado; etiqueta demo, catálogo por contrato enlazado.
 
+Cuando aún no existe una política ejecutable aprobada con revisión publicada, EP-58 y EP-59 devuelven `policy: null`. En esa situación EP-65 y la consulta modular de política vigente para Billing indican indisponibilidad (503). Los horarios de los ejemplos son sintéticos.
+
 **Petición JSON:**
 Sin cuerpo.
 
@@ -2256,12 +2270,12 @@ Sin cuerpo.
 
 **Acceso:** ADMIN · **RF:** RF-039 · **DTO:** UpdatePolicyText → PolicyView · **Éxito:** 200 · **K:** no.
 
-**Validación / efecto:** Solo texto complementario; horarios, vencimiento, cancelación y versión ejecutable no editables aquí; preservar snapshot aceptado.
+**Validación / efecto:** Solo una de las frases complementarias predefinidas: «Para más información, comuníquese con el hospedaje.», «Gracias por elegir nuestro hospedaje.» o «Consulte las condiciones antes de reservar.». Cualquier otro texto se rechaza con 400. `operationalText` se genera a partir de la política ejecutable; horarios, vencimiento, cancelación y versión ejecutable no son editables aquí. Preservar el snapshot aceptado.
 
 **Petición JSON:**
 ```json
 {
-  "displayText": "Condiciones de demostración",
+  "displayText": "Gracias por elegir nuestro hospedaje.",
   "revision": 1
 }
 ```
@@ -2270,12 +2284,13 @@ Sin cuerpo.
 ```json
 {
   "version": "demo-v1",
-  "displayText": "Condiciones de demostración",
+  "displayText": "Gracias por elegir nuestro hospedaje.",
   "checkInFrom": "14:00",
   "checkOutBy": "12:00",
   "holdMinutes": 15,
   "ordinaryCancellation": "BEFORE_CHECK_IN_TIME",
-  "revision": 2
+  "revision": 2,
+  "operationalText": "Ingreso desde las 14:00; salida hasta las 12:00; plazo de reserva pendiente: 15 minutos. Cancelación ordinaria antes de la hora de ingreso."
 }
 ```
 

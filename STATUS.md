@@ -1,6 +1,20 @@
 # STATUS — Estado verificable del proyecto
 
+## Día 2 · T07 · Website — incremento técnico local VERIFICADO, 11/12/2026
+
+El responsable aceptó T06 `01e1389b855cb193a7265dd3a72eb434a7705318`, autorizó T07 y amplió G-BASE provisional; reutilizó G-BD y aprobó DP-08/G-POL para contenido e imágenes y G-API/UI-H06/CR-02. Confirmación docente y políticas operativas restantes pendientes.
+
+El árbol de trabajo ya contenía una implementación sin checkpoint de EP-58–65, fachada de política, revisión inmutable, migración incremental `20261211000200_WebsiteContent`, medios compartidos, auditoría y versiones transaccionales. SkiaSharp 4.159.0 y sus activos nativos Linux son nuevas dependencias usadas para decodificar y volver a codificar raster, necesarias para validar contenido y no servir bytes arbitrarios; su compatibilidad de despliegue aún debe verificarse. RF-040 P1 diferido. No se implementaron cotización ni reserva.
+
+En Windows, desde `backend`, base `01e1389`, `dotnet build --no-restore -v:q`: 0 errores y 0 advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-restore -v:q`: 35/35; arquitectura equivalente: 8/8; `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-restore --filter FullyQualifiedName~WebsiteContent`: 1/1 con PostgreSQL 18.1 efímero y HTTPS. Ejercita migración desde vacío y T06, lectura pública, 401/403, CSRF, edición, versiones, PNG/JPG/WebP, rechazo de imagen inválida y sobredimensionada, política histórica mediante fixture, fallo de publicación/auditoría y dos hosts. No acredita frontend, Redis de T25 ni aceptación integral.
+
+La regresión `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore` pasó 8/8 en 1 min 35 s usando recursos efímeros locales, tras el último cambio. Compilación final: 0 errores y 0 advertencias.
+
+Tras aprobación del responsable, EP-65 acepta únicamente frases complementarias predefinidas y genera las condiciones desde la política ejecutable; el resumen operativo y el complemento se guardan en cada revisión inmutable. La prueba Website repetida pasó 1/1 con ese cambio, incluyendo rechazo de texto ajeno a la lista y conservación del resumen anterior; unitarias 36/36 y arquitectura 8/8. AT-RF-036–039 tienen evidencia de backend. AT-X12 se contrastó con la prueba de fallo de almacenamiento y auditoría en dos hosts, que conservan la portada anterior y sus metadatos. UI/E2E y aceptación integral siguen pendientes; T08/T10 deben vincular y verificar el texto exacto mostrado en cotización y reserva. Sin política ejecutable aprobada no se activa una por defecto.
+
 ## Día 2 · T06 · Tipos y habitaciones
+
+Checkpoint local T06 `01e1389b855cb193a7265dd3a72eb434a7705318` · `feat: implement room types and room inventory management`.
 
 El responsable aceptó T05 en `fcfa850e9d0fcb5409bfe3a8c26238d613125d4b` y autorizó T06 con T04 (`ff6f908`) como segunda dependencia. Amplió **G-BASE** provisional local a T06, reutilizó **G-BD** técnica y aprobó **G-POL** solo para inventario, tipos, capacidad, numeración, estados, versión y desactivación de RF-007/008 (RN-004/015/016/020). Aprobó **G-OPS/H-01** para alta LIBRE, LIMPIA tras inspección física confirmada por ADMIN, OPERATIVA y sin publicar. Autorizó `Api/Program.cs` y `Api/Orchestration` para composición de T06. La confirmación docente sigue pendiente.
 

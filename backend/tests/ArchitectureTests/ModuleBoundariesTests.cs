@@ -6,6 +6,16 @@ namespace Hv.ArchitectureTests;
 public class ModuleBoundariesTests
 {
     private static readonly string[] Modules = ["Identity", "Rooms", "Reservations", "Billing", "Notifications", "Reporting", "Website"];
+    [Fact] public void Website_content_obeys_layer_boundaries()
+    {
+        var types=Types.InAssembly(Assembly.Load("Hv.Website"));
+        Assert.True(types.That().ResideInNamespace("Hv.Website.Presentation").ShouldNot().HaveDependencyOnAny(
+            "Hv.Website.Infrastructure","Hv.Website.Application","Hv.Website.Domain","Microsoft.EntityFrameworkCore","Npgsql","SkiaSharp").GetResult().IsSuccessful);
+        Assert.True(types.That().ResideInNamespace("Hv.Website.Application").ShouldNot().HaveDependencyOnAny(
+            "Hv.Website.Infrastructure","Hv.Website.Presentation","Microsoft.EntityFrameworkCore","Npgsql","SkiaSharp").GetResult().IsSuccessful);
+        Assert.True(types.That().ResideInNamespace("Hv.Website.Domain").ShouldNot().HaveDependencyOnAny(
+            "Hv.Website.Application","Hv.Website.Infrastructure","Microsoft.AspNetCore","Npgsql","SkiaSharp").GetResult().IsSuccessful);
+    }
     [Fact] public void Rooms_inventory_obeys_module_layers()
     {
         var rooms = Types.InAssembly(Assembly.Load("Hv.Rooms"));

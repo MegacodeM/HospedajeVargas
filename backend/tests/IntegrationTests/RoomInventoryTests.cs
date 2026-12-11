@@ -35,21 +35,7 @@ public sealed partial class HttpsCsrfTests
             await using var tables = new NpgsqlCommand("SELECT count(*) FROM pg_tables WHERE schemaname='rooms' AND tablename IN ('room_types','rooms','inventory_history','outbox_events','outbox_deliveries','projection_versions')",fresh);
             Assert.Equal(6L,await tables.ExecuteScalarAsync());
         }
-        // Apply every migration stream that was present at the T05 checkpoint.
-        await using var identityBefore = new Hv.Identity.Infrastructure.IdentityDbContext(
-            new DbContextOptionsBuilder<Hv.Identity.Infrastructure.IdentityDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__identity_migrations","identity")).Options);
-        await using var reportingBefore = new Hv.Reporting.Infrastructure.ReportingDbContext(
-            new DbContextOptionsBuilder<Hv.Reporting.Infrastructure.ReportingDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__reporting_migrations","reporting")).Options);
-        await using var roomsBefore = new RoomsOutboxDbContext(new DbContextOptionsBuilder<RoomsOutboxDbContext>()
-            .UseNpgsql(db,o=>o.MigrationsHistoryTable("__rooms_outbox_migrations","rooms")).Options);
-        await using var reservationsBefore = new Hv.Reservations.Infrastructure.Outbox.ReservationsOutboxDbContext(
-            new DbContextOptionsBuilder<Hv.Reservations.Infrastructure.Outbox.ReservationsOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__reservations_outbox_migrations","reservations")).Options);
-        await using var billingBefore = new Hv.Billing.Infrastructure.Outbox.BillingOutboxDbContext(
-            new DbContextOptionsBuilder<Hv.Billing.Infrastructure.Outbox.BillingOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__billing_outbox_migrations","billing")).Options);
-        await using var websiteBefore = new Hv.Website.Infrastructure.Outbox.WebsiteOutboxDbContext(
-            new DbContextOptionsBuilder<Hv.Website.Infrastructure.Outbox.WebsiteOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__website_outbox_migrations","website")).Options);
-        foreach (var previous in new DbContext[] { identityBefore,reportingBefore,roomsBefore,reservationsBefore,billingBefore,websiteBefore })
-            await previous.Database.MigrateAsync();
+        await MigrateT05Async(db);
         await Scalar("UPDATE rooms.projection_versions SET version=17 WHERE name='catalog'");
         var outboxOid = await Scalar("SELECT 'rooms.outbox_events'::regclass::oid");
         await IdentityMigrationTests.MigrateWithHostAsync(db);
@@ -139,6 +125,25 @@ public sealed partial class HttpsCsrfTests
             await VerifyCommitmentFixture(db,roomId,typeId);
         }
         finally { Stop(host); directory.Delete(true); }
+    }
+
+    private static async Task MigrateT05Async(string db)
+    {
+        // Apply every migration stream that was present at the T05 checkpoint.
+        await using var identityBefore = new Hv.Identity.Infrastructure.IdentityDbContext(
+            new DbContextOptionsBuilder<Hv.Identity.Infrastructure.IdentityDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__identity_migrations","identity")).Options);
+        await using var reportingBefore = new Hv.Reporting.Infrastructure.ReportingDbContext(
+            new DbContextOptionsBuilder<Hv.Reporting.Infrastructure.ReportingDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__reporting_migrations","reporting")).Options);
+        await using var roomsBefore = new RoomsOutboxDbContext(new DbContextOptionsBuilder<RoomsOutboxDbContext>()
+            .UseNpgsql(db,o=>o.MigrationsHistoryTable("__rooms_outbox_migrations","rooms")).Options);
+        await using var reservationsBefore = new Hv.Reservations.Infrastructure.Outbox.ReservationsOutboxDbContext(
+            new DbContextOptionsBuilder<Hv.Reservations.Infrastructure.Outbox.ReservationsOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__reservations_outbox_migrations","reservations")).Options);
+        await using var billingBefore = new Hv.Billing.Infrastructure.Outbox.BillingOutboxDbContext(
+            new DbContextOptionsBuilder<Hv.Billing.Infrastructure.Outbox.BillingOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__billing_outbox_migrations","billing")).Options);
+        await using var websiteBefore = new Hv.Website.Infrastructure.Outbox.WebsiteOutboxDbContext(
+            new DbContextOptionsBuilder<Hv.Website.Infrastructure.Outbox.WebsiteOutboxDbContext>().UseNpgsql(db,o=>o.MigrationsHistoryTable("__website_outbox_migrations","website")).Options);
+        foreach (var previous in new DbContext[] { identityBefore,reportingBefore,roomsBefore,reservationsBefore,billingBefore,websiteBefore })
+            await previous.Database.MigrateAsync();
     }
 
     private sealed class CommitmentsFixture(Guid room, bool reservation, bool stay, bool task) : IInventoryCommitments

@@ -1,11 +1,13 @@
 # Website — Especificación SDD
 
-**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** propuesta para revisión; sin implementación ni pruebas ejecutadas.
+**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** incremento técnico local T07 verificado; evidencia y pendientes en tasks.md y STATUS.md.
 
 ## Intención y alcance
 Portada, servicios, contacto, política textual e imágenes.
 
-Texto no modifica política ejecutable. Solo ADMIN edita, con versión. Galería P1, foto de portada P0. UI-H06 pendiente.
+Solo ADMIN edita con versión. Portada P0, galería P1. UI-H06/CR-02 aprobada para conservar la revisión inmutable del texto de cada política. El contrato de Billing devuelve juntos versión ejecutable, texto y revisión vigente. La cotización y la reserva consumirán ese snapshot en T08 y T10. Ante ausencia de política aprobada, el contenido público devuelve policy nula y la consulta de política vigente indica indisponibilidad.
+
+El responsable autorizó que las condiciones operativas se generen desde la política ejecutable y que el administrador solo seleccione frases complementarias predefinidas sin afirmaciones operativas. T08 debe vincular al token exactamente el resumen operativo y la frase presentados.
 
 **Pantallas previstas:** PUB-01/04, ADM-07/08, ADM-09 P1. Las fichas y permisos exactos prevalecen sobre esta orientación.
 
