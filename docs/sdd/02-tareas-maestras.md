@@ -195,6 +195,7 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 ## T19 — Frontend base, público y autenticación
 
 - **Estado inicial:** PENDIENTE.
+- **Seguimiento T19:** PARCIAL; portal y autenticación implementados y probados localmente. Reservas/pagos T20, paneles posteriores y validación docente siguen pendientes; ver STATUS.md y evidencias.
 - **Archivos permitidos:** frontend/src/app, layouts, services, components, pages/public + AUTH, tests/e2e.
 - **Trabajo:** Una SPA Vite React TS Tailwind. PublicLayout, StaffLayout, router/guards, HTTP mismo origen y CSRF, ProblemDetails, sesión y retorno seguro. Portal y catálogo con maquetas; lazy paneles; datos reales. No implementar pasos de reserva aún.
 - **Verificación de salida:** UX-T01/02/03/04/07/08 parcial; E2E login; AT-RF-001/002/003/009/010/036 en UI.

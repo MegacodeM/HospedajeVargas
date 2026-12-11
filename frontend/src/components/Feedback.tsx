@@ -1,0 +1,2 @@
+export function Loading({ label = 'Cargando información…' }: { label?: string }) { return <div className="feedback" role="status"><span className="spinner" />{label}</div> }
+export function Failure({ message, retry }: { message: string; retry?: () => void }) { return <div className="feedback error" role="alert"><p>{message}</p>{retry && <button className="button button-outline" onClick={retry}>Intentar de nuevo</button>}</div> }

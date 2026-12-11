@@ -152,7 +152,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T16 | Tablero operativo | PENDIENTE | — | G-UI |
 | T17 | Notifications: consumo y bandeja | PENDIENTE | — | G-BASE; G-BD; G-UI |
 | T18 | Reporting: informes y auditoría | PENDIENTE | — | G-OPS (corte H-04/06); G-BD |
-| T19 | Frontend base, público y autenticación | PENDIENTE | — | G-UI; G-API (UI-H02) |
+| T19 | Frontend base, público y autenticación | PARCIAL | Incremento local y E2E verificados; ver detalle al final | Flujos T20, paneles posteriores y aceptación docente pendientes |
 | T20 | Frontend cliente: reservas y pago | PENDIENTE | — | G-API (UI-H06); G-UI; G-POL |
 | T21 | Frontend ADMIN | PENDIENTE | — | G-UI; G-API |
 | T22 | Frontend recepción | PENDIENTE | — | G-API (UI-H01); G-UI; G-OPS |
@@ -230,3 +230,13 @@ EP-37–39 implementados; política histórica por versión, horarios America/Li
 La incidencia crítica requiere T15: el host normal responde 503 cuando no puede comprobarla y el caso positivo utiliza fixture exclusivo de pruebas. Estancias reales T13, limpieza T14, UI/E2E y aceptación docente siguen pendientes; no se ejecutaron tareas posteriores.
 
 En Windows, desde `backend`, base `479dc15`: `dotnet build --no-restore -v:q` PASS sin errores ni advertencias; unitarias 40/40; arquitectura 10/10; integración completa `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore` 19/19 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Se repitió la prueba específica de cancelación tras añadir comprobaciones de fecha de reversión y motivo opcional: 1/1. Migración desde vacío y T11 con pago existente; AT-RF-022, AT-X07/11 backend, replay, roles/propiedad, CSRF, fallo inducido y rollback. Dos cancelaciones simultáneas produjeron una cancelación y una reversión; la carrera pago/cancelación observó contención y el resultado respetó los invariantes. SQL: cero reversiones duplicadas, asignaciones activas canceladas o importes modificados.
+
+## Día 2 · T19 · Portal y autenticación — PARCIAL, 11/12/2026
+
+El responsable aceptó el incremento local T12, autorizó T19, G-BASE y G-UI y reutilizó G-API/UI-H02. T05, T07 y T09 aportan autenticación, contenido y catálogo; confirmación docente pendiente. No se restaura la referencia visual de administración previamente eliminada.
+
+Portal React/TypeScript con inicio, catálogo y detalle, servicios, contacto, políticas, acceso y registro; datos de EP-17/18/58 y medios publicados. Autenticación EP-01–04/68 con cookies, CSRF, sesión revocable, retorno local y navegación por rol; PublicLayout para visitante y cliente, StaffLayout básico y rutas diferidas. Proxy local HTTPS con validación del backend; instrucciones en `frontend/README.md`. No hay acciones de reserva/pago ni paneles completos.
+
+En Windows, desde `frontend`, base `15cdb5f`: `npm run typecheck`, `npm run lint` y `npm run build` PASS; `npm audit --audit-level=moderate` 0 vulnerabilidades. Playwright Chromium contra Vite HTTPS, backend real y PostgreSQL 18.1 efímero: `pwsh -NoProfile -File .\scripts\e2e-local.ps1` 3/3 PASS. Verifica catálogo y foto sintéticos por API, detalle/404, teclado y ausencia de scroll horizontal a 360/768/1440, registro, credenciales inválidas, bloqueo 429, acceso, persistencia, protección por rol y logout. El navegador de pruebas confía solo en el pin temporal; proxy verifica TLS. Capturas reales sin credenciales en `docs/evidencias/t19/`; las que dicen `sin-backend` documentan un ensayo degradado anterior.
+
+Hubo fallos corregidos en la etiqueta accesible de contraseña, transición registro/login y sincronización de teclado; C: se llenó y Docker requirió recuperación antes de las pruebas finales. UX-T01/02/03/04/07/08 y AT-RF-001/002/003/009/010/036 tienen evidencia limitada al alcance implementado; las interacciones de reserva/pago T20, paneles posteriores, accesibilidad integral y confirmación docente siguen pendientes. No se ejecutó T13 ni T20.
