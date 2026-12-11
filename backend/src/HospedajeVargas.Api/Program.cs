@@ -8,6 +8,10 @@ using Hv.Reporting.Infrastructure;
 using Hv.BuildingBlocks.Events;
 using HospedajeVargas.Api.Jobs;
 using Hv.Rooms.Infrastructure.Outbox;
+using Hv.Rooms.Infrastructure;
+using Hv.Rooms.Application;
+using Hv.Rooms.Contracts;
+using Hv.Rooms.Presentation;
 using Hv.Reservations.Infrastructure.Outbox;
 using Hv.Billing.Infrastructure.Outbox;
 using Hv.Website.Infrastructure.Outbox;
@@ -115,6 +119,15 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(provider => new RoomsOutboxDbContext(new DbContextOptionsBuilder<RoomsOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__rooms_outbox_migrations", "rooms")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<RoomsOutboxDbContext>());
+    builder.Services.AddScoped(p => new InventoryDb(new DbContextOptionsBuilder<InventoryDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(), o => o.MigrationsHistoryTable("__inventory_migrations","rooms")).Options));
+    builder.Services.AddScoped<DbContext>(p => p.GetRequiredService<InventoryDb>());
+    builder.Services.AddScoped<IInventoryTransaction>(p => new InventoryTransaction(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(), p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>()));
+    builder.Services.AddScoped<IInventoryStore, InventoryStore>();
+    builder.Services.AddScoped<IInventoryCommitments, UnknownCommitments>();
+    builder.Services.AddScoped<IRoomsFacade, RoomsFacade>();
     builder.Services.AddScoped(provider => new ReservationsOutboxDbContext(new DbContextOptionsBuilder<ReservationsOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__reservations_outbox_migrations", "reservations")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<ReservationsOutboxDbContext>());
@@ -193,6 +206,7 @@ app.UseAuthorization();
 if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
+    app.MapInventory();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>
     {
         if (context.User.Identity?.IsAuthenticated != true) return Results.StatusCode(401);

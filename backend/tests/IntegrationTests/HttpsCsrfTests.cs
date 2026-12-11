@@ -22,7 +22,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Hv.IntegrationTests;
 
-public sealed class HttpsCsrfTests
+public sealed partial class HttpsCsrfTests
 {
     [Fact]
     public async Task Ep07_and_authentication_endpoints_use_postgres_sessions_csrf_and_audit()

@@ -1,6 +1,18 @@
 # STATUS — Estado verificable del proyecto
 
+## Día 2 · T06 · Tipos y habitaciones
+
+El responsable aceptó T05 en `fcfa850e9d0fcb5409bfe3a8c26238d613125d4b` y autorizó T06 con T04 (`ff6f908`) como segunda dependencia. Amplió **G-BASE** provisional local a T06, reutilizó **G-BD** técnica y aprobó **G-POL** solo para inventario, tipos, capacidad, numeración, estados, versión y desactivación de RF-007/008 (RN-004/015/016/020). Aprobó **G-OPS/H-01** para alta LIBRE, LIMPIA tras inspección física confirmada por ADMIN, OPERATIVA y sin publicar. Autorizó `Api/Program.cs` y `Api/Orchestration` para composición de T06. La confirmación docente sigue pendiente.
+
+**Incremento técnico local T06 VERIFICADO.** EP-09–14 implementados. La migración `202612110001_RoomInventory` incorpora room_types, rooms e inventory_history con historial EF separado de Outbox. En PostgreSQL 18.1 efímero el migrador creó las tablas desde vacío y actualizó la base con los seis historiales previos de T05, conservando la tabla de eventos de Rooms y la versión de catálogo de prueba.
+
+En Windows desde `backend`, con base `fcfa850`, `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore --filter FullyQualifiedName~RoomInventory` pasó 1/1 en 20 s. Regresión con `dotnet test` de cada proyecto y `--no-build --no-restore`: integración 7/7 (HTTPS, PostgreSQL y Redis efímeros), unitarias 29/29, arquitectura 7/7. El filtro InventoryRulesTests pasó 6/6. `dotnet build --no-restore -v:q` terminó con 0 errores y 0 advertencias.
+
+AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 verificó el rechazo de una baja con reserva futura representada mediante fixture, las restricciones por estancia y tarea y la baja con las tres dependencias despejadas. HTTPS verificó la alta inspeccionada sin publicar, 401/403, CSRF, numeración única y una edición concurrente ganadora. Un fallo de auditoría revirtió el cambio y su historial. Si el adaptador desconoce los compromisos se devuelve 503. Revalidar con datos de T10/T13/T14. La operatividad derivada de bloqueos y la FK de block_id dependen de T15.
+
 ## Cierre técnico del incremento T05 — 10/12/2026
+
+- Checkpoint local creado: `fcfa850e9d0fcb5409bfe3a8c26238d613125d4b` (`feat: complete Identity authentication and account management`). Este registro del hash se añadió después del commit y queda como cambio documental sin confirmar.
 
 - **Aceptación técnica del incremento local:** autorizada por el responsable con los resultados siguientes; no equivale a aceptación integral de RF ni aprobación académica. Presentation usa `IIdentityFacade`; Application ejecuta los casos y usa puertos; Infrastructure implementa persistencia y locks. La comprobación arquitectónica cubre Presentation y Application de Identity.
 - **Evidencia:** en Windows, SDK .NET 10.0.405, base `ff6f908`, HTTPS, PostgreSQL 18.1 y Redis efímeros: `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-restore --filter FullyQualifiedName~Ep07` 1/1; integración completa `--no-build --no-restore` 6/6 antes de añadir dos aserciones al test específico, repetido posteriormente 1/1; unitarias 23/23, arquitectura 6/6 y `dotnet build --no-restore` 0 advertencias. La prueba de guardia retiene el lock desde otra conexión, observa dos esperas en `pg_stat_activity`, libera y verifica un ADMIN activo. Hubo un error intermedio de compilación por nombre duplicado, corregido antes de estas ejecuciones.

@@ -6,11 +6,14 @@
 
 ## T06 — Tipos y habitaciones
 
-- [ ] Confirmar G-BASE; G-BD; G-POL; G-OPS (H-01); verificar dependencias T05, T04 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Rooms, contratos, migrations Rooms, tests.
-- [ ] Inventario físico, tipo/capacidad, números únicos, edición versionada, alta según decisión H-01, desactivación con comprobaciones de compromisos/estancias/tareas. Preparar historia, contrato de bloqueo y esquema mínimo de tareas/estancias para vínculos futuros; no exponer mutaciones de ocupación directas.
-- [ ] Verificar AT-RF-007/008, fixtures de alta/baja y límites. Comprobar invariantes de desactivación de nuevo tras T10/T13/T14.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] G-BASE local provisional ampliada, G-BD técnica reutilizada, G-POL limitada a inventario T06 y G-OPS/H-01 aprobada. T04 y T05 aceptadas. Confirmación docente pendiente.
+- [x] Implementar Rooms, contratos, migración incremental y pruebas. El responsable amplió el permiso a la composición en Api/Program.cs y Api/Orchestration.
+- [x] Inventario físico, tipos, capacidad, números únicos, edición versionada, alta por inspección H-01, historial y contrato de bloqueo. Las bajas consultan el puerto de compromisos.
+- [x] Verificar AT-RF-007/008 con fixtures de dependencias, PostgreSQL y HTTPS.
+- [x] Registrar evidencia y revisar los archivos del incremento.
+- [ ] Repetir las comprobaciones de compromisos con reservas, estancias y tareas reales tras T10/T13/T14.
+
+**T06 VERIFICADA en su alcance técnico local.** EP-09–14, migraciones desde vacío y T05 y rollback de auditoría probados. Pasaron la prueba HTTPS específica (1/1), las unitarias (29/29), arquitectura (7/7) e integración (7/7). Conectar bloqueos con T15. Ver evidencia y límites en STATUS.md, día 2.
 
 **RF de este módulo:** RF-007, RF-008. **RF globales:** RF-007, RF-008.
 
