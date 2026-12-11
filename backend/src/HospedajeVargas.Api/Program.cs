@@ -13,6 +13,10 @@ using Hv.Rooms.Application;
 using Hv.Rooms.Contracts;
 using Hv.Rooms.Presentation;
 using Hv.Reservations.Infrastructure.Outbox;
+using Hv.Reservations.Infrastructure;
+using Hv.Reservations.Contracts;
+using Hv.Reservations.Application;
+using Hv.Reservations.Presentation;
 using Hv.Billing.Infrastructure.Outbox;
 using Hv.Billing.Infrastructure;
 using Hv.Billing.Application;
@@ -111,7 +115,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(_ => new NpgsqlConnection(connectionString));
     builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
     builder.Services.AddSingleton<OutboxStore>();
-    if (!migrate) builder.Services.AddHostedService<OutboxWorker>();
+    if (!migrate) { builder.Services.AddHostedService<OutboxWorker>(); builder.Services.AddHostedService<ReservationExpiryWorker>(); }
     builder.Services.AddScoped(provider => new IdentityDbContext(
         new DbContextOptionsBuilder<IdentityDbContext>()
             .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
@@ -131,10 +135,10 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(), o => o.MigrationsHistoryTable("__inventory_migrations","rooms")).Options));
     builder.Services.AddScoped<DbContext>(p => p.GetRequiredService<InventoryDb>());
     builder.Services.AddScoped<IInventoryTransaction>(p => new InventoryTransaction(p.GetRequiredService<NpgsqlConnection>(),
-        [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(), p.GetRequiredService<ReportingDbContext>()],
+        [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(), p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryStore, InventoryStore>();
-    builder.Services.AddScoped<IInventoryCommitments, UnknownCommitments>();
+    builder.Services.AddScoped<IInventoryCommitments, ReservationInventoryCommitments>();
     builder.Services.AddScoped<IRoomsFacade, RoomsFacade>();
     builder.Services.AddScoped<ICatalogStore,CatalogStore>();
     builder.Services.AddScoped<IRoomCatalogFacade,CatalogService>();
@@ -169,6 +173,29 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(p=>new ContentDb(new DbContextOptionsBuilder<ContentDb>()
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__content_migrations","website")).Options));
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<ContentDb>());
+    builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__reservation_migrations","reservations")).Options));
+    builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<ReservationDb>());
+    builder.Services.AddScoped<IReservationReadStore,ReservationReadStore>();
+    builder.Services.AddScoped<IReservationCommitments,ReservationCommitments>();
+    builder.Services.AddScoped<IReservationsReader,ReservationReader>();
+    builder.Services.AddScoped<IReservationCreateStore,ReservationCreateStore>();
+    builder.Services.AddScoped<IReservationIdempotency>(p=>new ReservationIdempotency(p.GetRequiredService<NpgsqlConnection>(),p.GetRequiredService<IdentityDbContext>()));
+    builder.Services.AddScoped<IOperationalEligibility,UnknownOperationalEligibility>();
+    builder.Services.AddScoped<IReservationAvailability,ReservationAvailability>();
+    builder.Services.AddScoped<IAvailabilityDependencies>(p=>new AvailabilityDependencies(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],
+        p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IReservationCreateStore>(),p.GetRequiredService<IExpiryStore>()));
+    builder.Services.AddScoped<IReservationsWriter,ReservationCreation>();
+    builder.Services.AddScoped<IReservationCreationCoordinator>(p=>new ReservationCreationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IWebsiteFacade>(),
+        p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
+    builder.Services.AddScoped<IExpiryStore,ExpiryStore>();
+    builder.Services.AddScoped<IReservationExpiry,ReservationExpiry>();
+    builder.Services.AddScoped<IExpiryCoordinator>(p=>new ReservationExpiryCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IContentStore,ContentStore>();
     builder.Services.AddSingleton<ICoverStore>(new CoverStore(builder.Configuration["Website:MediaDirectory"],builder.Environment.ContentRootPath));
     builder.Services.AddScoped<IWebsiteFacade,WebsiteFacade>();
@@ -258,6 +285,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapIdentityAuthentication();
     app.MapInventory();
     app.MapRoomCatalog();
+    app.MapReservations();
     app.MapPricing();
     app.MapWebsite();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>

@@ -10,4 +10,5 @@ public interface IQuoteFacade
     Task<Quotation> QuoteAsync(QuoteRequest request,string audience,Guid? staffId,CancellationToken ct);
     // T10 must call within its coordinated lock/revalidation workflow before accepting the quote.
     Task<QuoteSnapshot> ValidateAsync(string token,QuoteRequest request,string audience,Guid? staffId,CancellationToken ct);
+    Task<QuoteSnapshot> ValidateAtAsync(string token,QuoteRequest request,string audience,Guid? staffId,DateTimeOffset effectiveNow,CancellationToken ct);
 }

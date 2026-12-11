@@ -4,6 +4,7 @@ using Hv.Billing.Contracts;
 namespace Hv.Billing.Application;
 public interface IPricingStore
 {
+    bool InTransaction { get; }
     Task<RatePage<BaseRate>> BaseRatesAsync(RateFilter f,CancellationToken ct);
     Task<RatePage<FestiveRate>> FestiveRatesAsync(RateFilter f,CancellationToken ct);
     Task<BaseRate?> BaseAsync(Guid type,CancellationToken ct);
@@ -16,6 +17,12 @@ public interface IPricingStore
 }
 public sealed partial class PricingService(IPricingStore store,IPricingTransaction tx) : IPricingFacade
 {
+    public Task LockRatesAsync(Guid typeId,CancellationToken ct)
+    {
+        if(typeId==Guid.Empty) throw new PricingFault(400);
+        if(!store.InTransaction) throw new InvalidOperationException("Se requiere una transacción compartida.");
+        return store.LockAsync(typeId,ct);
+    }
     [GeneratedRegex(@"^[0-9]{1,6}\.[0-9]{2}$", RegexOptions.CultureInvariant)] private static partial Regex AmountFormat();
     private static decimal Parse(string? input)
     {

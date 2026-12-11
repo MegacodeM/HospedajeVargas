@@ -19,6 +19,18 @@ public interface IInventoryStore
 
 public sealed class RoomsFacade(IInventoryStore store, IInventoryTransaction transaction, IInventoryCommitments commitments) : IRoomsFacade
 {
+    public async Task LockTypesAsync(IReadOnlyCollection<Guid> typeIds,CancellationToken ct)
+    {
+        if(!store.HasTransaction) throw new InvalidOperationException("Se requiere una transacción compartida.");
+        foreach(var id in typeIds.Distinct().Order()) await RequiredType(id,ct);
+    }
+    public async Task LockRoomForTypeAsync(Guid roomId,Guid expectedTypeId,CancellationToken ct)
+    {
+        if(!store.HasTransaction)throw new InvalidOperationException("Se requiere una transacción compartida.");
+        if(roomId==Guid.Empty || expectedTypeId==Guid.Empty)throw new InventoryException(400);
+        var room=await store.LockRoomAsync(roomId,ct) ?? throw new InventoryException(404);
+        if(room.TypeId!=expectedTypeId)throw new InventoryException(409);
+    }
     public async Task LockInventoryAsync(IReadOnlyCollection<Guid> roomIds, CancellationToken ct)
     {
         if (!store.HasTransaction) throw new InvalidOperationException("Se requiere una transacción compartida.");

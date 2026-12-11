@@ -34,6 +34,8 @@ public sealed class PricingTransaction(NpgsqlConnection connection, DbContext[] 
     }
     public async Task RequireTypeAsync(Guid typeId,CancellationToken ct)
     {
+        try {await rooms.LockTypesAsync([typeId],ct);}
+        catch(InventoryException e) when(e.Status==409) {throw new PricingFault(404);}
         for(var page=1;;page++)
         {
             var result=await rooms.TypesAsync(new(page,50,null,null),ct);

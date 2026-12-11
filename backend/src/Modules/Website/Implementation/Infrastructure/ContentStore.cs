@@ -6,6 +6,11 @@ namespace Hv.Website.Infrastructure;
 
 public sealed class ContentStore(ContentDb db) : IContentStore
 {
+    public Task LockPolicyAsync(CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction is null) throw new InvalidOperationException("Se requiere una transacción compartida.");
+        return db.Database.ExecuteSqlRawAsync("SELECT version FROM website.projection_versions WHERE name='website' FOR UPDATE",ct);
+    }
     private sealed record SiteRow(string Name, string Title, string Description, bool Demo, Guid? CoverId, long Version);
     private async Task<SiteView> Site(CancellationToken ct)
     {

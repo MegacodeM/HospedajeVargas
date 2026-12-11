@@ -1,16 +1,17 @@
 # Reservations — Tareas SDD
 
-**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** propuesta para revisión; sin implementación ni pruebas ejecutadas.
+**Proyecto:** HV-2026 · Fase 09 · **T10: PARCIAL**, incremento backend probado con fixtures; integración operativa y aceptación integral pendientes. Las tareas posteriores siguen pendientes.
 
 **No ejecutar en bloque.** Seleccionar una tarea global aprobada, comprobar dependencias y alcance; todas empiezan pendientes. Tareas compartidas se ejecutan una sola vez.
 
 ## T10 — Reservas pendientes, disponibilidad y expiración
 
-- [ ] Confirmar G-BASE; G-BD; G-POL; G-OPS (H-02/H-04); G-API; verificar dependencias T05, T06, T07, T08, T04 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Reservations, orquestación, Jobs, contratos Rooms/Billing, pruebas PostgreSQL.
-- [ ] Consultar rangos/capacidad/bloqueos y tarifa. Crear WEB o PRESENCIAL/TELEFONICO, cotización aceptada y K, lock ordenado, reloj post-lock, asignación GiST, vencimiento persistente bajo demanda y job, lectura por dueño/staff. Los bloqueos históricos y activos se leen de contratos; T15 completa mutaciones.
-- [ ] Verificar AT-RF-016/017/018/020/021; AT-X02/03/09, 10 rondas 2 solicitudes y una 20; consultas SQL de invariantes. Completar AT-X05 con T15.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] Confirmar autorizaciones y dependencias; decisiones H-02, H-04 y DP-07 registradas; confirmación académica pendiente.
+- [x] Implementar el incremento autorizado, incluyendo adaptación compartida de Identity expresamente autorizada y pruebas PostgreSQL.
+- [ ] Integrar fuentes reales de estancias, limpieza y bloqueos de T13–T15: el adaptador de producción falla cerrado con 503; H-02/H-04 se prueban mediante fixture exclusivo de pruebas.
+- [x] Ejercitar contigüidad AT-X02, cambio de tarifa/política AT-X03 y job de dos instancias sin tráfico AT-X09; 10 rondas de 2 y una de 20 solicitudes HTTPS, más consulta SQL de solapes.
+- [ ] Completar aceptación integral AT-RF-016/017/018/020/021 con dependencias reales, pago de T11 cuando aplique y UI/E2E; AT-X05 depende de T15. No declarar T10 verificada integralmente.
+- [x] Registrar evidencia y límites en STATUS y decisiones.
 
 **RF de este módulo:** RF-016, RF-017, RF-018, RF-020, RF-021. **RF globales:** RF-016, RF-017, RF-018, RF-020, RF-021.
 

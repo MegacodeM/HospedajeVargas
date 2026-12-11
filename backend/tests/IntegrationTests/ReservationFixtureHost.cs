@@ -1,0 +1,108 @@
+using System.Net;
+using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
+using HospedajeVargas.Api.Middleware;
+using HospedajeVargas.Api.Orchestration;
+using HospedajeVargas.Api.Security;
+using Hv.Billing.Application;
+using Hv.Billing.Contracts;
+using Hv.Billing.Infrastructure;
+using Hv.BuildingBlocks.Events;
+using Hv.BuildingBlocks.Time;
+using Hv.Identity.Application;
+using Hv.Identity.Contracts;
+using Hv.Identity.Infrastructure;
+using Hv.Reporting.Contracts;
+using Hv.Reporting.Infrastructure;
+using Hv.Reservations.Application;
+using Hv.Reservations.Contracts;
+using Hv.Reservations.Infrastructure;
+using Hv.Reservations.Presentation;
+using Hv.Rooms.Application;
+using Hv.Rooms.Contracts;
+using Hv.Rooms.Infrastructure;
+using Hv.Website.Application;
+using Hv.Website.Contracts;
+using Hv.Website.Infrastructure;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+namespace Hv.IntegrationTests;
+
+// Test-only host: authentication and operational blocks are explicit fixtures; all integrity uses PostgreSQL.
+internal sealed class FixtureBlocks(NpgsqlConnection connection) : IOperationalEligibility
+{
+    public async Task LockAsync(Guid roomId,DateOnly arrival,DateOnly departure,CancellationToken ct)
+    {
+        await using var cmd=new NpgsqlCommand("SELECT room_id FROM reservations.test_operational_blocks WHERE room_id=@room ORDER BY ctid FOR UPDATE",connection);
+        cmd.Parameters.AddWithValue("room",roomId);await cmd.ExecuteNonQueryAsync(ct);
+    }
+    public async Task<bool?> AllowsAsync(Guid roomId,DateOnly arrival,DateOnly departure,DateTimeOffset now,CancellationToken ct)
+    {
+        await using var cmd=new NpgsqlCommand("""
+            SELECT NOT EXISTS(SELECT FROM reservations.test_operational_blocks WHERE room_id=@room AND closed_at IS NULL
+              AND (kind='CRITICAL' OR (kind='PLANNED' AND period && daterange(@arrival,@departure,'[)'))))
+            """,connection);
+        cmd.Parameters.AddWithValue("room",roomId);cmd.Parameters.AddWithValue("arrival",arrival);cmd.Parameters.AddWithValue("departure",departure);
+        return (bool)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+}
+internal static class ReservationFixtureHost
+{
+    public static async Task<(WebApplication App,Uri Url)> StartAsync(string db,X509Certificate2 cert)
+    {
+        var builder=WebApplication.CreateBuilder(new WebApplicationOptions {EnvironmentName="Development"});
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(k=>k.Listen(IPAddress.Loopback,0,l=>l.UseHttps(cert)));
+        builder.Services.AddAuthorization();builder.Services.AddAntiforgery(o=>{o.HeaderName="X-CSRF-TOKEN";o.Cookie.SecurePolicy=CookieSecurePolicy.Always;});
+        builder.Services.AddSingleton<IClock>(new SystemClock(TimeProvider.System));builder.Services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        builder.Services.AddSingleton<OutboxStore>();builder.Services.AddScoped(_=>new NpgsqlConnection(db));
+        builder.Services.AddScoped(p=>new IdentityDbContext(new DbContextOptionsBuilder<IdentityDbContext>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new InventoryDb(new DbContextOptionsBuilder<InventoryDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new PricingDb(new DbContextOptionsBuilder<PricingDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new ContentDb(new DbContextOptionsBuilder<ContentDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped(p=>new ReportingDbContext(new DbContextOptionsBuilder<ReportingDbContext>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
+        builder.Services.AddScoped<IIdentityFacade>(p=>{var store=new AuthenticationStore(p.GetRequiredService<IdentityDbContext>());return new IdentityFacade(store,new SessionValidator(store),null!,null!,null!,null!,null!);});
+        builder.Services.AddScoped<IRoomsFacade>(p=>new RoomsFacade(new InventoryStore(p.GetRequiredService<InventoryDb>()),null!,null!));
+        builder.Services.AddScoped<IPricingStore,PricingStore>();builder.Services.AddScoped<IQuoteRates>(p=>(PricingStore)p.GetRequiredService<IPricingStore>());
+        builder.Services.AddScoped<IPricingFacade>(p=>new PricingService(p.GetRequiredService<IPricingStore>(),null!));
+        builder.Services.AddScoped<IWebsiteFacade>(p=>new WebsiteFacade(new ContentStore(p.GetRequiredService<ContentDb>()),null!,null!));
+        builder.Services.AddScoped<IQuoteDependencies>(p=>new QuoteDependencies(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IWebsiteFacade>()));
+        builder.Services.AddSingleton<IQuoteToken,QuoteToken>();builder.Services.AddScoped<IQuoteFacade,QuoteService>();
+        builder.Services.AddScoped<IOperationalEligibility,FixtureBlocks>();builder.Services.AddScoped<IExpiryStore,ExpiryStore>();builder.Services.AddScoped<IAuditWriter,AuditWriter>();
+        builder.Services.AddScoped<IReservationCreateStore,ReservationCreateStore>();builder.Services.AddScoped<IReservationReadStore,ReservationReadStore>();builder.Services.AddScoped<IReservationsReader,ReservationReader>();
+        builder.Services.AddScoped<IReservationIdempotency>(p=>new ReservationIdempotency(p.GetRequiredService<NpgsqlConnection>(),p.GetRequiredService<IdentityDbContext>()));
+        builder.Services.AddScoped<IReservationCreationCoordinator>(p=>new ReservationCreationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+            p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IWebsiteFacade>(),
+            p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
+        builder.Services.AddScoped<IReservationsWriter,ReservationCreation>();
+        builder.Services.AddScoped<IAvailabilityDependencies>(p=>new AvailabilityDependencies(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],
+            p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IReservationCreateStore>(),p.GetRequiredService<IExpiryStore>()));
+        builder.Services.AddScoped<IReservationAvailability,ReservationAvailability>();
+        var app=builder.Build();app.UseMiddleware<ProblemDetailsMiddleware>();
+        app.Use(async(h,next)=>
+        {
+            if(Guid.TryParse(h.Request.Headers["X-Test-Actor"],out var actor) && Guid.TryParse(h.Request.Headers["X-Test-Session"],out var session))
+                h.User=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,actor.ToString()),new Claim("hv-session-id",session.ToString()),new Claim(ClaimTypes.Role,h.Request.Headers["X-Test-Role"].ToString())],"test-fixture"));
+            await next(h);
+        });
+        app.UseMiddleware<CsrfMiddleware>();app.UseAuthorization();
+        app.MapGet("/api/v1/auth/csrf",(HttpContext h,IAntiforgery anti)=>Results.Ok(new {requestToken=anti.GetAndStoreTokens(h).RequestToken}));
+        app.MapReservations();await app.StartAsync();
+        var url=app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+        return (app,new Uri(url+"/api/v1/"));
+    }
+}

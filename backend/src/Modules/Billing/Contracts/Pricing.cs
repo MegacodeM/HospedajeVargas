@@ -10,6 +10,7 @@ public sealed record FestiveCreate(Guid TypeId, DateOnly StartDate, DateOnly End
 public sealed record FestiveEdit(long Version, DateOnly? StartDate, DateOnly? EndDate, string? Amount, bool? Active);
 public interface IPricingFacade
 {
+    Task LockRatesAsync(Guid typeId,CancellationToken ct);
     Task<RatePage<BaseRate>> BaseRatesAsync(RateFilter filter, CancellationToken ct);
     Task<RatePage<FestiveRate>> FestiveRatesAsync(RateFilter filter, CancellationToken ct);
     Task<BaseRate> SetBaseAsync(PricingActor actor, Guid typeId, BaseEdit edit, CancellationToken ct);

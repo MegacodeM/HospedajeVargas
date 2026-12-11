@@ -8,7 +8,15 @@ public sealed class SessionValidator(IAuthenticationStore store) : ISessionValid
     public async Task<AuthenticatedSession?> ValidateAndTouchAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default)
     {
         if (userId == Guid.Empty || sessionId == Guid.Empty) return null;
+        if (store.InTransaction) return await ValidateLockedAsync(userId,sessionId,cancellationToken);
         await using var transaction = await store.BeginAsync(cancellationToken);
+        var result=await ValidateLockedAsync(userId,sessionId,cancellationToken);
+        if(result is null) return null;
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+    private async Task<AuthenticatedSession?> ValidateLockedAsync(Guid userId,Guid sessionId,CancellationToken cancellationToken)
+    {
         var user = await store.LockUserReadOnlyAsync(userId, cancellationToken);
         if (user is null || !user.Active) return null;
         var session = await store.LockSessionReadOnlyAsync(sessionId, cancellationToken);
@@ -18,7 +26,6 @@ public sealed class SessionValidator(IAuthenticationStore store) : ISessionValid
         var role = await store.GetRoleAsync(userId, cancellationToken);
         if (role is not ("ADMIN" or "RECEPTIONIST" or "HOUSEKEEPING" or "CUSTOMER")) return null;
         if (now > session.LastSeenAt) await store.TouchSessionAsync(sessionId, now, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return new AuthenticatedSession(userId, sessionId, role, user.RoleVersion);
     }
 }

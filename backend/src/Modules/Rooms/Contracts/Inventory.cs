@@ -13,6 +13,9 @@ public interface IRoomsFacade
 {
     // Cooperating writers call this in their shared transaction, after account locks.
     Task LockInventoryAsync(IReadOnlyCollection<Guid> roomIds, CancellationToken ct);
+    Task LockTypesAsync(IReadOnlyCollection<Guid> typeIds, CancellationToken ct);
+    // Caller must already hold the expected type lock; a changed relationship returns 409.
+    Task LockRoomForTypeAsync(Guid roomId,Guid expectedTypeId,CancellationToken ct);
     Task<InventoryPage<RoomTypeView>> TypesAsync(InventoryFilter filter, CancellationToken ct);
     Task<InventoryPage<RoomView>> RoomsAsync(InventoryFilter filter, CancellationToken ct);
     Task<RoomTypeView> CreateAsync(InventoryActor actor, CreateRoomType input, CancellationToken ct);

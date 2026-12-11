@@ -5,6 +5,7 @@ using Npgsql;
 namespace Hv.Billing.Infrastructure;
 public sealed class PricingStore(PricingDb db) : IPricingStore, IQuoteRates
 {
+    public bool InTransaction => db.Database.CurrentTransaction is not null;
     private sealed record NightRate(Guid Id,DateOnly Start,DateOnly End,decimal Amount,long Version);
     public async Task<IReadOnlyList<QuoteNight>> NightsAsync(Guid type,DateOnly arrival,DateOnly departure,CancellationToken ct)
     {

@@ -143,7 +143,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T07 | Website: política, contenido y medio | PENDIENTE | — | G-BASE; G-BD; G-POL; G-API (UI-H06) |
 | T08 | Billing: tarifas y cotización | PENDIENTE | — | G-BASE; G-BD; G-POL; G-API (UI-H06) |
 | T09 | Publicar habitaciones y catálogo | PENDIENTE | — | G-BASE; G-POL; G-UI |
-| T10 | Reservas pendientes, disponibilidad y expiración | PENDIENTE | — | G-BASE; G-BD; G-POL; G-OPS (H-02/H-04); G-API |
+| T10 | Reservas pendientes, disponibilidad y expiración | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T13–T15 y aceptación integral pendientes |
 | T11 | Pago simulado y confirmación atómica | PENDIENTE | — | G-POL; G-BD; G-API |
 | T12 | Cancelación, no-show y reversión | PENDIENTE | — | G-POL; G-OPS |
 | T13 | Estancias: check-in y check-out | PENDIENTE | — | G-POL; G-OPS; G-BD |
@@ -200,3 +200,13 @@ T04: migraciones SQL de Outbox de los cuatro productores aplicadas solo a Postgr
 T05 parcial: modelo Identity y snapshot, cuatro roles y guardia persistente en migración; unicidad de correo normalizado y rol, FK real de auditoría y validación de sesiones en contextos separados comprobadas en PostgreSQL efímero. El validador de contraseña y la validación de sesión aún no están conectados a flujos HTTP. El script de inicialización concede CREATE de base al migrador no superusuario, no a runtime; no se modificaron bases ni volúmenes existentes. La aplicación usó ASP.NET Core 10.0.13; el paquete Identity 10.0.16 no actualiza el runtime. La revisión automática rechazó dos veces la ejecución del instalador oficial pese a la autorización expresada por el responsable; no se instaló ningún SDK/runtime. No hay passkeys ni endpoints de Identity habilitados. Confirmación académica pendiente.
 
 Mantener breve. Detalle en docs/evidencias cuando se generen archivos reales. No pegar secretos ni PII. Si cambia una regla, registrar ID, decisión, aceptación actualizada y responsable.
+
+## Día 2 · T10 · Reservas y expiración — PARCIAL, 11/12/2026
+
+El responsable autorizó T10 y G-BASE, aprobó G-OPS/H-02/H-04 y DP-07, reutilizó las puertas y políticas indicadas y autorizó adaptar el validador de Identity a la transacción compartida. Confirmación académica pendiente; decisiones y escenarios en `docs/sdd/01-auditoria-y-decisiones.md`.
+
+EP-31–36 implementados para disponibilidad, creación web/personal y lectura por propietario o personal; migración `20261211000500_ReservationCore`. Asignación PostgreSQL con rangos semiabiertos y exclusión GiST, locks ordenados, revalidación y reloj posterior al bloqueo, idempotencia durable, snapshots de precio/política y expiración persistente bajo demanda y por job cada 30 s con auditoría, historial y Outbox. La baja de habitación consulta compromisos reales de reservas.
+
+**Límite funcional:** las fuentes reales de estancias, limpieza y mantenimiento aún no existen. El host normal falla cerrado con 503 cuando necesita comprobar elegibilidad; H-02/H-04 se ejercitan con un fixture PostgreSQL exclusivo de pruebas. Por ello AT-RF-016/017/018/020/021 permanecen PARCIALES hasta integrar las dependencias y completar aceptación; pago corresponde a T11, AT-X05 a T15 y UI/E2E a tareas posteriores. No se ejecutaron estas tareas ni se da por aprobada la aceptación académica.
+
+En Windows, desde `backend`, base `80b8e33`, `dotnet build --no-restore -v:q` PASS, 0 errores/advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore -v:q` 38/38; arquitectura equivalente 10/10. Integración con HTTPS y PostgreSQL/Redis efímeros: regresión 15/15 y filtro `FullyQualifiedName~Reservation` 5/5. El código de pruebas conserva las comprobaciones: 10/10 rondas de dos y 1/1 ronda de veinte solicitudes independientes con exactamente una creación cada una; consulta SQL sin asignaciones activas superpuestas. AT-X02, AT-X03 y AT-X09 ejercitados; migración desde vacío y T09, expiración exacta y sin tráfico, permisos, CSRF, rollback y snapshot histórico comprobados. Una prueba inicial sin el lock común produjo 40P01; tras aplicar el orden documentado pasó. En Windows se ajustó la carga del certificado sintético de pruebas para Schannel.

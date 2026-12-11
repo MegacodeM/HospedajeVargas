@@ -21,18 +21,19 @@ public sealed class QuoteService(IQuoteDependencies dependencies,IQuoteRates rat
     {
         var snapshot=await Build(request,audience,staffId,ct); return new(snapshot,tokens.Protect(snapshot));
     }
-    public async Task<QuoteSnapshot> ValidateAsync(string token,QuoteRequest request,string audience,Guid? staffId,CancellationToken ct)
+    public Task<QuoteSnapshot> ValidateAsync(string token,QuoteRequest request,string audience,Guid? staffId,CancellationToken ct)=>ValidateAtAsync(token,request,audience,staffId,clock.UtcNow,ct);
+    public async Task<QuoteSnapshot> ValidateAtAsync(string token,QuoteRequest request,string audience,Guid? staffId,DateTimeOffset effectiveNow,CancellationToken ct)
     {
-        var old=tokens.Unprotect(token); var now=clock.UtcNow;
+        var old=tokens.Unprotect(token); var now=effectiveNow;
         if(now>=old.ExpiresAt || old.Audience!=audience || old.StaffId!=staffId || old.RoomId!=request.RoomId || old.Arrival!=request.Arrival || old.Departure!=request.Departure || old.Guests!=request.Guests) throw new PricingFault(409);
-        var current=await Build(request,audience,staffId,ct);
+        var current=await Build(request,audience,staffId,ct,effectiveNow);
         if(old.TypeId!=current.TypeId || old.Total!=current.Total || old.PolicyVersion!=current.PolicyVersion || old.PolicyTextRevision!=current.PolicyTextRevision || old.PolicyText!=current.PolicyText || !old.Nights.SequenceEqual(current.Nights)) throw new PricingFault(409);
         return old;
     }
-    private Task<QuoteSnapshot> Build(QuoteRequest request,string audience,Guid? staffId,CancellationToken ct)
+    private Task<QuoteSnapshot> Build(QuoteRequest request,string audience,Guid? staffId,CancellationToken ct,DateTimeOffset? effectiveNow=null)
     {
         if(request.RoomId==Guid.Empty || request.Guests<1 || audience is not ("PUBLIC" or "STAFF") || (audience=="PUBLIC" && staffId!=null) || (audience=="STAFF" && (staffId==null || staffId==Guid.Empty))) throw new PricingFault(400);
-        var now=clock.UtcNow; var lima=TimeZoneInfo.FindSystemTimeZoneById("America/Lima"); var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now,lima).DateTime);
+        var now=effectiveNow??clock.UtcNow; var lima=TimeZoneInfo.FindSystemTimeZoneById("America/Lima"); var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now,lima).DateTime);
         if(request.Arrival<today || request.Arrival>today.AddDays(365) || request.Departure.DayNumber-request.Arrival.DayNumber is <1 or >30) throw new PricingFault(400);
         return dependencies.ReadSnapshotAsync(async token=>
         {

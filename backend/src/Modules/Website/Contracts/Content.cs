@@ -15,6 +15,7 @@ public sealed record Editor(Guid Id, Guid Correlation);
 public sealed record MediaContent(Stream Bytes, string ContentType);
 public interface IWebsiteFacade
 {
+    Task LockPolicyAsync(CancellationToken ct);
     Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct);
     Task<PolicyView> CurrentPolicyAsync(CancellationToken ct);
     Task<SiteView> GeneralAsync(Editor actor, SiteEdit edit, CancellationToken ct);
