@@ -22,6 +22,20 @@ public interface IPaymentReservations
     Task<PayableReservation?> GetAsync(Guid id, bool forUpdate, CancellationToken ct);
     Task<bool> HasActiveAllocationAsync(Guid id, CancellationToken ct);
     Task ConfirmAsync(PayableReservation reservation, Guid actor, DateTimeOffset now, CancellationToken ct);
+    Task CancelAsync(PayableReservation reservation, Guid actor, string reasonCode, string? reason, DateTimeOffset now, CancellationToken ct);
+}
+public sealed record CancelRequest(bool Confirmed,string? Reason);
+public sealed record NoShowRequest(string? Reason);
+public sealed record CriticalCancellationRequest(Guid IncidentId,string? Reason);
+public sealed record CancellationResult(int Status,ReservationView? Reservation=null,bool Replay=false,string? Code=null);
+public interface IReservationCancellation
+{
+    Task<CancellationResult> CancelAsync(ReservationActor actor,Guid reservationId,Guid key,string operation,bool confirmed,string? reason,Guid? incidentId,CancellationToken ct);
+}
+public interface ICancellationRules
+{
+    bool BeforeCheckIn(DateTimeOffset instant,DateOnly arrival,TimeOnly checkIn);
+    bool NoShowAllowed(DateTimeOffset instant,DateOnly arrival);
 }
 public sealed record ReservationContact(string? Email,string? Phone);
 public sealed record CreateReservation(Guid RoomId,DateOnly Arrival,DateOnly Departure,int Guests,string QuoteToken,string GuestName,ReservationContact Contact,string? Channel=null,string? ContactName=null);

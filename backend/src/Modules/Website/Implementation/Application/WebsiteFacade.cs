@@ -14,6 +14,7 @@ public interface ICoverStore
 }
 public interface IContentStore
 {
+    Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct);
     Task LockPolicyAsync(CancellationToken ct);
     Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct);
     Task<PolicyView?> PolicyAsync(CancellationToken ct);
@@ -28,6 +29,7 @@ public interface IContentStore
 }
 public sealed class WebsiteFacade(IContentStore store, ICoverStore media, IWebsiteTransaction tx) : IWebsiteFacade
 {
+    public Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct)=>store.HistoricalCancellationPolicyAsync(version,ct);
     public Task LockPolicyAsync(CancellationToken ct)=>store.LockPolicyAsync(ct);
     public Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct) => store.ReadAsync(publishedOnly, ct);
     public async Task<PolicyView> CurrentPolicyAsync(CancellationToken ct) => await store.PolicyAsync(ct) ?? throw new ContentFault(503);

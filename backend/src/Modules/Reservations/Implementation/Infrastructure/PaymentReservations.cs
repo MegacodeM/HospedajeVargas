@@ -33,4 +33,10 @@ public sealed class PaymentReservations(ReservationDb db) : IPaymentReservations
         if (affected != 1) throw new InvalidOperationException("La reserva no está vigente bajo bloqueo.");
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO reservations.reservation_history(id,reservation_id,sequence,from_status,to_status,at,actor_id) VALUES({Guid.NewGuid()},{reservation.Id},{reservation.Version+1},'PENDIENTE','CONFIRMADA',{now},{actor})", ct);
     }
+    public async Task CancelAsync(PayableReservation reservation,Guid actor,string reasonCode,string? reason,DateTimeOffset now,CancellationToken ct)
+    {
+        var changed=await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE reservations.reservations SET status='CANCELADA',version=version+1 WHERE id={reservation.Id} AND status={reservation.Status}",ct);
+        if(changed!=1)throw new InvalidOperationException("La reserva cambió bajo bloqueo.");
+        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO reservations.reservation_history(id,reservation_id,sequence,from_status,to_status,at,actor_id,reason_code,reason) VALUES({Guid.NewGuid()},{reservation.Id},{reservation.Version+1},{reservation.Status},'CANCELADA',{now},{actor},{reasonCode},{reason})",ct);
+    }
 }

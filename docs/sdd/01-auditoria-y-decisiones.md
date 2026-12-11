@@ -135,3 +135,5 @@ Autorizo a Codex a ejecutar únicamente T01 en local: [sí/no].
 ```
 
 **No enviar esta plantilla con opciones sin escoger como aprobación.** No hace falta resolver G-DEP para iniciar T01. Antes de aplicar un cambio de RF/EP, el estudiante debe autorizar la modificación documental concreta. P00 es una inspección de solo lectura y está permitida ahora.
+
+**T12, 11/12/2026:** el responsable aceptó el incremento técnico local T11 `479dc152dcc4623b0416dae60917a23df27cae5c`, autorizó T12 y G-BASE, reutilizó G-BD/G-API y aprobó G-POL/G-OPS, DP-04 y H-04 exclusivamente para el caso académico. RF-022: cancelación ordinaria antes del ingreso, no-show desde el día local siguiente sin ingreso y excepción ADMIN por incidencia crítica verificada; liberación, reversión simulada total, motivo y aviso según corresponda. Confirmación docente pendiente. La verificación real de incidencia corresponde a T15; mientras tanto falla cerrado y se usa fixture solo en pruebas. T10 y T11 conservan sus pendientes de integración.

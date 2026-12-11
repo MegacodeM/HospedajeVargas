@@ -181,6 +181,12 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<PaymentDb>());
     builder.Services.AddScoped<IPaymentReservations,PaymentReservations>();
     builder.Services.AddScoped<IPaymentStore,PaymentStore>();
+    builder.Services.AddScoped<ICriticalIncidentQuery,UnavailableCriticalIncident>();
+    builder.Services.AddScoped<ICancellationRules,CancellationPolicyRules>();
+    builder.Services.AddScoped<IReservationCancellation>(p=>new CancellationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
+        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
@@ -296,6 +302,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapInventory();
     app.MapRoomCatalog();
     app.MapReservations();
+    app.MapCancellation();
     app.MapPayments();
     app.MapPricing();
     app.MapWebsite();

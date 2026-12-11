@@ -13,8 +13,10 @@ public sealed record PolicyView(string Version, string DisplayText, string Check
 public sealed record WebsiteView(SiteView Site, IReadOnlyList<ServiceView> Services, ContactView Contact, PolicyView? Policy);
 public sealed record Editor(Guid Id, Guid Correlation);
 public sealed record MediaContent(Stream Bytes, string ContentType);
+public sealed record HistoricalCancellationPolicy(TimeOnly CheckInFrom,string Rule);
 public interface IWebsiteFacade
 {
+    Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct);
     Task LockPolicyAsync(CancellationToken ct);
     Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct);
     Task<PolicyView> CurrentPolicyAsync(CancellationToken ct);

@@ -145,7 +145,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T09 | Publicar habitaciones y catálogo | PENDIENTE | — | G-BASE; G-POL; G-UI |
 | T10 | Reservas pendientes, disponibilidad y expiración | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T13–T15 y aceptación integral pendientes |
 | T11 | Pago simulado y confirmación atómica | PARCIAL | Backend y pruebas; ver detalle al final | Aceptación integral y E2E pendientes |
-| T12 | Cancelación, no-show y reversión | PENDIENTE | — | G-POL; G-OPS |
+| T12 | Cancelación, no-show y reversión | PARCIAL | Backend y pruebas; ver detalle al final | Incidencias T15, estancias T13 y aceptación integral pendientes |
 | T13 | Estancias: check-in y check-out | PENDIENTE | — | G-POL; G-OPS; G-BD |
 | T14 | Asignación y ejecución de limpieza | PENDIENTE | — | G-POL; G-OPS; G-API (UI-H01); G-UI |
 | T15 | Incidencias y mantenimiento | PENDIENTE | — | G-OPS (H-04); G-BD; G-POL |
@@ -220,3 +220,13 @@ EP-49–51 implementados, migración incremental `20261211000600_SimulatedPaymen
 Evidencia backend AT-RF-019/028/029 y AT-X01: solicitudes HTTPS, rechazo sin prórroga, replay y clave reutilizada, concurrencia, vencimiento y espera de lock observable con expiración en otro host, dueño/roles/CSRF, rollback inducido y migraciones desde vacío y T10; conteos SQL sin aprobados duplicados, confirmadas sin pago, aprobados pendientes/expirados ni discrepancias de importe. La prueba de actualización T10 inicialmente confundió `DBNull` con `null`; se corrigió y se repitió. Aceptación integral, UI/E2E, reversión T12 e integración operativa T13–T15 siguen pendientes.
 
 En Windows, desde `backend`, base `0607b37`, `dotnet build --no-restore -v:q` PASS sin errores ni advertencias; `dotnet test` unitarias 38/38 y arquitectura 10/10. Regresión integrada 17/17 con `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore`; fue ejecutada antes de añadir la comprobación de asignación activa, que se repitió con las pruebas específicas de pagos y acceso. PostgreSQL 18.1 y Redis efímeros, HTTPS. No se ejecutaron T12 ni frontend.
+
+## Día 2 · T12 · Cancelación y reversión — PARCIAL, 11/12/2026
+
+El responsable aceptó el incremento técnico T11 y autorizó T12/G-BASE, G-POL y G-OPS según DP-04/H-04 para el caso académico; reutilizó G-BD/G-API. Confirmación académica pendiente. T10 y T11 siguen PARCIALES por sus integraciones pendientes.
+
+EP-37–39 implementados; política histórica por versión, horarios America/Lima, idempotencia y reloj posterior a los locks. Migración `20261211000700_PaymentReversals`: reversión inmutable única por pago y reserva, FK compuesta a importe/moneda originales. Cancelación, liberación, historia, auditoría, Outbox y reversión se confirman en una transacción; EP-50/51 muestran la reversión. El modo de pago académico sigue desactivado por defecto.
+
+La incidencia crítica requiere T15: el host normal responde 503 cuando no puede comprobarla y el caso positivo utiliza fixture exclusivo de pruebas. Estancias reales T13, limpieza T14, UI/E2E y aceptación docente siguen pendientes; no se ejecutaron tareas posteriores.
+
+En Windows, desde `backend`, base `479dc15`: `dotnet build --no-restore -v:q` PASS sin errores ni advertencias; unitarias 40/40; arquitectura 10/10; integración completa `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore` 19/19 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Se repitió la prueba específica de cancelación tras añadir comprobaciones de fecha de reversión y motivo opcional: 1/1. Migración desde vacío y T11 con pago existente; AT-RF-022, AT-X07/11 backend, replay, roles/propiedad, CSRF, fallo inducido y rollback. Dos cancelaciones simultáneas produjeron una cancelación y una reversión; la carrera pago/cancelación observó contención y el resultado respetó los invariantes. SQL: cero reversiones duplicadas, asignaciones activas canceladas o importes modificados.

@@ -6,6 +6,8 @@ namespace Hv.Website.Infrastructure;
 
 public sealed class ContentStore(ContentDb db) : IContentStore
 {
+    public Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct)=>
+        db.Database.SqlQuery<HistoricalCancellationPolicy>($"""SELECT check_in_from AS "CheckInFrom",cancellation_rule AS "Rule" FROM website.policies WHERE version={version}""").SingleOrDefaultAsync(ct);
     public Task LockPolicyAsync(CancellationToken ct)
     {
         if(db.Database.CurrentTransaction is null) throw new InvalidOperationException("Se requiere una transacción compartida.");

@@ -104,8 +104,18 @@ public sealed partial class HttpsCsrfTests
                 """);
             await Send(HttpMethod.Post,"auth/login",new {email="clean@example.test",password},await Token(),200);
             Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync($"reservations/{own:D}/payments")).StatusCode);
+            using(var forbiddenCancel=new HttpRequestMessage(HttpMethod.Post,$"reservations/{own:D}/cancel"){Content=JsonContent.Create(new {confirmed=true,reason="Sintético"})})
+            {
+                forbiddenCancel.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));forbiddenCancel.Headers.Add("X-CSRF-TOKEN",await Token());
+                Assert.Equal(HttpStatusCode.Forbidden,(await client.SendAsync(forbiddenCancel)).StatusCode);
+            }
             await Send(HttpMethod.Post,"auth/logout",new {},await Token(),204);
             await Send(HttpMethod.Post,"auth/login",new {email="admin@example.test",password},await Token(),200);
+            using(var unavailableCritical=new HttpRequestMessage(HttpMethod.Post,$"admin/reservations/{own:D}/critical-cancellation"){Content=JsonContent.Create(new {incidentId=Guid.NewGuid(),reason="Sintético"})})
+            {
+                unavailableCritical.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));unavailableCritical.Headers.Add("X-CSRF-TOKEN",await Token());
+                Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.SendAsync(unavailableCritical)).StatusCode);
+            }
             await Scalar($"UPDATE rooms.rooms SET published=false WHERE id='{room:D}'");
             await Send(HttpMethod.Patch,$"admin/rooms/{room:D}",new {active=false,version=1},await Token(),409);
         }

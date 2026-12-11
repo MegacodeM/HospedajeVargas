@@ -26,11 +26,10 @@
 
 ## T12 — Cancelación, no-show y reversión
 
-- [ ] Confirmar G-POL; G-OPS; verificar dependencias T11 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Reservations, Billing, Rooms, audit/outbox.
-- [ ] Aplicar política congelada, dueño/staff, no-show desde día posterior, excepción crítica ADMIN; K, liberar asignación, reversión simulada única si aprobada, terminales irreversibles.
-- [ ] Verificar AT-RF-022, AT-X07/11; límites horarios, rol, reversión por fecha, carrera pago/cancelación.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] Confirmar G-POL/G-OPS y dependencia técnica T11; aprobaciones limitadas al caso académico.
+- [x] EP-37–39, política congelada, dueño/personal, no-show y excepción ADMIN mediante contrato; idempotencia, liberación y reversión en UoW.
+- [x] Ejercitar backend AT-RF-022, AT-X07/11, límites locales, rechazo por rol, reversión e interacción pago/cancelación, contención y rollback con PostgreSQL.
+- [ ] Integrar comprobación real de incidencia T15 y estancias T13; completar UI/E2E y aceptación académica. Excepción falla con 503 en host normal hasta T15.
 
 **RF de este módulo:** RF-022. **RF globales:** RF-022.
 

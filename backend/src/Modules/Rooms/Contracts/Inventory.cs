@@ -1,4 +1,10 @@
 namespace Hv.Rooms.Contracts;
+// Returns null when the future incident module cannot verify an incident.
+public interface ICriticalIncidentQuery
+{
+    Task LockAsync(Guid incidentId,Guid roomId,CancellationToken ct);
+    Task<bool?> AffectsAsync(Guid incidentId,Guid roomId,DateOnly arrival,DateOnly departure,DateTimeOffset now,CancellationToken ct);
+}
 
 public sealed record CreateRoomType(string Name, string Description, int Capacity);
 public sealed record UpdateRoomType(long Version, string? Name, string? Description, int? Capacity, bool? Active);

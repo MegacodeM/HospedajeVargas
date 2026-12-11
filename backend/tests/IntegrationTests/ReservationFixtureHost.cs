@@ -57,6 +57,19 @@ internal sealed class FixtureBlocks(NpgsqlConnection connection) : IOperationalE
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
 }
+internal sealed class FixtureIncidents(NpgsqlConnection connection) : ICriticalIncidentQuery
+{
+    public async Task LockAsync(Guid incidentId,Guid roomId,CancellationToken ct)
+    {
+        await using var cmd=new NpgsqlCommand("SELECT id FROM reservations.test_critical_incidents WHERE id=@id AND room_id=@room FOR UPDATE",connection);
+        cmd.Parameters.AddWithValue("id",incidentId);cmd.Parameters.AddWithValue("room",roomId);await cmd.ExecuteNonQueryAsync(ct);
+    }
+    public async Task<bool?> AffectsAsync(Guid incidentId,Guid roomId,DateOnly arrival,DateOnly departure,DateTimeOffset now,CancellationToken ct)
+    {
+        await using var cmd=new NpgsqlCommand("SELECT EXISTS(SELECT FROM reservations.test_critical_incidents WHERE id=@id AND room_id=@room AND is_critical AND active)",connection);
+        cmd.Parameters.AddWithValue("id",incidentId);cmd.Parameters.AddWithValue("room",roomId);return (bool)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+}
 internal static class ReservationFixtureHost
 {
     public static async Task<(WebApplication App,Uri Url)> StartAsync(string db,X509Certificate2 cert)
@@ -99,6 +112,12 @@ internal static class ReservationFixtureHost
             p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPricingFacade>(),p.GetRequiredService<IQuoteFacade>(),p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IReservationCreateStore>(),p.GetRequiredService<IExpiryStore>()));
         builder.Services.AddScoped<IReservationAvailability,ReservationAvailability>();
         builder.Services.AddScoped<IPaymentReservations,PaymentReservations>();builder.Services.AddScoped<IPaymentStore,PaymentStore>();
+        builder.Services.AddScoped<ICriticalIncidentQuery,FixtureIncidents>();
+        builder.Services.AddScoped<ICancellationRules,CancellationPolicyRules>();
+        builder.Services.AddScoped<IReservationCancellation>(p=>new CancellationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+            [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+            p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
+            p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
         builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
             [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
             p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
@@ -112,7 +131,7 @@ internal static class ReservationFixtureHost
         });
         app.UseMiddleware<CsrfMiddleware>();app.UseAuthorization();
         app.MapGet("/api/v1/auth/csrf",(HttpContext h,IAntiforgery anti)=>Results.Ok(new {requestToken=anti.GetAndStoreTokens(h).RequestToken}));
-        app.MapReservations();app.MapPayments();await app.StartAsync();
+        app.MapReservations();app.MapPayments();app.MapCancellation();await app.StartAsync();
         var url=app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
         return (app,new Uri(url+"/api/v1/"));
     }
