@@ -1,16 +1,16 @@
 # Billing — Tareas SDD
 
-**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** propuesta para revisión; sin implementación ni pruebas ejecutadas.
+**Proyecto:** HV-2026 · Fase 09 · 11/12/2026 · **Estado:** incremento técnico local T08 verificado; detalles y límites en STATUS.md.
 
 **No ejecutar en bloque.** Seleccionar una tarea global aprobada, comprobar dependencias y alcance; todas empiezan pendientes. Tareas compartidas se ejecutan una sola vez.
 
 ## T08 — Billing: tarifas y cotización
 
-- [ ] Confirmar G-BASE; G-BD; G-POL; G-API (UI-H06); verificar dependencias T06, T07 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Billing, Api/Orchestration, tests.
-- [ ] Tarifa base/festiva por tipo con versión y solape GiST; suma decimal por noche, guarda versiones de tarifas; token protegido con alcance, vencimiento y revisión de política aprobada. No bloquear inventario con GET ni confiar en importe del cliente.
-- [ ] Verificar AT-RF-025–027; decimal exacto, intervalos contiguos, cambio de precio/política, no alterar historia.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+- [x] Confirmar G-BASE para T08, G-BD, G-POL DP-02–06 y G-API/UI-H06; dependencias T06 y T07 verificadas.
+- [x] Implementar Billing, composición y pruebas; política académica preparada solo para entorno local.
+- [x] Tarifas versionadas con GiST, cotización decimal y token protegido con revisión textual; sin bloquear inventario.
+- [x] Contrastar AT-RF-025–027 en backend, incluidos decimal, contigüidad y cambio de precio/política; evidencia en STATUS.md.
+- [ ] Comprobar precio y política históricos en reservas reales en T10, disponibilidad real, UI/E2E y aceptación integral.
 
 **RF de este módulo:** RF-025, RF-026, RF-027. **RF globales:** RF-025, RF-026, RF-027.
 

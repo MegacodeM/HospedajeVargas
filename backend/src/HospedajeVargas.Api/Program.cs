@@ -14,6 +14,10 @@ using Hv.Rooms.Contracts;
 using Hv.Rooms.Presentation;
 using Hv.Reservations.Infrastructure.Outbox;
 using Hv.Billing.Infrastructure.Outbox;
+using Hv.Billing.Infrastructure;
+using Hv.Billing.Application;
+using Hv.Billing.Contracts;
+using Hv.Billing.Presentation;
 using Hv.Website.Infrastructure.Outbox;
 using Hv.Website.Contracts;
 using Hv.Website.Infrastructure;
@@ -138,6 +142,21 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(provider => new BillingOutboxDbContext(new DbContextOptionsBuilder<BillingOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__billing_outbox_migrations", "billing")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<BillingOutboxDbContext>());
+    builder.Services.AddScoped(p => new PricingDb(new DbContextOptionsBuilder<PricingDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__pricing_migrations","billing")).Options));
+    builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<PricingDb>());
+    builder.Services.AddScoped<PricingStore>();
+    builder.Services.AddScoped<IPricingStore>(p=>p.GetRequiredService<PricingStore>());
+    builder.Services.AddScoped<IQuoteRates>(p=>p.GetRequiredService<PricingStore>());
+    builder.Services.AddScoped<IPricingFacade,PricingService>();
+    builder.Services.AddScoped<IQuoteFacade,QuoteService>();
+    builder.Services.AddSingleton<IQuoteToken,QuoteToken>();
+    builder.Services.AddScoped<IQuoteDependencies>(p=>new QuoteDependencies(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],
+        p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IWebsiteFacade>()));
+    builder.Services.AddScoped<IPricingTransaction>(p=>new PricingTransaction(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped(provider => new WebsiteOutboxDbContext(new DbContextOptionsBuilder<WebsiteOutboxDbContext>()
         .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options => options.MigrationsHistoryTable("__website_outbox_migrations", "website")).Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<WebsiteOutboxDbContext>());
@@ -231,6 +250,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
     app.MapInventory();
+    app.MapPricing();
     app.MapWebsite();
     app.MapGet("/api/v1/admin/users", async (HttpContext context, IUserDirectory directory) =>
     {

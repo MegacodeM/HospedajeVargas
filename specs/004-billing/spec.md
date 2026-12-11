@@ -1,11 +1,11 @@
 # Billing — Especificación SDD
 
-**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** propuesta para revisión; sin implementación ni pruebas ejecutadas.
+**Proyecto:** HV-2026 · Fase 09 · 10/12/2026 · **Estado:** incremento técnico local T08 verificado; evidencia y límites en STATUS.md.
 
 ## Intención y alcance
 Tarifas base/festivas, cotización por noche, pago y reversión simulados.
 
-Sin tarjeta, pasarela, cobro ni reembolso real; el cliente no determina importe ni aprobación. Pago coordinado con Reservations. UI-H06 pendiente.
+Sin tarjeta, pasarela, cobro ni reembolso real; el cliente no determina importe ni aprobación. Pago coordinado con Reservations. UI-H06/CR-02 aprobada; T10 debe consumir y revalidar la cotización.
 
 **Pantallas previstas:** ADM-05, CLI-01/02/04, OPS-03/04. Las fichas y permisos exactos prevalecen sobre esta orientación.
 

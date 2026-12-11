@@ -1,6 +1,18 @@
 # STATUS — Estado verificable del proyecto
 
+## Día 2 · T08 · Billing — incremento técnico local VERIFICADO, 11/12/2026
+
+El responsable aceptó T07 `66a7c9dfb3ac99c61ee2270e2e2cedd8f85bb54d`, autorizó T08 y G-BASE para esta tarea, reutilizó G-BD/G-API y aprobó DP-02–06 exclusivamente para el caso académico simulado. Confirmación docente y validación de campo pendientes; ver el registro de decisiones.
+
+EP-42–48 implementados: tarifas base y festivas con revisiones históricas, exclusión GiST para solapes activos, auditoría y versión de catálogo/Outbox en el mismo commit; cotización en PEN por noche con token Data Protection de cinco minutos, ámbito y snapshot textual de política. La lectura combina Rooms, Billing y Website en una transacción de snapshot; no bloquea ni garantiza disponibilidad. El contrato de revalidación puede utilizarse desde una transacción compartida; T10 deberá adquirir locks y revalidar antes de crear. `AcademicPolicyFixture.sql` prepara la versión académica y solo admite base `hv_academic_local`; se ejecutó únicamente en PostgreSQL efímero, no en una base de trabajo. Sin política activa la cotización devuelve indisponibilidad.
+
+Migración incremental `20261211000300_BillingPricing`; verificada desde vacío y desde T07 conservando Outbox anterior. En Windows, desde `backend`, base `66a7c9d`: `dotnet build --no-restore -v:q` pasó sin errores ni advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-restore -v:q` 38/38; arquitectura 9/9; `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-restore` 9/9, y `--filter FullyQualifiedName~Pricing_migrations` 1/1 tras actualizar el fixture. PostgreSQL 18.1 y Redis efímeros, HTTPS. Una repetición paralela falló por bloqueo de archivos de compilación; se repitió secuencialmente y pasó.
+
+AT-RF-025–027 tienen evidencia de backend: alta, cambios, conflictos y rollback; solape y contigüidad; tres noches 100/150/100 = 350.00 PEN; token manipulado/vencido y cambios de tarifa/política; 401/403, CSRF, concurrencia y revisiones previas. La conservación del precio de una reserva real queda pendiente de T10; pago/reversión, publicación real, disponibilidad, UI/E2E y RNF integrales requieren tareas posteriores. No se ejecutaron T09–T13 ni se creó una reserva.
+
 ## Día 2 · T07 · Website — incremento técnico local VERIFICADO, 11/12/2026
+
+Checkpoint local T07: `66a7c9dfb3ac99c61ee2270e2e2cedd8f85bb54d` · `feat: implement website content and versioned policies`. Este registro del hash es posterior al commit y queda sin confirmar.
 
 El responsable aceptó T06 `01e1389b855cb193a7265dd3a72eb434a7705318`, autorizó T07 y amplió G-BASE provisional; reutilizó G-BD y aprobó DP-08/G-POL para contenido e imágenes y G-API/UI-H06/CR-02. Confirmación docente y políticas operativas restantes pendientes.
 
