@@ -6,17 +6,19 @@ namespace Hv.Reservations.Infrastructure;
 public sealed class ReservationReadStore(ReservationDb db) : IReservationReadStore
 {
     private sealed record Row(Guid Id,string Code,Guid RoomId,Guid? OwnerId,DateOnly Arrival,DateOnly Departure,int Guests,string Channel,string Status,
-        decimal Total,string Currency,string PolicyVersion,DateTimeOffset ExpiresAt,long Version);
+        decimal Total,string Currency,string PolicyVersion,DateTimeOffset ExpiresAt,long Version,DateTimeOffset? CheckedInAt,DateTimeOffset? CheckedOutAt);
     private sealed record Night(DateOnly Date,decimal Amount,string Kind);
     private IQueryable<Row> Query()=>db.Database.SqlQuery<Row>($"""
-        SELECT id AS "Id",code AS "Code",room_id AS "RoomId",owner_id AS "OwnerId",lower(period) AS "Arrival",upper(period) AS "Departure",
-        guests AS "Guests",channel AS "Channel",status AS "Status",total AS "Total",currency AS "Currency",policy_version AS "PolicyVersion",expires_at AS "ExpiresAt",version AS "Version"
-        FROM reservations.reservations
+        SELECT r.id AS "Id",r.code AS "Code",r.room_id AS "RoomId",r.owner_id AS "OwnerId",lower(r.period) AS "Arrival",upper(r.period) AS "Departure",
+        r.guests AS "Guests",r.channel AS "Channel",r.status AS "Status",r.total AS "Total",r.currency AS "Currency",r.policy_version AS "PolicyVersion",r.expires_at AS "ExpiresAt",r.version AS "Version",
+        s.checked_in_at AS "CheckedInAt",s.checked_out_at AS "CheckedOutAt"
+        FROM reservations.reservations r LEFT JOIN reservations.stays s ON s.reservation_id=r.id
         """);
     private static ReservationView View(Row row)
     {
-        if(row.Status is "CHECK_IN" or "FINALIZADA") throw new ReservationFault(503); // Effective stay timestamps belong to T13.
-        return new(row.Id,row.Code,row.RoomId,row.Arrival,row.Departure,row.Guests,row.Channel,row.Status,row.Total.ToString("F2",CultureInfo.InvariantCulture),row.Currency,row.PolicyVersion,row.ExpiresAt,null,null,row.Version);
+        if((row.Status=="CHECK_IN" && (row.CheckedInAt is null || row.CheckedOutAt is not null)) ||
+           (row.Status=="FINALIZADA" && (row.CheckedInAt is null || row.CheckedOutAt is null))) throw new ReservationFault(503);
+        return new(row.Id,row.Code,row.RoomId,row.Arrival,row.Departure,row.Guests,row.Channel,row.Status,row.Total.ToString("F2",CultureInfo.InvariantCulture),row.Currency,row.PolicyVersion,row.ExpiresAt,row.CheckedInAt,row.CheckedOutAt,row.Version);
     }
     public async Task<ReservationPage> ListAsync(ReservationActor actor,ReservationFilter f,CancellationToken ct)
     {

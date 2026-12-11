@@ -7,6 +7,7 @@ public class OutboxRoutingTests
 {
     [Theory]
     [InlineData(OutboxProducer.Reservations, OutboxEventType.ReservationConfirmed, OutboxConsumer.Notifications)]
+    [InlineData(OutboxProducer.Reservations, OutboxEventType.StayCheckedOut, OutboxConsumer.Notifications)]
     [InlineData(OutboxProducer.Rooms, OutboxEventType.CleaningAssigned, OutboxConsumer.Notifications)]
     [InlineData(OutboxProducer.Billing, OutboxEventType.PublicProjectionChanged, OutboxConsumer.CacheInvalidation)]
     [InlineData(OutboxProducer.Website, OutboxEventType.PublicProjectionChanged, OutboxConsumer.CacheInvalidation)]

@@ -13,6 +13,8 @@
 - [x] Registrar evidencia y revisar los archivos del incremento.
 - [ ] Repetir las comprobaciones de compromisos con reservas, estancias y tareas reales tras T10/T13/T14.
 
+T13 PARCIAL: el puerto consulta estancias y tareas persistidas; la comprobación de baja con tarea real pasó en PostgreSQL. La operatividad real sigue pendiente de T15 y las comprobaciones integrales de limpieza, de T14.
+
 **T06 VERIFICADA en su alcance técnico local.** EP-09–14, migraciones desde vacío y T05 y rollback de auditoría probados. Pasaron la prueba HTTPS específica (1/1), las unitarias (29/29), arquitectura (7/7) e integración (7/7). Conectar bloqueos con T15. Ver evidencia y límites en STATUS.md, día 2.
 
 **RF de este módulo:** RF-007, RF-008. **RF globales:** RF-007, RF-008.

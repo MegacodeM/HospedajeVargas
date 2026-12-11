@@ -135,7 +135,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(), o => o.MigrationsHistoryTable("__inventory_migrations","rooms")).Options));
     builder.Services.AddScoped<DbContext>(p => p.GetRequiredService<InventoryDb>());
     builder.Services.AddScoped<IInventoryTransaction>(p => new InventoryTransaction(p.GetRequiredService<NpgsqlConnection>(),
-        [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(), p.GetRequiredService<ReportingDbContext>()],
+        [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(), p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryStore, InventoryStore>();
     builder.Services.AddScoped<IInventoryCommitments, ReservationInventoryCommitments>();
@@ -176,6 +176,16 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>()
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__reservation_migrations","reservations")).Options));
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<ReservationDb>());
+    builder.Services.AddScoped(p=>new CleaningTaskDb(new DbContextOptionsBuilder<CleaningTaskDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__cleaning_task_migrations","rooms")).Options));
+    builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<CleaningTaskDb>());
+    builder.Services.AddScoped<IStayRoomOperations,StayRoomOperations>();
+    builder.Services.AddScoped<IStayStore,StayStore>();
+    builder.Services.AddScoped<IStayClock,DatabaseStayClock>();
+    builder.Services.AddScoped<IStayService>(p=>new StayCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IStayRoomOperations>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IStayStore>(),
+        p.GetRequiredService<IOperationalEligibility>(),p.GetRequiredService<IStayClock>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped(p=>new PaymentDb(new DbContextOptionsBuilder<PaymentDb>()
         .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(),o=>o.MigrationsHistoryTable("__payment_migrations","billing")).Options));
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<PaymentDb>());
@@ -186,7 +196,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IReservationCancellation>(p=>new CancellationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
-        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
+        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IStayStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
@@ -303,6 +313,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapRoomCatalog();
     app.MapReservations();
     app.MapCancellation();
+    app.MapStays();
     app.MapPayments();
     app.MapPricing();
     app.MapWebsite();

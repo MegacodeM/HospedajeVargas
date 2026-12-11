@@ -2,7 +2,7 @@ namespace Hv.BuildingBlocks.Events;
 
 public enum OutboxProducer { Rooms, Reservations, Billing, Website }
 public enum OutboxConsumer { Notifications, CacheInvalidation }
-public enum OutboxEventType { ReservationConfirmed, ReservationCancelled, ReservationExpired, CleaningAssigned, CleaningCompleted, CriticalIncidentOpened, PublicProjectionChanged }
+public enum OutboxEventType { ReservationConfirmed, ReservationCancelled, ReservationExpired, StayCheckedOut, CleaningAssigned, CleaningCompleted, CriticalIncidentOpened, PublicProjectionChanged }
 public enum ProjectionName { Catalog, Website, Services, Gallery }
 public enum DeliveryError { HANDLER_FAILURE, TEMPORARY_UNAVAILABLE }
 
@@ -13,7 +13,7 @@ public static class OutboxRouting
 {
     public static OutboxConsumer Resolve(OutboxProducer producer, OutboxEventType type) => (producer, type) switch
     {
-        (OutboxProducer.Reservations, OutboxEventType.ReservationConfirmed or OutboxEventType.ReservationCancelled or OutboxEventType.ReservationExpired) => OutboxConsumer.Notifications,
+        (OutboxProducer.Reservations, OutboxEventType.ReservationConfirmed or OutboxEventType.ReservationCancelled or OutboxEventType.ReservationExpired or OutboxEventType.StayCheckedOut) => OutboxConsumer.Notifications,
         (OutboxProducer.Rooms, OutboxEventType.CleaningAssigned or OutboxEventType.CleaningCompleted or OutboxEventType.CriticalIncidentOpened) => OutboxConsumer.Notifications,
         (OutboxProducer.Rooms or OutboxProducer.Billing or OutboxProducer.Website, OutboxEventType.PublicProjectionChanged) => OutboxConsumer.CacheInvalidation,
         _ => throw new ArgumentException("Evento no permitido para el productor.")

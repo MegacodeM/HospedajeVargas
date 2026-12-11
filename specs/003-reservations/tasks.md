@@ -35,11 +35,13 @@
 
 ## T13 — Estancias: check-in y check-out
 
-- [ ] Confirmar G-POL; G-OPS; G-BD; verificar dependencias T11, T12, T06, T04 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Reservations + Rooms + Api/Orchestration.
-- [ ] Ingreso solo confirmada, fecha/hora, verificación física, libre/limpia/operativa, estancia única. Salida real finaliza, libera, marca PENDIENTE, crea tarea única por stay, audit/outbox y K atómicos. No ajustar precio histórico.
+- [x] Confirmar G-POL; G-OPS; G-BD; verificar dependencias T11, T12, T06, T04 en STATUS.md.
+- [x] Aplicar solamente el alcance autorizado: Reservations + Rooms + Api/Orchestration.
+- [x] Ingreso solo confirmada, fecha/hora, verificación física, libre/limpia/operativa, estancia única. Salida real finaliza, libera, marca PENDIENTE, crea tarea única por stay, audit/outbox y K atómicos. No ajustar precio histórico. Operatividad real pendiente T15; el host falla cerrado con 503.
 - [ ] Verificar AT-RF-023/024, AT-X04/06/10; fallo inducido antes de tarea y rollback completo; prolongación bloquea nuevo ingreso.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+
+Incremento backend PARCIAL: pruebas HTTPS/PostgreSQL con reloj y bloqueos de prueba; migraciones desde vacío y T12, rollback antes de crear tarea, concurrencia, SQL de unicidad, salida anticipada/tardía y precio congelado. Integraciones reales verificadas de T06 (tarea), T10 (estancia prolongada) y T12 (rechazo de cancelación de estancia activa). Ver límites y comandos en STATUS.md; siguen pendientes contraste integral, T14, T15 y UI/E2E.
 
 **RF de este módulo:** RF-023, RF-024. **RF globales:** RF-023, RF-024.
 

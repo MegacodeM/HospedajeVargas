@@ -1,11 +1,11 @@
 using Hv.Reservations.Contracts;
 using Hv.Rooms.Contracts;
 namespace HospedajeVargas.Api.Orchestration;
-public sealed class ReservationInventoryCommitments(IReservationCommitments reservations) : IInventoryCommitments
+public sealed class ReservationInventoryCommitments(IReservationCommitments reservations, IStayStore stays, IStayRoomOperations roomState) : IInventoryCommitments
 {
     public async Task<bool?> AllowsChangeAsync(Guid roomId,Guid typeId,int capacity,bool active,CancellationToken ct)
     {
-        if(await reservations.HasActiveAsync(roomId,ct)) return false;
-        return null; // Stays and cleaning commitments remain unavailable until their modules are implemented.
+        if(await reservations.HasActiveAsync(roomId,ct) || await stays.HasOpenStayAsync(roomId,ct) || await roomState.HasOpenTaskAsync(roomId,ct)) return false;
+        return null; // Maintenance commitments remain unavailable until T15.
     }
 }

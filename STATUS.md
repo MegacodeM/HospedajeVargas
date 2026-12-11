@@ -146,7 +146,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T10 | Reservas pendientes, disponibilidad y expiración | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T13–T15 y aceptación integral pendientes |
 | T11 | Pago simulado y confirmación atómica | PARCIAL | Backend y pruebas; ver detalle al final | Aceptación integral y E2E pendientes |
 | T12 | Cancelación, no-show y reversión | PARCIAL | Backend y pruebas; ver detalle al final | Incidencias T15, estancias T13 y aceptación integral pendientes |
-| T13 | Estancias: check-in y check-out | PENDIENTE | — | G-POL; G-OPS; G-BD |
+| T13 | Estancias: check-in y check-out | PARCIAL | Incremento backend y pruebas; ver detalle al final | Integración operativa T15, T14 y aceptación integral pendientes |
 | T14 | Asignación y ejecución de limpieza | PENDIENTE | — | G-POL; G-OPS; G-API (UI-H01); G-UI |
 | T15 | Incidencias y mantenimiento | PENDIENTE | — | G-OPS (H-04); G-BD; G-POL |
 | T16 | Tablero operativo | PENDIENTE | — | G-UI |
@@ -240,3 +240,13 @@ Portal React/TypeScript con inicio, catálogo y detalle, servicios, contacto, po
 En Windows, desde `frontend`, base `15cdb5f`: `npm run typecheck`, `npm run lint` y `npm run build` PASS; `npm audit --audit-level=moderate` 0 vulnerabilidades. Playwright Chromium contra Vite HTTPS, backend real y PostgreSQL 18.1 efímero: `pwsh -NoProfile -File .\scripts\e2e-local.ps1` 3/3 PASS. Verifica catálogo y foto sintéticos por API, detalle/404, teclado y ausencia de scroll horizontal a 360/768/1440, registro, credenciales inválidas, bloqueo 429, acceso, persistencia, protección por rol y logout. El navegador de pruebas confía solo en el pin temporal; proxy verifica TLS. Capturas reales sin credenciales en `docs/evidencias/t19/`; las que dicen `sin-backend` documentan un ensayo degradado anterior.
 
 Hubo fallos corregidos en la etiqueta accesible de contraseña, transición registro/login y sincronización de teclado; C: se llenó y Docker requirió recuperación antes de las pruebas finales. UX-T01/02/03/04/07/08 y AT-RF-001/002/003/009/010/036 tienen evidencia limitada al alcance implementado; las interacciones de reserva/pago T20, paneles posteriores, accesibilidad integral y confirmación docente siguen pendientes. No se ejecutó T13 ni T20.
+
+## Día 3 · T13 · Estancias — PARCIAL, 11/12/2026
+
+El responsable aceptó T19 y autorizó T13/G-BASE y la reutilización de G-BD, G-POL y G-OPS para el caso académico. T04, T06, T11 y T12 aportan Outbox, inventario, confirmación y cancelación; sus aceptaciones integrales continúan pendientes.
+
+EP-40/41 implementados con sesión y rol revalidados, idempotencia, reloj de PostgreSQL posterior a los bloqueos y política de las 14:00 de Lima. Las migraciones `20261212000800_Stays` y `20261212000900_InitialCleaningTasks` crean estancia única activa y tarea pendiente única por estancia. Salida, historial, liberación, ocupación, limpieza, tarea, auditoría y Outbox comparten transacción y conservan el precio. El adaptador de mantenimiento real no existe: ingreso devuelve 503 cuando no puede comprobarse; el caso operativo positivo usa fixture. La asignación y ejecución de limpieza son T14 y mantenimiento/incidencias T15.
+
+En Windows, desde `backend`, base `a199f39`: compilación sin errores; unitarias 46/46, arquitectura 10/10. Regresión integrada 21/21 con HTTPS, PostgreSQL 18.1 y Redis efímeros; se ejecutó antes de los últimos ajustes de validación de EP-40/41, que se repitieron en las pruebas específicas 2/2 con PostgreSQL. Migraciones desde vacío y desde T12 con reserva existente. Reloj controlado solo en el host de pruebas de estancias; producción consulta PostgreSQL.
+
+Evidencia parcial backend de AT-RF-023/024: fecha y límite horario, verificación física, habitación ocupada/sucia/bloqueada, rechazo con mantenimiento desconocido, carrera de ingreso, salida anticipada y tardía, replay y clave alterada, rol manipulado, CSRF y auditoría. El fallo inducido antes de insertar limpieza revirtió estancia, reserva, ocupación, limpieza y asignación; SQL no detectó estancias activas duplicadas ni tareas repetidas por estancia. Se comprobaron la estancia prolongada, conservación del precio y liberación de asignación. T06 consultó tarea real; T10 detectó estancia prolongada real y T12 rechazó cancelar estancia activa. AT-X04/06/10 y aceptación completa siguen pendientes de contraste integral; T14, T15, UI/E2E y aceptación docente no ejecutados.

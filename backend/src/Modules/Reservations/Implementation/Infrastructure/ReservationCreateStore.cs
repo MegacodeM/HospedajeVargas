@@ -6,10 +6,12 @@ namespace Hv.Reservations.Infrastructure;
 public sealed class ReservationCreateStore(ReservationDb db) : IReservationCreateStore
 {
     public Task<bool> OverlapsAsync(Guid room,DateOnly arrival,DateOnly departure,CancellationToken ct)=>db.Database.SqlQuery<bool>($"""
-        SELECT EXISTS(SELECT FROM reservations.room_allocations WHERE room_id={room} AND active AND period && daterange({arrival},{departure},'[)')) AS "Value"
+        SELECT (EXISTS(SELECT FROM reservations.room_allocations WHERE room_id={room} AND active AND period && daterange({arrival},{departure},'[)'))
+          OR ({arrival}=(clock_timestamp() AT TIME ZONE 'America/Lima')::date AND EXISTS(SELECT FROM reservations.stays WHERE room_id={room} AND checked_out_at IS NULL))) AS "Value"
         """).SingleAsync(ct);
     public Task<bool> OverlapsAtAsync(Guid room,DateOnly arrival,DateOnly departure,DateTimeOffset now,CancellationToken ct)=>db.Database.SqlQuery<bool>($"""
-        SELECT EXISTS(SELECT FROM reservations.room_allocations a JOIN reservations.reservations r ON r.id=a.reservation_id WHERE a.room_id={room} AND a.active AND a.period && daterange({arrival},{departure},'[)') AND (r.status<>'PENDIENTE' OR r.expires_at>{now})) AS "Value"
+        SELECT (EXISTS(SELECT FROM reservations.room_allocations a JOIN reservations.reservations r ON r.id=a.reservation_id WHERE a.room_id={room} AND a.active AND a.period && daterange({arrival},{departure},'[)') AND (r.status<>'PENDIENTE' OR r.expires_at>{now}))
+          OR ({arrival}=({now} AT TIME ZONE 'America/Lima')::date AND EXISTS(SELECT FROM reservations.stays WHERE room_id={room} AND checked_out_at IS NULL))) AS "Value"
         """).SingleAsync(ct);
     public async Task<ReservationView> InsertAsync(ReservationActor actor,CreateReservation input,AcceptedTerms terms,DateTimeOffset now,CancellationToken ct)
     {

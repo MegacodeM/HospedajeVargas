@@ -24,7 +24,7 @@ public sealed class UnavailableCriticalIncident : ICriticalIncidentQuery
 }
 
 public sealed class CancellationCoordinator(NpgsqlConnection connection,DbContext[] contexts,IIdentityFacade identity,IRoomsFacade rooms,
-    IPaymentReservations reservations,IPaymentStore payments,IExpiryStore expiry,IWebsiteFacade website,ICriticalIncidentQuery incidents,ICancellationRules rules,
+    IPaymentReservations reservations,IPaymentStore payments,IExpiryStore expiry,IWebsiteFacade website,ICriticalIncidentQuery incidents,ICancellationRules rules,IStayStore stays,
     IAuditWriter audit,OutboxStore outbox) : IReservationCancellation
 {
     private NpgsqlTransaction Tx=>(NpgsqlTransaction)contexts[0].Database.CurrentTransaction!.GetDbTransaction();
@@ -65,6 +65,7 @@ public sealed class CancellationCoordinator(NpgsqlConnection connection,DbContex
             await rooms.LockInventoryAsync([room.Value],t);
             var r=await reservations.GetAsync(id,true,t);
             if(r is null || r.RoomId!=room || !Authorized(actor,r)){result=new(404);return;}
+            var stay=await stays.GetAsync(r.Id,true,t);
             if(operation=="critical")await incidents.LockAsync(incidentId!.Value,r.RoomId,t);
             var payment=await payments.LockApprovedAsync(id,t);
             var replay=await Replay(actor.Id,operationId,key,t);
@@ -75,6 +76,7 @@ public sealed class CancellationCoordinator(NpgsqlConnection connection,DbContex
             session=await identity.ValidateSessionAsync(actor.Id,actor.SessionId,t);
             if(session is null){result=new(401);return;}if(session.Role!=actor.Role){result=new(403);return;}
             if(r.Status is not ("PENDIENTE" or "CONFIRMADA")){result=new(409,Code:r.Status=="EXPIRADA"?"RESERVATION_EXPIRED":null);return;}
+            if(stay is not null){result=new(503);return;}
             if(!await reservations.HasActiveAllocationAsync(r.Id,t) || (r.Status=="CONFIRMADA" && payment is null) || (r.Status=="PENDIENTE" && payment is not null)){result=new(503);return;}
             var policy=await website.HistoricalCancellationPolicyAsync(r.PolicyVersion,t);
             if(policy is null || policy.Rule!="BEFORE_CHECK_IN_TIME"){result=new(503);return;}
