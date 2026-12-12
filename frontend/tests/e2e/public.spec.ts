@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-const evidence = resolve('../docs/evidencias/t19')
+const evidence = resolve(process.env.E2E_EVIDENCE_DIR || '../docs/evidencias/t19')
 test('portal y catálogo reales, detalle, errores y diseño responsive', async ({ page }) => {
   await mkdir(evidence, { recursive: true })
   await page.goto('/')
@@ -29,18 +29,6 @@ test('portal y catálogo reales, detalle, errores y diseño responsive', async (
   await expect(page.getByText('Precio referencial por noche', { exact: false })).toBeVisible()
   await page.goto('/habitaciones/00000000-0000-4000-8000-000000000000')
   await expect(page.getByRole('alert')).toContainText('No encontramos')
-})
-test('muestra el bloqueo temporal sin revelar datos de la cuenta', async ({ page }) => {
-  await page.goto('/login')
-  const email = `${randomUUID()}@example.test`; const password = `Hv-${randomUUID()}-Aa9!`
-  await page.getByLabel('Correo electrónico').fill(email)
-  await page.getByLabel('Contraseña', { exact: true }).fill(password)
-  for (let attempt = 0; attempt < 6; attempt++) {
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-    if (attempt < 5) await expect(page.getByRole('alert')).toContainText('incorrectos')
-  }
-  await expect(page.getByRole('alert')).toContainText('Demasiados intentos')
-  await expect(page.getByRole('alert')).toContainText('segundos')
 })
 test('registro, acceso, persistencia, protección y cierre de sesión con backend real', async ({ page }) => {
   await mkdir(evidence, { recursive: true })
@@ -70,4 +58,16 @@ test('registro, acceso, persistencia, protección y cierre de sesión con backen
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(page.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible()
   await page.goto('/admin'); await expect(page).toHaveURL(/\/login$/)
+})
+test('muestra el bloqueo temporal sin revelar datos de la cuenta', async ({ page }) => {
+  await page.goto('/login')
+  const email = `${randomUUID()}@example.test`; const password = `Hv-${randomUUID()}-Aa9!`
+  await page.getByLabel('Correo electrónico').fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(password)
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+    if (attempt < 5) await expect(page.getByRole('alert')).toContainText('incorrectos')
+  }
+  await expect(page.getByRole('alert')).toContainText('Demasiados intentos')
+  await expect(page.getByRole('alert')).toContainText('segundos')
 })

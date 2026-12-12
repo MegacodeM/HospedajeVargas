@@ -18,8 +18,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => { void refresh() }, [refresh])
   useEffect(() => {
     const check = () => { if (document.visibilityState === 'visible') void refresh() }
+    const expired = () => { void refresh() }
     document.addEventListener('visibilitychange', check)
-    return () => document.removeEventListener('visibilitychange', check)
+    window.addEventListener('hv:session-expired', expired)
+    return () => { document.removeEventListener('visibilitychange', check); window.removeEventListener('hv:session-expired', expired) }
   }, [refresh])
   const login = async (email: string, password: string, path: string) => {
     const result = await api.login(email, password, path); ++generation.current; setUser(result.user); setError(null); setLoading(false)
@@ -33,6 +35,11 @@ export function useSession() { const value = useContext(Context); if (!value) th
 export function roleHome(role: Role) { return role === 'CUSTOMER' ? '/' : role === 'ADMIN' ? '/admin' : role === 'RECEPTIONIST' ? '/receptionist' : '/housekeeping' }
 export function safeReturn(value: string | null, role: Role): string {
   if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\u0000-\u001f]/.test(value) || /%2f|%5c|%0[0-9a-f]/i.test(value)) return roleHome(role)
-  const allowed = role === 'CUSTOMER' ? /^\/(?:$|habitaciones(?:\/[^/?#]+)?(?:\?[^#]*)?$|politicas$)/ : new RegExp(`^${roleHome(role)}$`)
+  if (role === 'CUSTOMER' && /^\/reservar\/[0-9a-f-]{36}\?/i.test(value)) {
+    const [path, query] = value.split('?'); const params = new URLSearchParams(query)
+    if (/^\/reservar\/[0-9a-f-]{36}$/i.test(path) && [...params.keys()].every(key => ['arrival', 'departure', 'guests'].includes(key)) &&
+      [...params.keys()].length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(params.get('arrival') ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(params.get('departure') ?? '') && /^\d{1,3}$/.test(params.get('guests') ?? '')) return value
+  }
+  const allowed = role === 'CUSTOMER' ? /^\/(?:$|habitaciones(?:\/[^/?#]+)?(?:\?[^#]*)?$|politicas$|disponibilidad$|reservar\/[0-9a-f-]{36}\/pago$|mis-reservas(?:\/[0-9a-f-]{36}(?:\/pagos\/[0-9a-f-]{36})?)?$|notificaciones$)/i : new RegExp(`^${roleHome(role)}$`)
   return allowed.test(value) ? value : roleHome(role)
 }

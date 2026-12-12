@@ -9,3 +9,11 @@ export interface Website {
   contact: { phone: string | null; email: string | null; locationText: string }
   policy: { version: string; displayText: string; operationalText: string } | null
 }
+export interface Selection { roomId: string; arrival: string; departure: string; guests: number }
+export interface Night { date: string; amount: string; kind: 'BASE' | 'FESTIVE' }
+export interface Quote extends Selection { currency: string; nights: Night[]; total: string; policyVersion: string; policyTextRevision: number; policyText: string; quoteToken: string }
+export interface Availability { room: Room; quote: Quote }
+export interface Reservation { id: string; code: string; roomId: string; arrival: string; departure: string; guests: number; channel: string; status: string; total: string; currency: string; policyVersion: string; expiresAt: string; checkedInAt: string | null; checkedOutAt: string | null; version: number; priceBreakdown?: Night[] }
+export interface Payment { id: string; reservationId: string; status: string; amount: string; currency: string; recordedAt: string; label: string; reversal: { id: string; amount: string; currency: string; recordedAt: string; reasonCode: string } | null }
+export interface PaymentResult { payment: Payment; reservation: Reservation }
+export interface Notification { id: string; kind: string; message: string; resourceId: string; createdAt: string; readAt: string | null }

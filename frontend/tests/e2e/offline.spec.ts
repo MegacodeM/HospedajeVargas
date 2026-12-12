@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 test.skip(process.env.E2E_OFFLINE !== '1', 'Esta prueba requiere el backend deliberadamente detenido.')
 test('muestra un error recuperable y conserva el diseño sin backend', async ({ page }) => {
-  const evidence = resolve('../docs/evidencias/t19')
+  const evidence = resolve(process.env.E2E_EVIDENCE_DIR || '../docs/evidencias/t19')
   await mkdir(evidence, { recursive: true })
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })

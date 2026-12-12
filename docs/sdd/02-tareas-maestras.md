@@ -204,6 +204,7 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 ## T20 — Frontend cliente: reservas y pago
 
 - **Estado inicial:** PENDIENTE.
+- **Seguimiento T20:** PARCIAL; incremento local conectado a backend y probado con datos sintéticos. La aceptación docente y la validación integral de accesibilidad/RNF siguen pendientes; ver `STATUS.md` y `docs/evidencias/t20/`.
 - **Archivos permitidos:** frontend/src/features/reservations,billing,notifications; pages/customer/public.
 - **Trabajo:** Búsqueda, quote y política exacta, pago demo, countdown informativo, K estable por intención, consultar tras timeout, nueva aceptación 409, mis reservas y cancelación. Cliente permanece en portal.
 - **Verificación de salida:** UX-T04/05; E2E reserva/pago/cancelación y propiedad, AT-X03/07; ningún número financiero calculado como autoridad por JS.

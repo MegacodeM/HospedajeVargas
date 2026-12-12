@@ -11,7 +11,7 @@ export default function Home() {
   return <>
     <section className={`hero ${cover ? 'hero-photo' : ''}`} style={cover ? { backgroundImage: `linear-gradient(90deg, rgba(51,10,23,.94), rgba(51,10,23,.22)), url("${cover}")` } : undefined}>
       <div className="container hero-content"><p className="eyebrow light"><span /> HOSPEDAJE VARGAS <span className="eyebrow-rule" /> UNA ESTANCIA A TU MANERA</p>
-        {website.loading ? <Loading label="Cargando portada…" /> : website.error ? <Failure message={website.error} retry={website.retry} /> : <><h1>{website.data?.site.title}</h1><p className="hero-description">{website.data?.site.description}</p><Link className="button button-light" to="/habitaciones">Explorar habitaciones <Icon name="arrow" /></Link></>}
+        {website.loading ? <Loading label="Cargando portada…" /> : website.error ? <Failure message={website.error} retry={website.retry} /> : <><h1>{website.data?.site.title}</h1><p className="hero-description">{website.data?.site.description}</p><Link className="button button-light" to="/disponibilidad">Buscar disponibilidad <Icon name="arrow" /></Link> <Link className="button button-light" to="/habitaciones">Explorar habitaciones <Icon name="arrow" /></Link></>}
       </div><div className="hero-number" aria-hidden="true">01 <span /> BIENVENIDOS</div>
     </section>
     <section className="intro-strip"><div className="container intro-inner"><span className="intro-icon"><Icon name="spark" /></span><div><strong>Un lugar para detenerse.</strong><p>Conoce nuestras habitaciones y la información publicada del hospedaje.</p></div><Link to="/habitaciones">Conocer habitaciones <Icon name="arrow" /></Link></div></section>
