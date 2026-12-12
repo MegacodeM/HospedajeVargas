@@ -89,7 +89,7 @@ INSERT INTO website.policy_texts(policy_version,revision,display_text,operationa
   $env:HV_HTTPS_CERT = $certificate; $env:HV_HTTPS_KEY = $key; $env:HV_BACKEND_CA = $certificate; $env:HV_BACKEND_URL = "https://127.0.0.1:$apiPort"
   $env:NODE_EXTRA_CA_CERTS = $certificate
   $env:E2E_BASE_URL = "https://127.0.0.1:$webPort"; Remove-Item Env:E2E_OFFLINE -ErrorAction SilentlyContinue; Remove-Item Env:E2E_CHROME -ErrorAction SilentlyContinue
-  $env:E2E_EVIDENCE_DIR = Join-Path $root 'docs/evidencias/t20/regresion-portal'
+  if (!$env:E2E_EVIDENCE_DIR) { $env:E2E_EVIDENCE_DIR = Join-Path $root 'docs/evidencias/t20/regresion-portal' }
   $env:E2E_CERT_SPKI = & node -e "const c=require('crypto'),f=require('fs');const x=new c.X509Certificate(f.readFileSync(process.env.HV_HTTPS_CERT));console.log(c.createHash('sha256').update(x.publicKey.export({type:'spki',format:'der'})).digest('base64'))"
   $vite = Start-Process node -ArgumentList @((Join-Path $frontend 'node_modules\vite\bin\vite.js'),'--host','127.0.0.1','--port',"$webPort",'--strictPort') -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $run 'vite.out') -RedirectStandardError (Join-Path $run 'vite.err')
   Wait-Port $webPort $vite

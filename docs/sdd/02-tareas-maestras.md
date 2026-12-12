@@ -213,6 +213,7 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 ## T21 — Frontend ADMIN
 
 - **Estado inicial:** PENDIENTE.
+- **Seguimiento T21:** incremento técnico local VERIFICADO; pruebas específicas y regresión ejecutadas. Accesibilidad integral y regresión transversal corresponden a T24; RNF y aceptación académica siguen pendientes. Ver `STATUS.md` y `docs/evidencias/t21/`.
 - **Archivos permitidos:** frontend/src/pages/admin, features/identity,rooms,billing,website,reporting.
 - **Trabajo:** CRUD autorizado, tarifas, publicación, servicios y políticas, reportes desde API, historial/alertas; reutilizar operaciones de T22 sin duplicar permisos. Glass topbar/modales/drawer solo.
 - **Verificación de salida:** UX-T01/03/08/09/12, E2E editar web y denegación de rol; KPIs reales con periodo.

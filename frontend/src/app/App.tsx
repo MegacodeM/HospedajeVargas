@@ -18,6 +18,7 @@ const Reservations = lazy(() => import('../pages/customer/Reservations'))
 const ReservationDetail = lazy(() => import('../pages/customer/ReservationDetail'))
 const Receipt = lazy(() => import('../pages/customer/Receipt'))
 const Notifications = lazy(() => import('../pages/customer/Notifications'))
+const Admin = lazy(() => import('../pages/admin/Admin'))
 
 function Guard({ role, children }: { role: Role; children: ReactNode }) {
   const { user, loading, error, refresh } = useSession(); const location = useLocation()
@@ -39,6 +40,6 @@ function RoutesView() {
     <Route path="notificaciones" element={<Guard role="CUSTOMER"><Notifications /></Guard>} />
     <Route path="login" element={<Auth key="login" mode="login" />} /><Route path="registro" element={<Auth key="register" mode="register" />} />
     <Route path="*" element={<section className="container section"><h1>Página no encontrada</h1><p>Esta página no está disponible.</p><a className="text-link" href="/">Volver al inicio</a></section>} />
-  </Route>{(['ADMIN', 'RECEPTIONIST', 'HOUSEKEEPING'] as const).map(role => <Route key={role} element={<Guard role={role}><StaffLayout /></Guard>}><Route path={roleHome(role)} element={<StaffHome />} /></Route>)}</Routes></Suspense>
+  </Route><Route element={<Guard role="ADMIN"><StaffLayout /></Guard>}><Route path="/admin/*" element={<Admin />} /></Route>{(['RECEPTIONIST', 'HOUSEKEEPING'] as const).map(role => <Route key={role} element={<Guard role={role}><StaffLayout /></Guard>}><Route path={roleHome(role)} element={<StaffHome />} /></Route>)}</Routes></Suspense>
 }
 export function App() { return <SessionProvider><RoutesView /></SessionProvider> }

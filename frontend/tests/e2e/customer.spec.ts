@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const evidence = resolve('../docs/evidencias/t20')
+const evidence = resolve(process.env.E2E_CUSTOMER_EVIDENCE_DIR || '../docs/evidencias/t20')
 const date = (offset: number) => { const value = new Date(); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10) }
 async function register(page: Page) {
   const email = `${randomUUID()}@example.test`; const password = `Hv-${randomUUID()}-Aa9!`

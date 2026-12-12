@@ -9,7 +9,7 @@ const messages: Record<number, string> = {
   409: 'No fue posible completar la solicitud. Revisa los datos e inténtalo de nuevo.',
   429: 'Demasiados intentos. Espera antes de volver a intentarlo.', 503: 'El servicio no está disponible en este momento. Inténtalo más tarde.',
 }
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try { response = await fetch(`/api/v1${path}`, { ...init, credentials: 'same-origin', cache: 'no-store' }) }
   catch { throw new ApiError(0, 'No pudimos conectar con el servicio. Comprueba tu conexión.') }
@@ -24,7 +24,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.status === 204 ? undefined as T : await response.json() as T
 }
-async function mutate<T>(path: string, body: object, method = 'POST', key?: string): Promise<T> {
+export async function mutate<T>(path: string, body: object, method = 'POST', key?: string): Promise<T> {
   const { requestToken } = await request<{ requestToken: string }>('/auth/csrf')
   return request<T>(path, { method, headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': requestToken, ...(key ? { 'Idempotency-Key': key } : {}) }, body: JSON.stringify(body) })
 }
