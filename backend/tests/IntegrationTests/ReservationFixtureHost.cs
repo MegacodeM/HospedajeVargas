@@ -104,6 +104,7 @@ internal static class ReservationFixtureHost
         builder.Services.AddScoped(p=>new ReservationDb(new DbContextOptionsBuilder<ReservationDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped(p=>new CleaningTaskDb(new DbContextOptionsBuilder<CleaningTaskDb>().UseNpgsql(p.GetRequiredService<NpgsqlConnection>()).Options));
         builder.Services.AddScoped<IStayStore,StayStore>();builder.Services.AddScoped<IStayRoomOperations,StayRoomOperations>();
+        builder.Services.AddScoped<IOperationalStore,OperationalStore>();
         if(stayTime is DateTimeOffset instant) builder.Services.AddScoped<IStayClock>(_=>new FixedStayClock(instant));
         else builder.Services.AddScoped<IStayClock,DatabaseStayClock>();
         builder.Services.AddScoped<IStayService>(p=>new StayCoordinator(p.GetRequiredService<NpgsqlConnection>(),
@@ -151,9 +152,9 @@ internal static class ReservationFixtureHost
             p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
             p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IStayStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
         builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
-            [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
+            [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ReportingDbContext>()],
             p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
-            p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),true));
+            p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IOperationalStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),true));
         var app=builder.Build();app.UseMiddleware<ProblemDetailsMiddleware>();
         app.Use(async(h,next)=>
         {

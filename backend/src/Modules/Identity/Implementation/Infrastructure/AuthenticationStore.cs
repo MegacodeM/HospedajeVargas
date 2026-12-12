@@ -74,4 +74,7 @@ public sealed class AuthenticationStore(IdentityDbContext db) : IAuthenticationS
         var rows=skip>int.MaxValue?[]:await query.OrderBy(x=>x.Name.ToUpper()).ThenBy(x=>x.Id).Skip((int)skip).Take(pageSize).ToListAsync(ct);
         return new(rows.Select(x=>new HousekeepingCandidate(x.Id,x.Name)).ToList(),page,pageSize,total);
     }
+    public async Task<IReadOnlyList<Guid>> GetOperationalStaffIdsAsync(CancellationToken ct)=>
+        await (from u in db.Users.AsNoTracking() join ur in db.UserRoles on u.Id equals ur.UserId join r in db.Roles on ur.RoleId equals r.Id
+               where u.Active && (r.Name=="ADMIN" || r.Name=="RECEPTIONIST") orderby u.Id select u.Id).ToListAsync(ct);
 }

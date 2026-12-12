@@ -14,6 +14,11 @@ public interface IReservationsReader
 public interface IReservationExpiry { Task<int> ExpireBatchAsync(CancellationToken ct); }
 public interface IReservationCommitments { Task<bool> HasActiveAsync(Guid roomId,CancellationToken ct); }
 public interface IUpcomingArrivals { Task<IReadOnlyDictionary<Guid,DateOnly>> GetAsync(IReadOnlyCollection<Guid> roomIds,CancellationToken ct); }
+public interface IOperationalReservationCommitments
+{
+    Task<IReadOnlyList<Guid>> OverlappingAsync(Guid roomId,DateOnly start,DateOnly end,DateTimeOffset now,CancellationToken ct);
+    Task<IReadOnlyList<Guid>> AffectedAsync(Guid roomId,DateTimeOffset now,CancellationToken ct);
+}
 public sealed record PayableReservation(Guid Id, Guid RoomId, Guid? OwnerId, Guid RegisteredBy, string Code,
     DateOnly Arrival, DateOnly Departure, int Guests, string Channel, string Status, decimal Total,
     string Currency, string PolicyVersion, DateTimeOffset ExpiresAt, long Version);

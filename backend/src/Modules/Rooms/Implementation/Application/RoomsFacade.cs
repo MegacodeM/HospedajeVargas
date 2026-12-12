@@ -15,6 +15,7 @@ public interface IInventoryStore
     Task AppendAsync(Room room, CancellationToken ct);
     Task<InventoryPage<RoomTypeView>> TypesAsync(InventoryFilter filter, CancellationToken ct);
     Task<InventoryPage<RoomView>> RoomsAsync(InventoryFilter filter, CancellationToken ct);
+    Task<RoomView> ViewAsync(Room room,CancellationToken ct);
 }
 
 public sealed class RoomsFacade(IInventoryStore store, IInventoryTransaction transaction, IInventoryCommitments commitments) : IRoomsFacade
@@ -129,6 +130,6 @@ public sealed class RoomsFacade(IInventoryStore store, IInventoryTransaction tra
         await store.SaveAsync(ct);
         await store.AppendAsync(room,ct);
         await transaction.AuditAsync(actor,room.Id,ct);
-        return room.View();
+        return await store.ViewAsync(room,ct);
     }
 }

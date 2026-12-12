@@ -9,6 +9,7 @@ public sealed class IdentityFacade(IAuthenticationStore store, ISessionValidator
 {
     public Task<HousekeepingCandidatePage> ListHousekeepingCandidatesAsync(int page,int pageSize,CancellationToken cancellationToken=default) =>
         store.ListHousekeepingCandidatesAsync(page,pageSize,cancellationToken);
+    public Task<IReadOnlyList<Guid>> GetOperationalStaffIdsAsync(CancellationToken cancellationToken=default)=>store.GetOperationalStaffIdsAsync(cancellationToken);
     public Task<AuthenticationResult> RegisterAsync(RegisterCustomer input, Guid correlationId, CancellationToken cancellationToken = default) => authentication.RegisterAsync(input, correlationId, cancellationToken);
     public Task<AuthenticationResult> LoginAsync(LoginRequest input, string origin, Guid correlationId, CancellationToken cancellationToken = default) => authentication.LoginAsync(input, origin, correlationId, cancellationToken);
     public Task<DirectoryUser?> GetUserAsync(Guid id, CancellationToken cancellationToken = default) => authentication.GetUserAsync(id, cancellationToken);

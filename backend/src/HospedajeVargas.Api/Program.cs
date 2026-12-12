@@ -138,6 +138,12 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(), p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryStore, InventoryStore>();
+    builder.Services.AddScoped<IOperationalStore,OperationalStore>();
+    builder.Services.AddScoped<IOperationalReservationCommitments,OperationalReservationCommitments>();
+    builder.Services.AddScoped<IOperationalService>(p=>new OperationalCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ReportingDbContext>()],
+        p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IOperationalStore>(),p.GetRequiredService<ICleaningStore>(),
+        p.GetRequiredService<IOperationalReservationCommitments>(),p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryCommitments, ReservationInventoryCommitments>();
     builder.Services.AddScoped<IRoomsFacade, RoomsFacade>();
     builder.Services.AddScoped<ICatalogStore,CatalogStore>();
@@ -198,23 +204,23 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<DbContext>(p=>p.GetRequiredService<PaymentDb>());
     builder.Services.AddScoped<IPaymentReservations,PaymentReservations>();
     builder.Services.AddScoped<IPaymentStore,PaymentStore>();
-    builder.Services.AddScoped<ICriticalIncidentQuery,UnavailableCriticalIncident>();
+    builder.Services.AddScoped<ICriticalIncidentQuery,CriticalIncidentQuery>();
     builder.Services.AddScoped<ICancellationRules,CancellationPolicyRules>();
     builder.Services.AddScoped<IReservationCancellation>(p=>new CancellationCoordinator(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
         p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IWebsiteFacade>(),p.GetRequiredService<ICriticalIncidentQuery>(),p.GetRequiredService<ICancellationRules>(),p.GetRequiredService<IStayStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IPayments>(p=>new PaymentCoordinator(p.GetRequiredService<NpgsqlConnection>(),
-        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<ReportingDbContext>()],
+        [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PaymentDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IRoomsFacade>(),p.GetRequiredService<IPaymentReservations>(),p.GetRequiredService<IPaymentStore>(),
-        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),
+        p.GetRequiredService<IExpiryStore>(),p.GetRequiredService<IOperationalStore>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>(),
         builder.Configuration.GetValue<bool>("Billing:AcademicDemoEnabled")));
     builder.Services.AddScoped<IReservationReadStore,ReservationReadStore>();
     builder.Services.AddScoped<IReservationCommitments,ReservationCommitments>();
     builder.Services.AddScoped<IReservationsReader,ReservationReader>();
     builder.Services.AddScoped<IReservationCreateStore,ReservationCreateStore>();
     builder.Services.AddScoped<IReservationIdempotency>(p=>new ReservationIdempotency(p.GetRequiredService<NpgsqlConnection>(),p.GetRequiredService<IdentityDbContext>()));
-    builder.Services.AddScoped<IOperationalEligibility,UnknownOperationalEligibility>();
+    builder.Services.AddScoped<IOperationalEligibility,OperationalEligibility>();
     builder.Services.AddScoped<IReservationAvailability,ReservationAvailability>();
     builder.Services.AddScoped<IAvailabilityDependencies>(p=>new AvailabilityDependencies(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ContentDb>()],
@@ -323,6 +329,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapStays();
     app.MapHousekeepingCandidates();
     app.MapCleaning();
+    app.MapOperations();
     app.MapPayments();
     app.MapPricing();
     app.MapWebsite();

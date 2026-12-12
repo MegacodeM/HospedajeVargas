@@ -2,9 +2,13 @@ using Hv.Rooms.Application;
 using Hv.Rooms.Contracts;
 using Microsoft.EntityFrameworkCore;
 namespace Hv.Rooms.Infrastructure;
-public sealed class CatalogStore(InventoryDb db) : ICatalogStore
+public sealed class CatalogStore(InventoryDb db,IOperationalStore? operational=null) : ICatalogStore
 {
-    public async Task<RoomView?> RoomAsync(Guid id,CancellationToken ct) => (await db.Rooms.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct))?.View();
+    public async Task<RoomView?> RoomAsync(Guid id,CancellationToken ct)
+    {
+        var room=await db.Rooms.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
+        return room is null?null:await new InventoryStore(db,operational).ViewAsync(room,ct);
+    }
     public Task<bool> EligibleAsync(Guid id,CancellationToken ct)=>db.Database.SqlQuery<bool>($"""
         SELECT EXISTS(SELECT FROM rooms.rooms r JOIN rooms.room_types t ON t.id=r.type_id JOIN rooms.photos p ON p.id=r.photo_id AND p.room_id=r.id
         WHERE r.id={id} AND r.active AND t.active AND r.capacity>0 AND r.capacity<=t.capacity AND length(trim(r.number))>0

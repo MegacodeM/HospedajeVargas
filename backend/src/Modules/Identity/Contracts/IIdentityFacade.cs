@@ -20,6 +20,7 @@ public interface IWorkerTaskQuery
 public interface IIdentityFacade
 {
     Task<HousekeepingCandidatePage> ListHousekeepingCandidatesAsync(int page,int pageSize,CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Guid>> GetOperationalStaffIdsAsync(CancellationToken cancellationToken = default);
     Task<IdentityAccount?> GetActiveUserAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IdentityAccount?> GetEligibleWorkerAsync(Guid id, CancellationToken cancellationToken = default);
     Task<AuthenticatedSession?> ValidateSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);

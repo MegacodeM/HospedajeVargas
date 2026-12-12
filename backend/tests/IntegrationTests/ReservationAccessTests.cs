@@ -9,7 +9,7 @@ using Xunit;
 namespace Hv.IntegrationTests;
 public sealed partial class HttpsCsrfTests
 {
-    [Fact] public async Task ReservationAccess_ownership_and_missing_operational_dependency_fail_closed()
+    [Fact] public async Task ReservationAccess_ownership_and_real_operational_dependency()
     {
         await using var pg=new PostgreSqlBuilder().WithImage("postgres:18.1").WithPassword(Guid.NewGuid().ToString("N"))
             .WithCreateParameterModifier(c=>{foreach(var ports in c.HostConfig.PortBindings.Values)foreach(var p in ports)p.HostIP="127.0.0.1";}).Build();
@@ -87,8 +87,8 @@ public sealed partial class HttpsCsrfTests
             }
             using var request=new HttpRequestMessage(HttpMethod.Post,"reservations") {Content=JsonContent.Create(new {roomId=room,arrival=day,departure=day.AddDays(1),guests=1,quoteToken=quote.GetProperty("quoteToken").GetString(),guestName="Visitante",contact=new {email="synthetic@example.test",phone=(string?)null}})};
             request.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));request.Headers.Add("X-CSRF-TOKEN",token);
-            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.SendAsync(request)).StatusCode);
-            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync($"public/availability?arrival={day:yyyy-MM-dd}&departure={day.AddDays(1):yyyy-MM-dd}&guests=1")).StatusCode);
+            Assert.Equal(HttpStatusCode.Created,(await client.SendAsync(request)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK,(await client.GetAsync($"public/availability?arrival={day:yyyy-MM-dd}&departure={day.AddDays(1):yyyy-MM-dd}&guests=1")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync($"operations/availability?arrival={day:yyyy-MM-dd}&departure={day.AddDays(1):yyyy-MM-dd}&guests=1")).StatusCode);
             using(var forbidden=new HttpRequestMessage(HttpMethod.Post,"operations/reservations"){Content=JsonContent.Create(new {})})
             {
@@ -114,7 +114,7 @@ public sealed partial class HttpsCsrfTests
             using(var unavailableCritical=new HttpRequestMessage(HttpMethod.Post,$"admin/reservations/{own:D}/critical-cancellation"){Content=JsonContent.Create(new {incidentId=Guid.NewGuid(),reason="Sintético"})})
             {
                 unavailableCritical.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString("D"));unavailableCritical.Headers.Add("X-CSRF-TOKEN",await Token());
-                Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.SendAsync(unavailableCritical)).StatusCode);
+                Assert.Equal(HttpStatusCode.Conflict,(await client.SendAsync(unavailableCritical)).StatusCode);
             }
             await Scalar($"UPDATE rooms.rooms SET published=false WHERE id='{room:D}'");
             await Send(HttpMethod.Patch,$"admin/rooms/{room:D}",new {active=false,version=1},await Token(),409);

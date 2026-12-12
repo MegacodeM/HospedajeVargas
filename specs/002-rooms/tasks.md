@@ -49,17 +49,21 @@ CR-01/UI-H01 aprobado para T14: EP-69 lista exclusivamente ID y nombre de person
 - [ ] Verificar AT-RF-012/013 y cierre de RF-004; una tarea, permisos y versiones, denegar reasignación en curso; UX-T06/07 en T24.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
 
-Incremento backend PARCIAL: EP-20–24/69, migración incremental, tarea procedente de check-out real y consultas coordinadas con Identity; pruebas de aceptación backend, concurrencia y rollback descritas en STATUS.md. Cierre integral RF-004/005, T10/T15 reales y UX/E2E siguen pendientes.
+Incremento backend PARCIAL: EP-20–24/69, migración incremental, tarea procedente de check-out real y consultas coordinadas con Identity; pruebas de aceptación backend, concurrencia y rollback descritas en STATUS.md. Cierre integral RF-004/005 y UX/E2E siguen pendientes.
+
+Actualización T15: el host normal verificó finalización de limpieza con una incidencia crítica real abierta, conservando el bloqueo; UX/E2E y aceptación integral siguen pendientes.
 
 **RF de este módulo:** RF-012, RF-013. **RF globales:** RF-012, RF-013.
 
 ## T15 — Incidencias y mantenimiento
 
-- [ ] Confirmar G-OPS (H-04); G-BD; G-POL; verificar dependencias T10, T13, T14 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Rooms, Reservations, Api/Orchestration, pruebas.
-- [ ] Incidencia asignada o staff, crítico bloquea inmediato y señala compromisos sin cancelarlos; planificado sin solape activo, cierre ADMIN tras inspección, historial UTC, cálculo de noches locales y bloqueos restantes.
-- [ ] Verificar AT-RF-014/015, AT-X05; cerrar mismo día, medianoche, múltiples bloqueos, verificar entrada y oferta hoy.
+- [x] Confirmar G-OPS (H-04); G-BD; G-POL; verificar dependencias T10, T13, T14 en STATUS.md.
+- [x] Aplicar solamente el alcance autorizado: Rooms, Reservations, Identity, Billing, Api/Orchestration y pruebas para las integraciones T15.
+- [x] Incidencia asignada o staff, crítico bloquea inmediato y registra compromisos afectados sin cancelarlos; planificado sin solape activo, cierre ADMIN tras inspección, historial UTC, fechas locales y bloqueos restantes. La relación de afectados queda solo en PostgreSQL por decisión del responsable.
+- [x] Contrastar backend AT-RF-014/015 y AT-X05; cierre mismo día, rango sobre medianoche, múltiples bloqueos, entrada y oferta hoy, en host normal y PostgreSQL. UI/E2E y aceptación integral pendientes.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+
+Incremento backend PARCIAL: EP-25–30 y migraciones incrementales; conexiones reales T06 y T10–T14, carreras, rollback y migración T14 verificadas. Ver evidencia y límites en STATUS.md.
 
 **RF de este módulo:** RF-014, RF-015. **RF globales:** RF-014, RF-015.
 

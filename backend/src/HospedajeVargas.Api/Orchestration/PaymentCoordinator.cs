@@ -19,7 +19,7 @@ namespace HospedajeVargas.Api.Orchestration;
 
 // The host coordinates modules; all business writes remain in their owning stores.
 public sealed class PaymentCoordinator(NpgsqlConnection connection, DbContext[] contexts, IIdentityFacade identity,
-    IRoomsFacade rooms, IPaymentReservations reservations, IPaymentStore payments, IExpiryStore expiry,
+    IRoomsFacade rooms, IPaymentReservations reservations, IPaymentStore payments, IExpiryStore expiry,IOperationalStore operational,
     IAuditWriter audit, OutboxStore outbox, bool academicDemoEnabled) : IPayments
 {
     private const string Operation = "reservation.payment.create";
@@ -57,6 +57,7 @@ public sealed class PaymentCoordinator(NpgsqlConnection connection, DbContext[] 
             await rooms.LockInventoryAsync([room.Value],t);
             var r=await reservations.GetAsync(reservationId,true,t);
             if(r is null || r.RoomId!=room || !Authorized(actor,r)){result=new(404);return;}
+            await operational.LockAsync(r.RoomId,t);
             var existing=await ReplayAsync(actor.Id,key,t);
             if(existing is not null)
             {
@@ -78,6 +79,10 @@ public sealed class PaymentCoordinator(NpgsqlConnection connection, DbContext[] 
                 await AppendEvent(r,actor,OutboxEventType.ReservationExpired,now,t);
                 await audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),AuditAction.RESOURCE_CHANGED,r.Id,actor.CorrelationId),t);
                 result=new(409,Code:"RESERVATION_EXPIRED");await SaveAsync(actor.Id,key,fingerprint,r.Id,result,now,t);return;
+            }
+            if(!await operational.AllowsExistingReservationAsync(r.Id,r.RoomId,r.Arrival,r.Departure,now,t))
+            {
+                result=new(409,Code:"ROOM_UNAVAILABLE");await SaveAsync(actor.Id,key,fingerprint,r.Id,result,now,t);return;
             }
             var status=scenario=="STANDARD_DEMO"?"APROBADO":"RECHAZADO";var id=Guid.NewGuid();
             await payments.InsertAsync(id,r.Id,r.Total,r.Currency,status,scenario,now,actor.Id,t);

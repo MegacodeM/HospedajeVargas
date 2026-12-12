@@ -23,7 +23,7 @@ public sealed class UnknownCommitments : IInventoryCommitments
 {
     public Task<bool?> AllowsChangeAsync(Guid roomId,Guid typeId,int capacity,bool active,CancellationToken ct) => Task.FromResult<bool?>(null);
 }
-public sealed class InventoryStore(InventoryDb db) : IInventoryStore
+public sealed class InventoryStore(InventoryDb db,IOperationalStore? operational=null) : IInventoryStore
 {
     public bool HasTransaction => db.Database.CurrentTransaction != null;
     public Task<RoomType?> LockTypeAsync(Guid id,CancellationToken ct) => db.Types.FromSqlInterpolated($"SELECT * FROM rooms.room_types WHERE id={id} FOR UPDATE").SingleOrDefaultAsync(ct);
@@ -37,8 +37,17 @@ public sealed class InventoryStore(InventoryDb db) : IInventoryStore
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" }) { throw new InventoryException(409); }
     }
-    public Task AppendAsync(Room room,CancellationToken ct) => db.Database.ExecuteSqlInterpolatedAsync(
-        $"INSERT INTO rooms.inventory_history(id,room_id,sequence,active,type_id,capacity,operability_snapshot) VALUES ({Guid.NewGuid()},{room.Id},{room.Version},{room.Active},{room.TypeId},{room.Capacity},'OPERATIVA')",ct);
+    public async Task AppendAsync(Room room,CancellationToken ct)
+    {
+        var view=await ViewAsync(room,ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO rooms.inventory_history(id,room_id,sequence,active,type_id,capacity,operability_snapshot) VALUES ({Guid.NewGuid()},{room.Id},{room.Version},{room.Active},{room.TypeId},{room.Capacity},{view.Operability})",ct);
+    }
+    public async Task<RoomView> ViewAsync(Room room,CancellationToken ct)
+    {
+        if(operational is null)return room.View();
+        var now=await db.Database.SqlQuery<DateTimeOffset>($"""SELECT clock_timestamp() AS "Value" """).SingleAsync(ct);
+        return room.View() with {Operability=await operational.StateAsync(room.Id,now,ct)};
+    }
     public async Task<InventoryPage<RoomTypeView>> TypesAsync(InventoryFilter f,CancellationToken ct)
     {
         var query = db.Types.AsNoTracking().Where(t=>f.Active==null || t.Active==f.Active);
@@ -53,6 +62,7 @@ public sealed class InventoryStore(InventoryDb db) : IInventoryStore
         var total = await query.CountAsync(ct);
         var skip = ((long)f.Page-1)*f.PageSize;
         var rows = skip >= total ? [] : await query.OrderBy(r=>r.NormalizedNumber).ThenBy(r=>r.Id).Skip((int)skip).Take(f.PageSize).ToListAsync(ct);
-        return new(rows.Select(r=>r.View()).ToArray(),f.Page,f.PageSize,total);
+        var views=new List<RoomView>();foreach(var room in rows)views.Add(await ViewAsync(room,ct));
+        return new(views,f.Page,f.PageSize,total);
     }
 }

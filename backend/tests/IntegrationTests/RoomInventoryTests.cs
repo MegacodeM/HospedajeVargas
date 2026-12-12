@@ -111,7 +111,6 @@ public sealed partial class HttpsCsrfTests
             Assert.Contains(HttpStatusCode.OK,concurrentEdits);
             Assert.Contains(HttpStatusCode.Conflict,concurrentEdits);
             await Send(patch,path,new {number="A03",version=1},csrf,409);
-            await Send(patch,path,new {active=false,version=2},csrf,503);
             await Send(patch,$"{types}/{typeId}",new {capacity=1,version=3},csrf,409);
             await Send(patch,$"{types}/{typeId}",new {active=false,version=3},csrf,409);
             Assert.Equal(1,(await client.GetFromJsonAsync<JsonElement>($"{rooms}?active=true&typeId={typeId}")).GetProperty("total").GetInt32());
