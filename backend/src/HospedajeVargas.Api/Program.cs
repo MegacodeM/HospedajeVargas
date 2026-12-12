@@ -138,6 +138,11 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         [p.GetRequiredService<IdentityDbContext>(), p.GetRequiredService<InventoryDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<CleaningTaskDb>(), p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(), p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
     builder.Services.AddScoped<IInventoryStore, InventoryStore>();
+    builder.Services.AddScoped<IOperationsBoardRooms,OperationsBoardRooms>();
+    builder.Services.AddScoped<IOperationsBoardReservations,OperationsBoardReservations>();
+    builder.Services.AddScoped<IOperationsBoard>(p=>new OperationsBoardCoordinator(p.GetRequiredService<NpgsqlConnection>(),
+        [p.GetRequiredService<InventoryDb>(),p.GetRequiredService<CleaningTaskDb>(),p.GetRequiredService<ReservationDb>(),p.GetRequiredService<ContentDb>()],
+        p.GetRequiredService<IOperationsBoardRooms>(),p.GetRequiredService<IOperationsBoardReservations>(),p.GetRequiredService<IWebsiteFacade>()));
     builder.Services.AddScoped<IOperationalStore,OperationalStore>();
     builder.Services.AddScoped<IOperationalReservationCommitments,OperationalReservationCommitments>();
     builder.Services.AddScoped<IOperationalService>(p=>new OperationalCoordinator(p.GetRequiredService<NpgsqlConnection>(),
@@ -330,6 +335,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     app.MapHousekeepingCandidates();
     app.MapCleaning();
     app.MapOperations();
+    app.MapOperationsBoard();
     app.MapPayments();
     app.MapPricing();
     app.MapWebsite();

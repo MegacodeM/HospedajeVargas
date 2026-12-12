@@ -6,6 +6,13 @@ namespace Hv.Website.Infrastructure;
 
 public sealed class ContentStore(ContentDb db) : IContentStore
 {
+    private sealed record CheckoutPolicyRow(string Version,TimeOnly CheckoutBy);
+    public async Task<IReadOnlyDictionary<string,TimeOnly>> CheckoutTimesAsync(IReadOnlyCollection<string> versions,CancellationToken ct)
+    {
+        if(versions.Count==0)return new Dictionary<string,TimeOnly>();var ids=versions.Distinct().ToArray();
+        var rows=await db.Database.SqlQuery<CheckoutPolicyRow>($"""SELECT version AS "Version",check_out_by AS "CheckoutBy" FROM website.policies WHERE version=ANY({ids})""").ToListAsync(ct);
+        return rows.ToDictionary(x=>x.Version,x=>x.CheckoutBy,StringComparer.Ordinal);
+    }
     public Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct)=>
         db.Database.SqlQuery<HistoricalCancellationPolicy>($"""SELECT check_in_from AS "CheckInFrom",cancellation_rule AS "Rule" FROM website.policies WHERE version={version}""").SingleOrDefaultAsync(ct);
     public Task LockPolicyAsync(CancellationToken ct)

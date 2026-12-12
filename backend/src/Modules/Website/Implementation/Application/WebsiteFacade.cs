@@ -14,6 +14,7 @@ public interface ICoverStore
 }
 public interface IContentStore
 {
+    Task<IReadOnlyDictionary<string,TimeOnly>> CheckoutTimesAsync(IReadOnlyCollection<string> versions,CancellationToken ct);
     Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct);
     Task LockPolicyAsync(CancellationToken ct);
     Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct);
@@ -29,6 +30,7 @@ public interface IContentStore
 }
 public sealed class WebsiteFacade(IContentStore store, ICoverStore media, IWebsiteTransaction tx) : IWebsiteFacade
 {
+    public Task<IReadOnlyDictionary<string,TimeOnly>> CheckoutTimesAsync(IReadOnlyCollection<string> versions,CancellationToken ct)=>store.CheckoutTimesAsync(versions,ct);
     public Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct)=>store.HistoricalCancellationPolicyAsync(version,ct);
     public Task LockPolicyAsync(CancellationToken ct)=>store.LockPolicyAsync(ct);
     public Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct) => store.ReadAsync(publishedOnly, ct);

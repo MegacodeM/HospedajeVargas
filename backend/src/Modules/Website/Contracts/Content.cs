@@ -16,6 +16,7 @@ public sealed record MediaContent(Stream Bytes, string ContentType);
 public sealed record HistoricalCancellationPolicy(TimeOnly CheckInFrom,string Rule);
 public interface IWebsiteFacade
 {
+    Task<IReadOnlyDictionary<string,TimeOnly>> CheckoutTimesAsync(IReadOnlyCollection<string> versions,CancellationToken ct);
     Task<HistoricalCancellationPolicy?> HistoricalCancellationPolicyAsync(string version,CancellationToken ct);
     Task LockPolicyAsync(CancellationToken ct);
     Task<WebsiteView> ReadAsync(bool publishedOnly, CancellationToken ct);

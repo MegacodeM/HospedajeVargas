@@ -31,10 +31,12 @@ T13 PARCIAL: el puerto consulta estancias y tareas persistidas; la comprobación
 
 ## T16 — Tablero operativo
 
-- [ ] Confirmar G-UI; verificar dependencias T10, T13, T14, T15 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Rooms, proyecciones por contratos, tests.
-- [ ] Mostrar inventario paginado y 3 estados independientes con llegadas/salidas/tareas/alertas según contrato EP-19. No inferir agregados globales de una página.
-- [ ] Verificar AT-RF-011; comprobar estados actuales vs rango y autorización.
+El responsable aprobó para EP-19 los DTO existentes de reserva, tarea e incidencia; conflictos mínimos `{roomId,code}` y metadatos `page/pageSize/total` de habitaciones. La relación incidencia–reserva no se expone por HTTP.
+
+- [x] Confirmar G-UI; verificar dependencias T10, T13, T14, T15 en STATUS.md. El responsable amplió el alcance para consultas por lote en Reservations y Website.
+- [x] Aplicar el alcance autorizado: Rooms, contratos y proyecciones por lote, Api/Orchestration y pruebas.
+- [x] Mostrar inventario paginado y 3 estados independientes con llegadas/salidas/tareas/alertas según contrato EP-19. No inferir agregados globales de una página.
+- [x] Contrastar AT-RF-011 en backend real; comprobar estados actuales vs rango y autorización. UI/E2E y aceptación académica siguen pendientes.
 - [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
 
 **RF de este módulo:** RF-011. **RF globales:** RF-011.

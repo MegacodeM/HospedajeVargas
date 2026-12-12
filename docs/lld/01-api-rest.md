@@ -660,6 +660,10 @@ Sin cuerpo.
 
 **Validación / efecto:** Dimensiones independientes, próximos ingresos/salidas y riesgos; paginar colecciones o links a listas.
 
+**Ajuste aprobado para T16, 11/12/2026:** además de los siete campos del ejemplo, la respuesta incluye `page`, `pageSize` y `total` de habitaciones. `arrivals` y `departures` contienen `ReservationView`; `tasks`, `CleaningTaskView`; `incidents`, `IncidentView`; y cada elemento de `conflicts` contiene únicamente `{roomId, code}`. Todos corresponden a habitaciones de la página; la relación entre incidencia y reserva permanece exclusivamente en PostgreSQL y no se expone por HTTP.
+
+`date` filtra llegadas y salidas previstas y, si se omite, usa la fecha de Lima; los tres estados son actuales a `asOf`. Para el día actual se incluyen además salidas de estancias activas vencidas en días anteriores. Tareas e incidencias son las abiertas. Los códigos son `BLOCKED_FOR_DATE` (bloqueo vigente que cubre la fecha), `AFFECTED_RESERVATION` (reserva activa afectada por incidencia crítica abierta) y `OVERDUE_STAY` (estancia activa pasada la hora de salida de su política histórica). Las colecciones no incluyen datos de contacto ni nombres de huéspedes.
+
 **Petición JSON:**
 Sin cuerpo.
 
