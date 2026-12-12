@@ -11,7 +11,7 @@ const Catalog = lazy(() => import('../pages/public/Catalog'))
 const RoomDetail = lazy(() => import('../pages/public/RoomDetail'))
 const Policy = lazy(() => import('../pages/public/Policy'))
 const Auth = lazy(() => import('../pages/auth/Auth'))
-const StaffHome = lazy(() => import('../pages/StaffHome'))
+const Housekeeping = lazy(() => import('../pages/housekeeping/Housekeeping'))
 const Availability = lazy(() => import('../pages/public/Availability'))
 const Booking = lazy(() => import('../pages/public/Booking'))
 const Reservations = lazy(() => import('../pages/customer/Reservations'))
@@ -41,6 +41,6 @@ function RoutesView() {
     <Route path="notificaciones" element={<Guard role="CUSTOMER"><Notifications /></Guard>} />
     <Route path="login" element={<Auth key="login" mode="login" />} /><Route path="registro" element={<Auth key="register" mode="register" />} />
     <Route path="*" element={<section className="container section"><h1>Página no encontrada</h1><p>Esta página no está disponible.</p><a className="text-link" href="/">Volver al inicio</a></section>} />
-  </Route><Route element={<Guard role="ADMIN"><StaffLayout /></Guard>}><Route path="/admin/*" element={<Admin />} /></Route><Route element={<Guard role="RECEPTIONIST"><StaffLayout /></Guard>}><Route path="/receptionist/*" element={<Reception />} /></Route><Route element={<Guard role="HOUSEKEEPING"><StaffLayout /></Guard>}><Route path={roleHome('HOUSEKEEPING')} element={<StaffHome />} /></Route></Routes></Suspense>
+  </Route><Route element={<Guard role="ADMIN"><StaffLayout /></Guard>}><Route path="/admin/*" element={<Admin />} /></Route><Route element={<Guard role="RECEPTIONIST"><StaffLayout /></Guard>}><Route path="/receptionist/*" element={<Reception />} /></Route><Route element={<Guard role="HOUSEKEEPING"><StaffLayout /></Guard>}><Route path="/housekeeping/*" element={<Housekeeping />} /></Route></Routes></Suspense>
 }
 export function App() { return <SessionProvider><RoutesView /></SessionProvider> }

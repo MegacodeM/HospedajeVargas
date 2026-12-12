@@ -230,10 +230,12 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 
 ## T23 — Frontend limpieza
 
-- **Estado inicial:** PENDIENTE.
+- **Estado:** VERIFICADA técnicamente en entorno local el 12/12/2026; aceptación académica y validación integral pendientes.
 - **Archivos permitidos:** frontend/src/pages/housekeeping y features Rooms/notifications.
 - **Trabajo:** Móvil primero, tareas propias paginadas, detalle desde tarjeta/drawer, inicio/final e incidencia, avisos sin PII. No URL ajena ni funciones extras.
 - **Verificación de salida:** UX-T01/02/06/07/11, E2E HOUSEKEEPING; teclado y celular; impedir tarea ajena.
+- **Evidencia local:** `frontend/scripts/e2e-t23.ps1` 1/1 con HTTPS y PostgreSQL efímero; tareas propias, 404 ajena, transiciones y 409 por estado obsoleto, incidencia crítica, bloqueo conservado, notificaciones, prevención de envío simultáneo y recuperación con la misma clave. Capturas en `docs/evidencias/t23/` a 360/768/1440. Typecheck, lint y build aprobados; regresiones T22 5/5, T21 8/8, portal/cliente 13/13 y desconexión 1/1. UX-T01/02/06/07/11 cuentan con evidencia local parcial; accesibilidad y regresión integrales en T24, RNF y aceptación académica pendientes.
+- **Alcance contractual:** EP-22 solo ofrece paginación; EP-23/24 no reciben versión y el conflicto comprobado es por estado. EP-25 admite severidad y descripción; EP-26 no autoriza consulta de incidencias a HOUSEKEEPING. No se añadieron filtros ni endpoints no documentados.
 - **Regla de cierre:** informe real, commit local revisado por estudiante, no cambios ajenos. Si falta dependencia o aprobación, registrar BLOQUEADA; no inventar una implementación provisional.
 
 ## T24 — Regresión crítica, seguridad y QA UX
