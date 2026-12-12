@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>Hv.T22.TestClock</AssemblyName></PropertyGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /><Reference Include="Hv.Reservations.Contracts"><HintPath>../../../backend/src/HospedajeVargas.Api/bin/Debug/net10.0/Hv.Reservations.Contracts.dll</HintPath><Private>false</Private></Reference></ItemGroup>
+</Project>

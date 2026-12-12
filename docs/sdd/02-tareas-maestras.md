@@ -222,6 +222,7 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 ## T22 — Frontend recepción
 
 - **Estado inicial:** PENDIENTE.
+- **Seguimiento T22:** incremento técnico local VERIFICADO; recorrido operativo y regresiones locales ejecutados. UX/accesibilidad integral y regresión transversal se reservan para T24; RNF y aceptación académica siguen pendientes. Ver `STATUS.md` y `docs/evidencias/t22/`.
 - **Archivos permitidos:** frontend/src/pages/receptionist y componentes operativos compartidos.
 - **Trabajo:** Disponibilidad, agenda, reserva presencial/telefónica, pago, cancelación, check-in/out, asignación por candidato autorizado, incidencias. ADMIN comparte vistas con permisos propios.
 - **Verificación de salida:** UX-T06/07/12, E2E ciclo operativo; sin acceso a EP-05 ni cambiar roles/tarifas.
