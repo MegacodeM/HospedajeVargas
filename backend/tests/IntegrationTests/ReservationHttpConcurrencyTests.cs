@@ -224,6 +224,7 @@ public sealed class ReservationHttpConcurrencyTests
             var freshQuote=await Quote(staff[0],expireDate);Assert.Equal(201,(await Send(staff[0],expireDate,freshQuote,Guid.NewGuid())).Status);
             Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{oldId:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reservations.outbox_events WHERE resource_id='{oldId:D}' AND type='ReservationExpired'"));
+            await NotificationsProducerChecks.DeliverReservationEventsAsync(app,db,oldId,staff[0].Id);
             var rollbackDate=start.AddDays(80);var rollbackQuote=await Quote(staff[0],rollbackDate);var rollbackKey=Guid.NewGuid();
             var before=await Scalar("SELECT count(*) FROM reservations.reservations");
             var beforeAllocations=await Scalar("SELECT count(*) FROM reservations.room_allocations");

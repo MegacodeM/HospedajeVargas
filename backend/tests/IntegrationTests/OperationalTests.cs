@@ -58,7 +58,17 @@ public sealed partial class HttpsCsrfTests
             var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("America/Lima")).DateTime);
             Assert.Equal(HttpStatusCode.NotFound,(await Post($"operations/rooms/{Guid.NewGuid():D}/incidents",new {taskId=(Guid?)null,severity="NORMAL",description="Sintético"},Guid.NewGuid())).Status);
             var rejected=await Post($"admin/rooms/{room:D}/maintenance",new {startDate=today,endDate=today.AddDays(1),reason="Sintético"},Guid.NewGuid());Assert.Equal(HttpStatusCode.Conflict,rejected.Status);
+            var maintenanceExpiry=Guid.NewGuid();
+            await Scalar($"""
+                INSERT INTO reservations.reservations(id,code,room_id,owner_id,registered_by,channel,status,period,guests,total,currency,policy_version,policy_text_revision,created_at,expires_at,version)
+                SELECT '{maintenanceExpiry:D}','{maintenanceExpiry:N}','{free:D}',NULL,'{admin:D}','PRESENCIAL','PENDIENTE',daterange((clock_timestamp() AT TIME ZONE 'America/Lima')::date+20,(clock_timestamp() AT TIME ZONE 'America/Lima')::date+21,'[)'),1,123.45,'PEN','operation-fixture',1,t,t+interval '15 minutes',1 FROM (SELECT clock_timestamp()-interval '16 minutes' AS t) q;
+                INSERT INTO reservations.room_allocations(reservation_id,room_id,period,reservation_status) SELECT id,room_id,period,status FROM reservations.reservations WHERE id='{maintenanceExpiry:D}';
+                INSERT INTO reservations.reservation_history(id,reservation_id,sequence,from_status,to_status,at) VALUES(gen_random_uuid(),'{maintenanceExpiry:D}',1,NULL,'PENDIENTE',clock_timestamp()-interval '16 minutes');
+                """);
             var plan=await Post($"admin/rooms/{free:D}/maintenance",new {startDate=today,endDate=today.AddDays(1),reason="Sintético"},Guid.NewGuid());Assert.Equal(HttpStatusCode.Created,plan.Status);
+            Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{maintenanceExpiry:D}'"));
+            for(var i=0;i<100 && (long)(await Scalar($"SELECT count(*) FROM notifications.notifications WHERE resource_id='{maintenanceExpiry:D}' AND recipient_id='{admin:D}' AND kind='RESERVATION_EXPIRED'"))! == 0;i++) await Task.Delay(200);
+            Assert.Equal(1L,await Scalar($"SELECT count(*) FROM notifications.notifications WHERE resource_id='{maintenanceExpiry:D}' AND recipient_id='{admin:D}' AND kind='RESERVATION_EXPIRED'"));
             Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{expired:D}'"));
             Assert.Equal(false,await Scalar($"SELECT active FROM reservations.room_allocations WHERE reservation_id='{expired:D}'"));
             var block=plan.Body.GetProperty("id").GetGuid();

@@ -85,6 +85,7 @@ public sealed class SimulatedPaymentTests
             foreach(var response in concurrentResults)response.Dispose();
             var expired=await Seed(14,"clock_timestamp()-interval '16 minutes'");var expiredKey=Guid.NewGuid();Assert.Equal(HttpStatusCode.Conflict,(await Pay(expired,expiredKey)).StatusCode);
             Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{expired:D}'"));
+            await NotificationsProducerChecks.DeliverReservationEventsAsync(app,db,expired,actor);
             using(var replay=await Pay(expired,expiredKey)){Assert.Equal(HttpStatusCode.Conflict,replay.StatusCode);Assert.True(replay.Headers.Contains("Idempotency-Replayed"));}
             var rollback=await Seed(15);var rollbackKey=Guid.NewGuid();
             await Scalar("CREATE FUNCTION reporting.fail_payment_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic'; END $$; CREATE TRIGGER fail_payment_test BEFORE INSERT ON reporting.audit_entries FOR EACH ROW EXECUTE FUNCTION reporting.fail_payment_test()");

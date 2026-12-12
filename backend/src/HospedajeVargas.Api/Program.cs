@@ -42,6 +42,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Hv.Identity.Contracts;
 using Hv.BuildingBlocks.Transactions;
+using Hv.Notifications.Application;
+using Hv.Notifications.Contracts;
+using Hv.Notifications.Infrastructure;
+using Hv.Notifications.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -115,6 +119,10 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(_ => new NpgsqlConnection(connectionString));
     builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
     builder.Services.AddSingleton<OutboxStore>();
+    builder.Services.AddSingleton<IOutboxConsumer, NotificationsConsumer>();
+    builder.Services.AddScoped<INotificationsStore, NotificationsStore>();
+    builder.Services.AddScoped<INotificationDelivery>(p => p.GetRequiredService<INotificationsStore>());
+    builder.Services.AddScoped<INotificationsFacade, NotificationsService>();
     if (!migrate) { builder.Services.AddHostedService<OutboxWorker>(); builder.Services.AddHostedService<ReservationExpiryWorker>(); }
     builder.Services.AddScoped(provider => new IdentityDbContext(
         new DbContextOptionsBuilder<IdentityDbContext>()
@@ -122,6 +130,9 @@ if (!string.IsNullOrWhiteSpace(connectionString))
                 options.MigrationsHistoryTable("__identity_migrations", "identity"))
             .Options));
     builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<IdentityDbContext>());
+    builder.Services.AddScoped(p => new NotificationsDb(new DbContextOptionsBuilder<NotificationsDb>()
+        .UseNpgsql(p.GetRequiredService<NpgsqlConnection>(), o => o.MigrationsHistoryTable("__notifications_migrations", "notifications")).Options));
+    builder.Services.AddScoped<DbContext>(p => p.GetRequiredService<NotificationsDb>());
     builder.Services.AddScoped(provider => new ReportingDbContext(
         new DbContextOptionsBuilder<ReportingDbContext>()
             .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
@@ -327,6 +338,7 @@ app.UseAuthorization();
 if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
+    app.MapNotifications();
     app.MapInventory();
     app.MapRoomCatalog();
     app.MapReservations();

@@ -99,6 +99,7 @@ public sealed class CancellationTests
             Assert.Equal(HttpStatusCode.OK,(await Post(clients[1],$"admin/reservations/{critical:D}/critical-cancellation",new {incidentId=incident,reason="Crítica"},Guid.NewGuid())).StatusCode);
             var expired=await Seed(20,false,false,"clock_timestamp()-interval '16 minutes'");var expiredKey=Guid.NewGuid();
             Assert.Equal(HttpStatusCode.Conflict,(await Cancel(clients[0],expired,expiredKey)).StatusCode);Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{expired:D}'"));
+            await NotificationsProducerChecks.DeliverReservationEventsAsync(app,db,expired,owner);
             var rollback=await Seed(22,true);var rollbackKey=Guid.NewGuid();
             await Scalar("CREATE FUNCTION reporting.fail_cancellation_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic'; END $$; CREATE TRIGGER fail_cancellation_test BEFORE INSERT ON reporting.audit_entries FOR EACH ROW EXECUTE FUNCTION reporting.fail_cancellation_test()");
             Assert.Equal(HttpStatusCode.ServiceUnavailable,(await Cancel(clients[0],rollback,rollbackKey)).StatusCode);

@@ -45,6 +45,8 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal(false,await Scalar($"SELECT active FROM reservations.room_allocations WHERE reservation_id='{reservation:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reservations.reservation_history WHERE reservation_id='{reservation:D}' AND to_status='EXPIRADA'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reservations.outbox_events WHERE resource_id='{reservation:D}' AND type='ReservationExpired'"));
+            for(var i=0;i<100 && (long)(await Scalar($"SELECT count(*) FROM notifications.notifications WHERE resource_id='{reservation:D}' AND recipient_id='{actor:D}' AND kind='RESERVATION_EXPIRED'"))! == 0;i++) await Task.Delay(200);
+            Assert.Equal(1L,await Scalar($"SELECT count(*) FROM notifications.notifications WHERE resource_id='{reservation:D}' AND recipient_id='{actor:D}' AND kind='RESERVATION_EXPIRED'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reporting.audit_entries WHERE resource_id='{reservation:D}' AND role='SYSTEM'"));
             await Assert.ThrowsAsync<PostgresException>(()=>Scalar($"UPDATE reservations.reservations SET status='PENDIENTE',version=version+1 WHERE id='{reservation:D}'"));
             Stop(second);second=null;Stop(first);first=null;

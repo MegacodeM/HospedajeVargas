@@ -20,6 +20,12 @@ public sealed partial class HttpsCsrfTests
         var password=Guid.NewGuid().ToString("N");await InitialAdministratorTests.RunBootstrap(db,password);
         await using var sql=new NpgsqlConnection(db);await sql.OpenAsync();
         async Task<object?> Scalar(string query){await using var cmd=new NpgsqlCommand(query,sql);return await cmd.ExecuteScalarAsync();}
+        async Task Notification(Guid resource,string kind,Guid recipient)
+        {
+            var query=$"SELECT count(*) FROM notifications.notifications WHERE resource_id='{resource:D}' AND recipient_id='{recipient:D}' AND kind='{kind}'";
+            for(var i=0;i<100 && (long)(await Scalar(query))! == 0;i++) await Task.Delay(200);
+            Assert.Equal(1L,await Scalar(query));
+        }
         await Scalar("INSERT INTO website.policies VALUES('journey-fixture',TIME '14:00',TIME '12:00',15,'BEFORE_CHECK_IN_TIME',true,clock_timestamp()); INSERT INTO website.policy_texts(policy_version,revision,display_text,operational_text) VALUES('journey-fixture',1,'Contenido sintético','Condiciones sintéticas')");
         using var rsa=RSA.Create(2048);var csr=new CertificateRequest("CN=localhost",rsa,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
         using var cert=csr.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-2),DateTimeOffset.UtcNow.AddHours(1));
@@ -68,6 +74,8 @@ public sealed partial class HttpsCsrfTests
             var created=await Send(HttpMethod.Post,"operations/reservations",new {roomId=room,arrival=today,departure=tomorrow,guests=1,quoteToken=quote.GetProperty("quoteToken").GetString(),guestName="Huésped sintético",contact=new {email="visitor@example.test",phone=(string?)null},channel="PRESENCIAL",contactName="Contacto sintético"},true);
             Assert.Equal(HttpStatusCode.Created,created.Status);var reservation=created.Body.GetProperty("id").GetGuid();
             Assert.Equal(HttpStatusCode.Created,(await Send(HttpMethod.Post,$"reservations/{reservation:D}/payments",new {scenario="STANDARD_DEMO"},true)).Status);
+            var notifyingAdmin=(Guid)(await Scalar("SELECT id FROM identity.users WHERE normalized_email='ADMIN@EXAMPLE.TEST'"))!;
+            await Notification(reservation,"RESERVATION_CONFIRMED",notifyingAdmin);
             var before=await Get($"operations/board?date={today:yyyy-MM-dd}");Assert.Contains(before.GetProperty("arrivals").EnumerateArray(),x=>x.GetProperty("id").GetGuid()==reservation);
             var checkin=await Send(HttpMethod.Post,$"operations/reservations/{reservation:D}/check-in",new {identityVerified=true},true);
             if(TimeOnly.FromDateTime(local.DateTime)<new TimeOnly(14,0))
@@ -79,6 +87,7 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal("OCUPADA",occupied.GetProperty("rooms").EnumerateArray().Single(x=>x.GetProperty("id").GetGuid()==room).GetProperty("occupancy").GetString());
             Assert.Contains(occupied.GetProperty("departures").EnumerateArray(),x=>x.GetProperty("id").GetGuid()==reservation && x.GetProperty("status").GetString()=="CHECK_IN");
             var checkout=await Send(HttpMethod.Post,$"operations/reservations/{reservation:D}/check-out",new {},true);Assert.Equal(HttpStatusCode.OK,checkout.Status);
+            await Notification(reservation,"STAY_CHECKED_OUT",notifyingAdmin);
             var task=checkout.Body.GetProperty("cleaningTaskId").GetGuid();
             var afterCheckout=await Get("operations/board");var dirty=afterCheckout.GetProperty("rooms").EnumerateArray().Single(x=>x.GetProperty("id").GetGuid()==room);
             Assert.Equal("LIBRE",dirty.GetProperty("occupancy").GetString());Assert.Equal("PENDIENTE",dirty.GetProperty("cleaning").GetString());
@@ -86,6 +95,10 @@ public sealed partial class HttpsCsrfTests
             Assert.Contains(afterCheckout.GetProperty("tasks").EnumerateArray(),x=>x.GetProperty("id").GetGuid()==task);
             var worker=await Send(HttpMethod.Post,"admin/users",new {name="Limpieza sintética",email="cleaner@example.test",password,role="HOUSEKEEPING"});Assert.Equal(HttpStatusCode.Created,worker.Status);
             Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Put,$"operations/cleaning-tasks/{task:D}/assignee",new {assigneeId=worker.Body.GetProperty("id").GetGuid(),version=1})).Status);
+            await Notification(task,"CLEANING_ASSIGNED",worker.Body.GetProperty("id").GetGuid());
+            var cleaningMessage=(string)(await Scalar($"SELECT message FROM notifications.notifications WHERE resource_id='{task:D}' AND kind='CLEANING_ASSIGNED'"))!;
+            Assert.DoesNotContain("Huésped sintético",cleaningMessage,StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("visitor@example.test",cleaningMessage,StringComparison.OrdinalIgnoreCase);
             var future=today.AddDays(3);var futureEnd=future.AddDays(1);
             var futureQuote=await Get($"operations/quote?roomId={room:D}&arrival={future:yyyy-MM-dd}&departure={futureEnd:yyyy-MM-dd}&guests=1");
             var futureCreated=await Send(HttpMethod.Post,"operations/reservations",new {roomId=room,arrival=future,departure=futureEnd,guests=1,quoteToken=futureQuote.GetProperty("quoteToken").GetString(),guestName="Huésped sintético",contact=new {email="future@example.test",phone=(string?)null},channel="PRESENCIAL",contactName="Contacto sintético"},true);
@@ -105,6 +118,7 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal(HttpStatusCode.NotFound,(await Send(HttpMethod.Post,$"operations/rooms/{room:D}/incidents",new {taskId=Guid.NewGuid(),severity="NORMAL",description="Incidencia sintética"},true)).Status);
             var critical=await Send(HttpMethod.Post,$"operations/rooms/{room:D}/incidents",new {taskId=task,severity="CRITICA",description="Incidencia sintética"},true);
             Assert.Equal(HttpStatusCode.Created,critical.Status);var incident=critical.Body.GetProperty("id").GetGuid();
+            await Notification(incident,"CRITICAL_INCIDENT_OPENED",notifyingAdmin);
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.incident_reservation_impacts WHERE incident_id='{incident:D}' AND reservation_id='{futureReservation:D}'"));
             Assert.Equal("CONFIRMADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{futureReservation:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.outbox_events WHERE resource_id='{incident:D}' AND type='CriticalIncidentOpened' AND cardinality(recipient_ids)>0"));
@@ -118,6 +132,7 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal(HttpStatusCode.NoContent,(await Send(HttpMethod.Post,"auth/logout",new {})).Status);
             Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,"auth/login",new {email="cleaner@example.test",password})).Status);
             Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,$"housekeeping/tasks/{task:D}/complete",new {},true)).Status);
+            await Notification(task,"CLEANING_COMPLETED",worker.Body.GetProperty("id").GetGuid());
             Assert.Equal(HttpStatusCode.NoContent,(await Send(HttpMethod.Post,"auth/logout",new {})).Status);
             Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,"auth/login",new {email="admin@example.test",password})).Status);
             var afterCleaning=await Get("operations/board");var clean=afterCleaning.GetProperty("rooms").EnumerateArray().Single(x=>x.GetProperty("id").GetGuid()==room);
@@ -143,6 +158,9 @@ public sealed partial class HttpsCsrfTests
             var block=blocked.Body.GetProperty("id").GetGuid();Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,$"admin/maintenance/{block:D}/close",new {verified=true,reason="Inspección sintética"},true)).Status);
             var afterMaintenance=await Get("operations/board");Assert.Equal("OPERATIVA",afterMaintenance.GetProperty("rooms").EnumerateArray().Single(x=>x.GetProperty("id").GetGuid()==room).GetProperty("operability").GetString());
             Assert.Single((await Get(availability)).GetProperty("items").EnumerateArray());
+            Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,$"reservations/{futureReservation:D}/cancel",new {confirmed=true,reason="Motivo sintético"},true)).Status);
+            Assert.Equal(1L,await Scalar($"SELECT count(*) FROM billing.payment_reversals WHERE reservation_id='{futureReservation:D}'"));
+            await Notification(futureReservation,"RESERVATION_CANCELLED",notifyingAdmin);
             Assert.Equal("LIMPIA",await Scalar($"SELECT cleaning FROM rooms.rooms WHERE id='{room:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.cleaning_tasks WHERE id='{task:D}' AND status='COMPLETADA'"));
             var admin=(Guid)(await Scalar("SELECT id FROM identity.users WHERE normalized_email='ADMIN@EXAMPLE.TEST'"))!;var old=Guid.NewGuid();var oldStay=Guid.NewGuid();
