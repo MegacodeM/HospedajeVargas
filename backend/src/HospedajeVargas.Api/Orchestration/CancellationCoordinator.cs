@@ -85,7 +85,7 @@ public sealed class CancellationCoordinator(NpgsqlConnection connection,DbContex
             {
                 await Claim(actor.Id,operationId,key,fingerprint,id,t);now=await expiry.EffectiveNowAsync(t);
                 await expiry.ExpireAsync(new(r.Id,r.RoomId,r.OwnerId,r.RegisteredBy,r.ExpiresAt,r.Version),now,t);
-                await Event(r,actor,OutboxEventType.ReservationExpired,now,t);await Audit(actor,r.Id,t);
+                await Event(r,actor,OutboxEventType.ReservationExpired,now,t);await Audit(actor,r.Id,t,AuditAction.RESERVATION_EXPIRED);
                 result=new(409,Code:"RESERVATION_EXPIRED");await Save(actor.Id,operationId,key,fingerprint,result,now,t);return;
             }
             if(operation=="no-show" && (r.Status!="CONFIRMADA" || !rules.NoShowAllowed(now,r.Arrival))){result=new(409);return;}
@@ -100,20 +100,24 @@ public sealed class CancellationCoordinator(NpgsqlConnection connection,DbContex
             if(r.Status=="PENDIENTE" && now>=r.ExpiresAt)
             {
                 await expiry.ExpireAsync(new(r.Id,r.RoomId,r.OwnerId,r.RegisteredBy,r.ExpiresAt,r.Version),now,t);
-                await Event(r,actor,OutboxEventType.ReservationExpired,now,t);await Audit(actor,r.Id,t);
+                await Event(r,actor,OutboxEventType.ReservationExpired,now,t);await Audit(actor,r.Id,t,AuditAction.RESERVATION_EXPIRED);
                 result=new(409,Code:"RESERVATION_EXPIRED");await Save(actor.Id,operationId,key,fingerprint,result,now,t);return;
             }
             // A cutoff can be reached while acquiring the idempotency key.
             if(operation=="cancel" && !rules.BeforeCheckIn(now,r.Arrival,policy.CheckInFrom))throw new CancellationCutoff();
             var code=operation switch {"no-show"=>"NO_SHOW","critical"=>"CRITICAL_INCIDENT",_=>"CANCELLATION"};
-            if(payment is not null)await payments.ReverseAsync(payment,actor.Id,code,now,t);
+            if(payment is not null)
+            {
+                await payments.ReverseAsync(payment,actor.Id,code,now,t);
+                await audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),AuditAction.PAYMENT_REVERSED,payment.Id,actor.CorrelationId),t);
+            }
             await reservations.CancelAsync(r,actor.Id,code,reason,now,t);
             await Event(r,actor,OutboxEventType.ReservationCancelled,now,t);await Audit(actor,r.Id,t);
             result=new(200,View(r));await Save(actor.Id,operationId,key,fingerprint,result,now,t);
         },ct);
         return result;
     }
-    private Task Audit(ReservationActor actor,Guid id,CancellationToken ct)=>audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),AuditAction.RESOURCE_CHANGED,id,actor.CorrelationId),ct);
+    private Task Audit(ReservationActor actor,Guid id,CancellationToken ct,AuditAction action=AuditAction.RESOURCE_CHANGED)=>audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),action,id,actor.CorrelationId),ct);
     private async Task Event(PayableReservation r,ReservationActor actor,OutboxEventType type,DateTimeOffset now,CancellationToken ct)
     {
         var recipients=r.OwnerId is Guid owner ? new[]{owner,r.RegisteredBy}.Distinct().ToArray() : new[]{r.RegisteredBy};

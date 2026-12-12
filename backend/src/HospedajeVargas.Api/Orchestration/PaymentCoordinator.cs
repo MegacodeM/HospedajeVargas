@@ -77,7 +77,7 @@ public sealed class PaymentCoordinator(NpgsqlConnection connection, DbContext[] 
             {
                 await expiry.ExpireAsync(new(r.Id,r.RoomId,r.OwnerId,r.RegisteredBy,r.ExpiresAt,r.Version),now,t);
                 await AppendEvent(r,actor,OutboxEventType.ReservationExpired,now,t);
-                await audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),AuditAction.RESOURCE_CHANGED,r.Id,actor.CorrelationId),t);
+                await audit.AppendSuccessAsync(new(actor.Id,Enum.Parse<AuditRole>(actor.Role),AuditAction.RESERVATION_EXPIRED,r.Id,actor.CorrelationId),t);
                 result=new(409,Code:"RESERVATION_EXPIRED");await SaveAsync(actor.Id,key,fingerprint,r.Id,result,now,t);return;
             }
             if(!await operational.AllowsExistingReservationAsync(r.Id,r.RoomId,r.Arrival,r.Departure,now,t))

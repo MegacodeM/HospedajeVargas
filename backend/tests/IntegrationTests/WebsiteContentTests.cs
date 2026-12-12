@@ -98,6 +98,8 @@ public sealed partial class HttpsCsrfTests
             await Send(patch, $"{admin}/services/{sid}", new { description = "Publicado", published = true, version = 1 }, csrf, 200);
             await Send(put, admin + "/contact", new { email = "demo@example.test", locationText = "javascript:alert(1)", version = 1 }, csrf, 400);
             await Send(put, admin + "/contact", new { email = "demo@example.test", locationText = "Lugar sintético", version = 1 }, csrf, 200);
+            foreach(var action in new[]{"WEBSITE_GENERAL_UPDATE","WEBSITE_SERVICE_CREATE","WEBSITE_SERVICE_UPDATE","WEBSITE_CONTACT_UPDATE"})
+                Assert.True((long)(await Scalar($"SELECT count(*) FROM reporting.audit_entries WHERE action='{action}' AND outcome='SUCCESS'"))!>0,$"Falta acción {action}");
             var current = await Get(pub);
             Assert.Equal("Publicado", current.GetProperty("services")[0].GetProperty("description").GetString());
             Assert.Equal("demo@example.test", current.GetProperty("contact").GetProperty("email").GetString());

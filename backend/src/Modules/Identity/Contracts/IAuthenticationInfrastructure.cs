@@ -1,7 +1,7 @@
 namespace Hv.Identity.Contracts;
 
 public enum AuthenticationAuditRole { ADMIN, RECEPTIONIST, HOUSEKEEPING, CUSTOMER, SYSTEM, ANONYMOUS }
-public enum AuthenticationAuditAction { AUTHORIZATION_DENIED, VALIDATION_REJECTED, RESOURCE_CHANGED, OPERATION_FAILED }
+public enum AuthenticationAuditAction { AUTHORIZATION_DENIED, VALIDATION_REJECTED, RESOURCE_CHANGED, OPERATION_FAILED, IDENTITY_REGISTER, IDENTITY_LOGIN, IDENTITY_LOGOUT, IDENTITY_STAFF_CREATE, IDENTITY_ACCOUNT_UPDATE }
 public sealed record AuthenticationAuditFacts(Guid? ActorId, AuthenticationAuditRole Role, AuthenticationAuditAction Action, Guid? ResourceId, Guid CorrelationId);
 
 public interface IAuthenticationAudit

@@ -29,25 +29,26 @@ public sealed class ReservationCreationCoordinator(NpgsqlConnection connection,D
             try
             {
                 var result=await AttemptAsync(actor,request,staff,work,ct);
-                if(result.Status is 400 or 403 or 409 or 503)await AuditRejection(actor,request.RoomId,ct);
+                if(result.Status is 400 or 403 or 409 or 503)
+                    await AuditRejection(actor,request.RoomId,result.Status switch {403=>AuditAction.AUTHORIZATION_DENIED,503=>AuditAction.OPERATION_FAILED,_=>AuditAction.VALIDATION_REJECTED},ct);
                 return result;
             }
             catch(PostgresException e) when(e.SqlState is "40001" or "40P01" or "55P03")
             {
-                if(attempt==2) {await AuditRejection(actor,request.RoomId,ct);return new(503);}
+                if(attempt==2) {await AuditRejection(actor,request.RoomId,AuditAction.OPERATION_FAILED,ct);return new(503);}
                 await Task.Delay(Random.Shared.Next(20,81),ct);
             }
             catch(ReservationFault e) when(e.Status is 401 or 403)
             {
-                await AuditRejection(actor,request.RoomId,ct);throw;
+                await AuditRejection(actor,request.RoomId,AuditAction.AUTHORIZATION_DENIED,ct);throw;
             }
         }
         return new(503);
     }
-    private async Task AuditRejection(ReservationActor actor,Guid room,CancellationToken ct)
+    private async Task AuditRejection(ReservationActor actor,Guid room,AuditAction action,CancellationToken ct)
     {
         if(Enum.TryParse<AuditRole>(actor.Role,out var role) && actor.Id!=Guid.Empty && actor.CorrelationId!=Guid.Empty && room!=Guid.Empty)
-            await audit.AppendRejectionAsync(new(actor.Id,role,AuditAction.RESOURCE_CHANGED,room,actor.CorrelationId),ct);
+            await audit.AppendRejectionAsync(new(actor.Id,role,action,room,actor.CorrelationId),ct);
     }
     private async Task<CreateReservationResult> AttemptAsync(ReservationActor actor,CreateReservation request,bool staff,Func<DateTimeOffset,CancellationToken,Task<CreateReservationResult>> work,CancellationToken ct)
     {
@@ -80,7 +81,7 @@ public sealed class ReservationCreationCoordinator(NpgsqlConnection connection,D
                     var recipients=candidate.OwnerId is Guid owner ? new[]{owner,candidate.RegisteredBy}.Distinct().ToArray() : new[]{candidate.RegisteredBy};
                     await outbox.AppendAsync(OutboxProducer.Reservations,connection,Transaction(),new(Guid.NewGuid(),OutboxEventType.ReservationExpired,
                         now,candidate.Id,correlation,new(RoomId:request.RoomId),recipients),t);
-                    await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESOURCE_CHANGED,candidate.Id,correlation),t);
+                    await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESERVATION_EXPIRED,candidate.Id,correlation),t);
                 }
                 result=await work(now,t);
             },ct);

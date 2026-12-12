@@ -24,7 +24,7 @@ public sealed class ReservationExpiryCoordinator(NpgsqlConnection connection,DbC
                 var recipients=candidate.OwnerId is Guid owner ? new[]{owner,candidate.RegisteredBy}.Distinct().ToArray() : new[]{candidate.RegisteredBy};
                 await outbox.AppendAsync(OutboxProducer.Reservations,connection,tx,new(Guid.NewGuid(),OutboxEventType.ReservationExpired,
                     now,candidate.Id,correlation,new(RoomId:room),recipients),t);
-                await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESOURCE_CHANGED,candidate.Id,correlation),t);
+                await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESERVATION_EXPIRED,candidate.Id,correlation),t);
                 count++;
             }
         },ct);

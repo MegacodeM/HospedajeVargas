@@ -48,7 +48,7 @@ public sealed class IdentityFacade(IAuthenticationStore store, ISessionValidator
             {
                 target.Active = active; target.Version++; target.RoleVersion++;
                 await store.RevokeSessionsAsync(targetId, ct); await store.SaveAsync(ct);
-                await audit.AppendSuccessAsync(new AuthenticationAuditFacts(actorId, AuthenticationAuditRole.ADMIN, AuthenticationAuditAction.RESOURCE_CHANGED, targetId, correlationId), ct);
+                await audit.AppendSuccessAsync(new AuthenticationAuditFacts(actorId, AuthenticationAuditRole.ADMIN, AuthenticationAuditAction.IDENTITY_ACCOUNT_UPDATE, targetId, correlationId), ct);
             }
             view = new DirectoryUser(target.Id, target.Name, target.Email!, newRole, target.Active, target.Version); status = 200;
         }, cancellationToken);
@@ -75,7 +75,7 @@ public sealed class IdentityFacade(IAuthenticationStore store, ISessionValidator
                 if (!ValidSession(actor, session, actorId, now)) return;
                 if (await store.GetRoleAsync(actorId, ct) != "ADMIN") { status = 403; return; }
                 store.AddUser(user, await store.GetRoleIdAsync(input.Role, ct)); await store.SaveAsync(ct);
-                await audit.AppendSuccessAsync(new AuthenticationAuditFacts(actorId, AuthenticationAuditRole.ADMIN, AuthenticationAuditAction.RESOURCE_CHANGED, user.Id, correlationId), ct); status = 201;
+                await audit.AppendSuccessAsync(new AuthenticationAuditFacts(actorId, AuthenticationAuditRole.ADMIN, AuthenticationAuditAction.IDENTITY_STAFF_CREATE, user.Id, correlationId), ct); status = 201;
             }, cancellationToken);
         }
         catch (DuplicateAccountException)

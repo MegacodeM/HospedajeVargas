@@ -161,6 +161,8 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal(HttpStatusCode.OK,(await Send(HttpMethod.Post,$"reservations/{futureReservation:D}/cancel",new {confirmed=true,reason="Motivo sintético"},true)).Status);
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM billing.payment_reversals WHERE reservation_id='{futureReservation:D}'"));
             await Notification(futureReservation,"RESERVATION_CANCELLED",notifyingAdmin);
+            foreach(var action in new[]{"IDENTITY_LOGIN","IDENTITY_STAFF_CREATE","ROOM_TYPE_CREATE","ROOM_CREATE","ROOM_PHOTO","ROOM_PUBLISH","RATE_BASE_UPDATE","RESERVATION_CREATE","PAYMENT_SIMULATE","STAY_CHECK_IN","STAY_CHECK_OUT","CLEANING_ASSIGN","CLEANING_START","CLEANING_COMPLETE","INCIDENT_CREATE","INCIDENT_RESOLVE","MAINTENANCE_CREATE","MAINTENANCE_CLOSE","RESERVATION_CANCEL","PAYMENT_REVERSED"})
+                Assert.True((long)(await Scalar($"SELECT count(*) FROM reporting.audit_entries WHERE action='{action}' AND outcome='SUCCESS'"))!>0,$"Falta acción {action}");
             Assert.Equal("LIMPIA",await Scalar($"SELECT cleaning FROM rooms.rooms WHERE id='{room:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.cleaning_tasks WHERE id='{task:D}' AND status='COMPLETADA'"));
             var admin=(Guid)(await Scalar("SELECT id FROM identity.users WHERE normalized_email='ADMIN@EXAMPLE.TEST'"))!;var old=Guid.NewGuid();var oldStay=Guid.NewGuid();

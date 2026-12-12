@@ -5,6 +5,7 @@ using HospedajeVargas.Api.Middleware;
 using Hv.BuildingBlocks.Time;
 using Hv.Reporting.Contracts;
 using Hv.Reporting.Infrastructure;
+using Hv.Reporting.Presentation;
 using Hv.BuildingBlocks.Events;
 using HospedajeVargas.Api.Jobs;
 using Hv.Rooms.Infrastructure.Outbox;
@@ -87,6 +88,7 @@ builder.Services.AddAuthentication("hv-session").AddCookie("hv-session", options
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
 var keyDirectory = builder.Configuration["DataProtection:KeyDirectory"];
 var keyCertificatePath = builder.Configuration["DataProtection:CertificatePath"];
 var keyCertificatePassword = builder.Configuration["DataProtection:CertificatePassword"];
@@ -119,6 +121,10 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped(_ => new NpgsqlConnection(connectionString));
     builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
     builder.Services.AddSingleton<OutboxStore>();
+    builder.Services.AddScoped<IReportingFacade,ReportingCoordinator>();
+    builder.Services.AddScoped<IRoomReportingFacts,RoomReportingFacts>();
+    builder.Services.AddScoped<IReservationReportingFacts,ReservationReportingFacts>();
+    builder.Services.AddScoped<ICashReportingFacts,CashReportingFactsReader>();
     builder.Services.AddSingleton<IOutboxConsumer, NotificationsConsumer>();
     builder.Services.AddScoped<INotificationsStore, NotificationsStore>();
     builder.Services.AddScoped<INotificationDelivery>(p => p.GetRequiredService<INotificationsStore>());
@@ -257,7 +263,8 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IWebsiteTransaction>(p=>new WebsiteTransaction(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
-    builder.Services.AddScoped<IAuditWriter, AuditWriter>();
+    builder.Services.AddScoped<IAuditPersistence,AuditWriter>();
+    builder.Services.AddScoped<IAuditWriter,ClassifiedAuditWriter>();
     builder.Services.AddScoped<AuthenticationInfrastructure>();
     builder.Services.AddScoped<IAuthenticationAudit>(provider => provider.GetRequiredService<AuthenticationInfrastructure>());
     builder.Services.AddScoped<IAuthenticationTransaction>(provider => provider.GetRequiredService<AuthenticationInfrastructure>());
@@ -284,7 +291,7 @@ if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
     {
         var result = await bootstrap.CreateIfAbsentAsync(name, email, password, ct);
         if (result.Created)
-            await audit.AppendSuccessAsync(new AuditFacts(null, AuditRole.SYSTEM, AuditAction.RESOURCE_CHANGED, result.UserId, Guid.NewGuid()), ct);
+            await audit.AppendSuccessAsync(new AuditFacts(null, AuditRole.SYSTEM, AuditAction.IDENTITY_STAFF_CREATE, result.UserId, Guid.NewGuid()), ct);
     });
     return 0;
 }
@@ -333,12 +340,30 @@ app.Use(async (context, next) =>
     await next(context);
 });
 app.UseAuthentication();
+app.Use(async (context,next) =>
+{
+    await next(context);
+    if(context.Response.StatusCode==StatusCodes.Status403Forbidden && !context.Items.ContainsKey("AuditRejectionRecorded") && context.Request.Path.StartsWithSegments("/api/v1") && context.Items["CorrelationId"] is Guid correlation)
+    {
+        var actor=Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:(Guid?)null;
+        var role=Enum.TryParse<AuditRole>(context.User.FindFirstValue(ClaimTypes.Role),out var parsed)?parsed:AuditRole.ANONYMOUS;
+        try
+        {
+            await using var scope=context.RequestServices.GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
+            var writer=scope.ServiceProvider.GetService<IAuditWriter>();
+            if(writer is not null)await writer.AppendRejectionAsync(new(actor,role,AuditAction.AUTHORIZATION_DENIED,null,correlation),context.RequestAborted);
+        }
+        catch(Exception) when(!context.RequestAborted.IsCancellationRequested)
+        { context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("AuthorizationAudit").LogWarning("No se pudo registrar rechazo {CorrelationId}",correlation); }
+    }
+});
 app.UseMiddleware<CsrfMiddleware>();
 app.UseAuthorization();
 if (!string.IsNullOrWhiteSpace(connectionString))
 {
     app.MapIdentityAuthentication();
     app.MapNotifications();
+    app.MapReporting();
     app.MapInventory();
     app.MapRoomCatalog();
     app.MapReservations();

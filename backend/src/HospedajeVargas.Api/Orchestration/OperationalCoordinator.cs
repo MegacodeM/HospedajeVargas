@@ -114,7 +114,7 @@ public sealed class OperationalCoordinator(NpgsqlConnection connection,DbContext
                         await expiry.ExpireAsync(candidate,now,t);
                         var recipients=candidate.OwnerId is Guid owner ? new[]{owner,candidate.RegisteredBy}.Distinct().ToArray() : new[]{candidate.RegisteredBy};
                         await outbox.AppendAsync(OutboxProducer.Reservations,connection,Tx,new(Guid.NewGuid(),OutboxEventType.ReservationExpired,now,candidate.Id,actor.CorrelationId,new(RoomId:room),recipients),t);
-                        await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESOURCE_CHANGED,candidate.Id,actor.CorrelationId),t);
+                        await audit.AppendSuccessAsync(new(null,AuditRole.SYSTEM,AuditAction.RESERVATION_EXPIRED,candidate.Id,actor.CorrelationId),t);
                     }
                     result=await work(now,t);
                     if(result.Status is not (200 or 201))throw new OperationalRejected(result);

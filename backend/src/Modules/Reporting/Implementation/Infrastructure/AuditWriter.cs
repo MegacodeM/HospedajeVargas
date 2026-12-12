@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Hv.Reporting.Infrastructure;
 
-public sealed class AuditWriter(ReportingDbContext context, IClock clock, ILogger<AuditWriter> logger) : IAuditWriter
+public sealed class AuditWriter(ReportingDbContext context, IClock clock, ILogger<AuditWriter> logger) : IAuditPersistence
 {
     public async Task AppendSuccessAsync(AuditFacts facts, CancellationToken cancellationToken = default)
     {

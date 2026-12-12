@@ -34,7 +34,7 @@ public sealed class AuthenticationService(IAuthenticationStore store, IAuthentic
             {
                 store.AddUser(user, CustomerRole);
                 await store.SaveAsync(token);
-                await audit.AppendSuccessAsync(Facts(user.Id, AuthenticationAuditRole.CUSTOMER, AuthenticationAuditAction.RESOURCE_CHANGED, user.Id, correlation), token);
+                await audit.AppendSuccessAsync(Facts(user.Id, AuthenticationAuditRole.CUSTOMER, AuthenticationAuditAction.IDENTITY_REGISTER, user.Id, correlation), token);
             }, ct);
         }
         catch (DuplicateAccountException)
@@ -92,7 +92,7 @@ public sealed class AuthenticationService(IAuthenticationStore store, IAuthentic
                 }
             }
             await store.SaveAsync(token);
-            if (loggedIn is not null) await audit.AppendSuccessAsync(Facts(loggedIn.Id, Enum.Parse<AuthenticationAuditRole>(role!), AuthenticationAuditAction.RESOURCE_CHANGED, loggedIn.Id, correlation), token);
+            if (loggedIn is not null) await audit.AppendSuccessAsync(Facts(loggedIn.Id, Enum.Parse<AuthenticationAuditRole>(role!), AuthenticationAuditAction.IDENTITY_LOGIN, loggedIn.Id, correlation), token);
         }, ct);
         if (loggedIn is null)
         {
@@ -113,7 +113,7 @@ public sealed class AuthenticationService(IAuthenticationStore store, IAuthentic
             var now = await store.NowAsync(token);
             if (user is null || session is null || !user.Active || session.UserId != id || session.RevokedAt is not null || session.RoleVersion != user.RoleVersion || now >= session.LastSeenAt.AddMinutes(30) || now >= session.CreatedAt.AddHours(8)) return;
             session.RevokedAt = now; await store.SaveAsync(token);
-            await audit.AppendSuccessAsync(Facts(id, Enum.Parse<AuthenticationAuditRole>(role), AuthenticationAuditAction.RESOURCE_CHANGED, id, correlation), token);
+            await audit.AppendSuccessAsync(Facts(id, Enum.Parse<AuthenticationAuditRole>(role), AuthenticationAuditAction.IDENTITY_LOGOUT, id, correlation), token);
             revoked = true;
         }, ct);
         return revoked;

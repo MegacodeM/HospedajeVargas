@@ -6,11 +6,13 @@
 
 ## T18 — Reporting: informes y auditoría
 
-- [ ] Confirmar G-OPS (corte H-04/06); G-BD; verificar dependencias T03, T12, T13, T15, T16, T17 en STATUS.md.
-- [ ] Aplicar solamente el alcance autorizado: Reporting, contratos de hechos, consultas y tests.
-- [ ] Reportes ADMIN por periodo: noches cerradas/corte medianoche, ocupación elegible con historia, N/D cero denominador, pagos/reversiones por propia fecha, neto negativo posible, canal/estado y auditoría completa. Verificar todas las mutaciones críticas.
-- [ ] Verificar AT-RF-032–035, fixtures 25%, N/D, reversión posterior/negativa; auditoría con correlación; sin KPI ficticio.
-- [ ] Actualizar evidencia, diff y estado; no marcar completo hasta aceptación correspondiente.
+**PARCIAL:** incremento backend probado; UI/E2E y aceptación integral pendientes. Ver STATUS.md para resultados reales.
+
+- [x] Confirmar G-OPS (corte H-04/06); G-BD; verificar dependencias T03, T12, T13, T15, T16, T17 en STATUS.md.
+- [x] Aplicar el alcance autorizado de Reporting, contratos de hechos, consultas, auditoría y pruebas.
+- [x] Implementar informes ADMIN históricos y consulta de auditoría; verificar acciones críticas en los recorridos backend.
+- [x] Contrastar AT-RF-032–035 en backend con fixtures 25%, N/D, reversión posterior/negativa, correlación y permisos.
+- [x] Actualizar evidencia, diff y estado; la aceptación integral sigue pendiente.
 
 **RF de este módulo:** RF-032, RF-033, RF-034, RF-035. **RF globales:** RF-032, RF-033, RF-034, RF-035.
 

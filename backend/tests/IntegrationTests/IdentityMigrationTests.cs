@@ -100,6 +100,13 @@ public class IdentityMigrationTests
         await new NpgsqlCommand("CREATE SCHEMA identity AUTHORIZATION hv_migrator; CREATE SCHEMA rooms AUTHORIZATION hv_migrator; CREATE SCHEMA reservations AUTHORIZATION hv_migrator; CREATE SCHEMA billing AUTHORIZATION hv_migrator; CREATE SCHEMA notifications AUTHORIZATION hv_migrator; CREATE SCHEMA reporting AUTHORIZATION hv_migrator; CREATE SCHEMA website AUTHORIZATION hv_migrator; GRANT USAGE ON SCHEMA identity, rooms, reservations, billing, notifications, reporting, website TO hv_runtime;", provision).ExecuteNonQueryAsync();
         var leastPrivilege = new NpgsqlConnectionStringBuilder(adminBuilder.ConnectionString) { Username = "hv_migrator", Password = migratorPassword };
         await MigrateWithHostAsync(leastPrivilege.ConnectionString);
+        var runtimeBuilder = new NpgsqlConnectionStringBuilder(adminBuilder.ConnectionString) { Username = "hv_runtime", Password = runtimePassword };
+        await using (var reportSource=NpgsqlDataSource.Create(runtimeBuilder.ConnectionString))
+        {
+            var reports=new HospedajeVargas.Api.Orchestration.ReportingCoordinator(reportSource,new Hv.Rooms.Infrastructure.RoomReportingFacts(),new Hv.Reservations.Infrastructure.ReservationReportingFacts(),new Hv.Billing.Infrastructure.CashReportingFactsReader());
+            var emptyReport=await reports.OccupancyAsync(new DateOnly(2025,1,1),new DateOnly(2025,1,2),default);
+            Assert.Null(emptyReport!.Percentage);
+        }
         Assert.Equal(true, await new NpgsqlCommand("SELECT has_table_privilege('hv_runtime','identity.users','INSERT') AND NOT has_table_privilege('hv_runtime','identity.users','DELETE') AND has_table_privilege('hv_runtime','reporting.audit_entries','INSERT') AND NOT has_table_privilege('hv_runtime','reporting.audit_entries','UPDATE')", provision).ExecuteScalarAsync());
         Assert.Equal(false, await new NpgsqlCommand("SELECT has_database_privilege('hv_runtime','hv_least_privilege','CREATE')", provision).ExecuteScalarAsync());
         Assert.Null(await new SessionValidator(new AuthenticationStore(replicaA)).ValidateAndTouchAsync(user.Id, session.Id));
