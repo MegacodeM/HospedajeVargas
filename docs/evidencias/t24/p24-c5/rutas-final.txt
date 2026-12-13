@@ -1,0 +1,8 @@
+{
+  "fuente": "LLD y EndpointDataSource en 4cd3b71",
+  "inventario": 34,
+  "rutas": 34,
+  "coincideP24C3": true,
+  "missing": [],
+  "extra": []
+}

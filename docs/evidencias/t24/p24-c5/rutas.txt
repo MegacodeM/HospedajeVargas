@@ -1,0 +1,7 @@
+{
+  "fuente": "EndpointDataSource en 4cd3b71",
+  "inventario": 34,
+  "rutas": 34,
+  "missing": [],
+  "extra": []
+}
