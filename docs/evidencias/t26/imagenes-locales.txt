@@ -1,0 +1,2 @@
+[postgres:18.1] linux/amd64
+[redis:8.2.3] linux/amd64

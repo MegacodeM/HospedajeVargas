@@ -1,0 +1,1 @@
+Orquestación simulada: cifrado, verificación, rechazo de origen y restauración de flujos 1/1. No es un restore real.

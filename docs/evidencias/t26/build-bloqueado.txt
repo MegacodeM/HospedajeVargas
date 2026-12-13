@@ -1,0 +1,7 @@
+ Image hospedajevargas-api:t26 Building 
+ Image hospedajevargas-web:t26 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB 0.2s done
+#1 DONE 0.2s
+failed to solve: read-only file system
+

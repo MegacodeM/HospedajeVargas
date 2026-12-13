@@ -1,0 +1,22 @@
+OK: Servicio nginx
+OK: Servicio api-1
+OK: Servicio api-2
+OK: Servicio postgres
+OK: Servicio redis
+OK: Servicio migrate
+OK: La imagen API y del migrador es la misma referencia
+OK: Sin puertos publicados para PostgreSQL y Redis
+OK: Las réplicas esperan el migrador
+OK: Healthcheck nginx
+OK: Healthcheck api-1
+OK: Healthcheck api-2
+OK: Healthcheck postgres
+OK: Healthcheck redis
+OK: Keyring compartido
+OK: Media compartida
+OK: Redes declaradas internas
+OK: Puerto HTTPS restringido a loopback local
+OK: Gzip y TLS declarados en Nginx
+OK: Sin reintentos transparentes en API y media
+OK: API sin caché y health bloqueado públicamente
+OK: PFX montado solo lectura

@@ -1,0 +1,99 @@
+name: ${HV_COMPOSE_PROJECT:-hv-t26}
+services:
+  postgres:
+    image: postgres:18.1
+    env_file: ${HV_POSTGRES_ENV_FILE:?Indique archivo externo PostgreSQL}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/postgresql/init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:8.2.3
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    networks: [data]
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  migrate:
+    image: ${HV_API_IMAGE:-hospedajevargas-api:t26}
+    build: ./backend
+    command: ["--migrate"]
+    env_file: ${HV_MIGRATOR_ENV_FILE:?Indique archivo externo del migrador}
+    networks: [data]
+    mem_limit: 384m
+    cpus: 1.0
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+  api-1: &api
+    image: ${HV_API_IMAGE:-hospedajevargas-api:t26}
+    env_file: ${HV_RUNTIME_ENV_FILE:?Indique archivo externo de ejecución}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DataProtection__KeyDirectory: /data/keyring
+      DataProtection__CertificatePath: /run/hv-secrets/dataprotection.pfx
+      Website__MediaDirectory: /data/media
+    volumes:
+      - media_data:/data/media
+      - keyring_data:/data/keyring
+      - ${HV_DP_PFX_PATH:?Indique PFX externo}:/run/hv-secrets/dataprotection.pfx:ro
+    networks: [edge, data]
+    mem_limit: 384m
+    cpus: 1.0
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; read -r line <&3; [[ $$line == *\" 200 \"* ]]'"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+  api-2:
+    <<: *api
+  nginx:
+    image: ${HV_WEB_IMAGE:-hospedajevargas-web:t26}
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${HV_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${HV_TLS_CERT_PATH:?Indique certificado TLS externo}:/run/hv-tls/tls.crt:ro
+      - ${HV_TLS_KEY_PATH:?Indique clave TLS externa}:/run/hv-tls/tls.key:ro
+    networks: [edge]
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      api-1: { condition: service_healthy }
+      api-2: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+networks:
+  edge:
+    internal: true
+  data:
+    internal: true
+volumes:
+  postgres_data:
+  media_data:
+  keyring_data:

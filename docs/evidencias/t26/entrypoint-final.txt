@@ -1,0 +1,1 @@
+Entrypoint: rechazos de configuración ausente/inválida y ejecución con fixture 6/6. No verifica criptografía PFX real.

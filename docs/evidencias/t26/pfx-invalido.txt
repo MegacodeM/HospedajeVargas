@@ -1,0 +1,1 @@
+PFX inválido: proceso aislado terminó con error criptográfico antes de iniciar el host.

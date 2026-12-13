@@ -1,0 +1,4 @@
+Can't open file /d/PROYECTO_ARQUITECTURA/HospedajeVargas/.t26-local/backup-test-1797204057-1195/passphrase
+Error getting password
+40860000:error:80000003:system library:BIO_new_file:No such process:../openssl-3.5.3/crypto/bio/bss_file.c:67:calling fopen(/d/PROYECTO_ARQUITECTURA/HospedajeVargas/.t26-local/backup-test-1797204057-1195/passphrase, r)
+40860000:error:10000080:BIO routines:BIO_new_file:no such file:../openssl-3.5.3/crypto/bio/bss_file.c:75:

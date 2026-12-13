@@ -1,0 +1,16 @@
+Name:      mcr.microsoft.com/dotnet/aspnet:10.0.16
+MediaType: application/vnd.docker.distribution.manifest.list.v2+json
+Digest:    sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7
+           
+Manifests: 
+  Name:      mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:f0dc895284a838b8b097657afb60a5daa7432b988f9e9aa173d01b4a672e18b5
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/amd64
+             
+  Name:      mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:53bbece9502b2f83a66139925773bc975e06f909559706a819705b39ceeb1668
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/arm/v7
+             
+  Name:      mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:7eb1cfe865919827a68cfa0bfbf5308bc512370010b056637e6de2a94ee69785
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/arm64

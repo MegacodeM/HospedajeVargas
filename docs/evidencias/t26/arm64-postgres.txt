@@ -1,0 +1,172 @@
+Name:      docker.io/library/postgres:18.1
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+           
+Manifests: 
+  Name:        docker.io/library/postgres:18.1@sha256:2ccc3d98b960df5ed1ee2d32d3d5338a3c688cf899c0e951ce6d45fb07395abc
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    org.opencontainers.image.base.digest:     sha256:346fa035ca82052ce8ec3ddb9df460b255507acdeb1dc880a8b6930e778a553c
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T02:37:28Z
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+               
+  Name:        docker.io/library/postgres:18.1@sha256:761852939d234acbe5bfb38ffa0d15c49459adb8cc2f37526c1df98750b996a2
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    vnd.docker.reference.digest:              sha256:2ccc3d98b960df5ed1ee2d32d3d5338a3c688cf899c0e951ce6d45fb07395abc
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/postgres:18.1@sha256:3355270af3fca45467c4f893a6166bc16b07e456f88c922b6f72dc4d5f2b988b
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v5
+  Annotations: 
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: arm32v5
+    org.opencontainers.image.base.digest:     sha256:b1b25ab120ef3dc6691dfa94c15a6f797c943db167475d39593161602cb7424c
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T02:53:01Z
+               
+  Name:        docker.io/library/postgres:18.1@sha256:c97226a57f400edb49dd9dcc1d77071eae82d8299c2e7a6612ad5f9b81f17597
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v5
+    vnd.docker.reference.digest:              sha256:3355270af3fca45467c4f893a6166bc16b07e456f88c922b6f72dc4d5f2b988b
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/postgres:18.1@sha256:eec8ea85c227218ef98f41139f34a41b78417ae837425a7e865b18b2497c76f2
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v7
+  Annotations: 
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: arm32v7
+    org.opencontainers.image.base.digest:     sha256:d4233d215e06f5cd36b705fba19b3efc8a5f9809d7ed3569ca73b1db08c33c98
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T02:57:50Z
+               
+  Name:        docker.io/library/postgres:18.1@sha256:df96a3615a80bcfc1bad6c2cbc3a381b9ae4453a84c56d6aff88d84f0177d6a3
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:eec8ea85c227218ef98f41139f34a41b78417ae837425a7e865b18b2497c76f2
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: arm32v7
+               
+  Name:        docker.io/library/postgres:18.1@sha256:36f212504f71344d58644644fbf325d40e0b36b091ae8c1ed9a567a77a430320
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: arm64v8
+    org.opencontainers.image.base.digest:     sha256:87e841c117299b7bfba269bd410cd1215f9aac28e8b3bab5d93117542e2636f1
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T02:40:05Z
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+               
+  Name:        docker.io/library/postgres:18.1@sha256:23def6785edc25a0defd552a72713488a98c9fb793271aafa5cdc4085d88e05f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:36f212504f71344d58644644fbf325d40e0b36b091ae8c1ed9a567a77a430320
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/postgres:18.1@sha256:e9d55eb89617d76161da674975912372a787d16e1945f750fb451d5b8c61242c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/386
+  Annotations: 
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: i386
+    org.opencontainers.image.base.digest:     sha256:38af8d51386e2fc12cc71c038c6343205450691f739fc5840dad7380a31e382e
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T02:35:44Z
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+               
+  Name:        docker.io/library/postgres:18.1@sha256:9c6e89f964fe49ce342400e39d1d9bd60dc8513f86f8ce45f2399a5db4bd420f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: i386
+    vnd.docker.reference.digest:              sha256:e9d55eb89617d76161da674975912372a787d16e1945f750fb451d5b8c61242c
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/postgres:18.1@sha256:be230055af2799fbb180aaa283bc6c8799d30b16fef41e5924d0479b568afd65
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.digest:     sha256:b07fc1cec57cc4998b50523652df9beab3a7bd2d718ba65b02843acd21ea1394
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T04:59:35Z
+               
+  Name:        docker.io/library/postgres:18.1@sha256:7f3c2aa3df7852cd7a03d367072790fb6e7e6c72a56e39ac82277777e97990da
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:be230055af2799fbb180aaa283bc6c8799d30b16fef41e5924d0479b568afd65
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: ppc64le
+               
+  Name:        docker.io/library/postgres:18.1@sha256:5da8c5d8e5b6f5253e3b80a1852687e202d8a300b8d671887e67b21e0f03ba4d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/riscv64
+  Annotations: 
+    org.opencontainers.image.base.digest:     sha256:47e0628267d65ca83231c0a5a5c09da1f070b4a60b812c63dc4eb035e4cfd567
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-04T16:13:11Z
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: riscv64
+               
+  Name:        docker.io/library/postgres:18.1@sha256:e20f0d85c337139f941ce330dee8f53315305d17cdaac771df86b02c56d7e736
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: riscv64
+    vnd.docker.reference.digest:              sha256:5da8c5d8e5b6f5253e3b80a1852687e202d8a300b8d671887e67b21e0f03ba4d
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/postgres:18.1@sha256:c482533880e281ca33cdb89641892f9cd6ba92ded8f672e42d401c26b5aef8a5
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/s390x
+  Annotations: 
+    org.opencontainers.image.revision:        2925b19f45ceeb8ab8488eec226f2736abf297e1
+    org.opencontainers.image.source:          https://github.com/docker-library/postgres.git#2925b19f45ceeb8ab8488eec226f2736abf297e1:18/trixie
+    org.opencontainers.image.url:             https://hub.docker.com/_/postgres
+    org.opencontainers.image.version:         18.1
+    com.docker.official-images.bashbrew.arch: s390x
+    org.opencontainers.image.base.digest:     sha256:8f15f6ccb018a4da349dea4184b8da3f483de2edfc46fc7cabad0bf0d052a4a7
+    org.opencontainers.image.base.name:       debian:trixie-slim
+    org.opencontainers.image.created:         2026-02-03T03:10:39Z
+               
+  Name:        docker.io/library/postgres:18.1@sha256:3ed54179b768bb582b403014a8386adf9edbe363620a443a30ce399568d69129
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: s390x
+    vnd.docker.reference.digest:              sha256:c482533880e281ca33cdb89641892f9cd6ba92ded8f672e42d401c26b5aef8a5
+    vnd.docker.reference.type:                attestation-manifest

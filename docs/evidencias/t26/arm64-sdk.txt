@@ -1,0 +1,16 @@
+Name:      mcr.microsoft.com/dotnet/sdk:10.0.405
+MediaType: application/vnd.docker.distribution.manifest.list.v2+json
+Digest:    sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd
+           
+Manifests: 
+  Name:      mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:87de5cc6cb291ce3cea5db0565351abee0eb95fdb3ab0c436467ddef9ba652e3
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/amd64
+             
+  Name:      mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:d32dd14e3563bfadbd58310472e76770eeb7d3c4ad3115fe8b093f688097e2fb
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/arm/v7
+             
+  Name:      mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:59dc5d38bdd02201f8f4805dfcf8a2b9063cc5dc5053162e7751991e13fb490b
+  MediaType: application/vnd.docker.distribution.manifest.v2+json
+  Platform:  linux/arm64

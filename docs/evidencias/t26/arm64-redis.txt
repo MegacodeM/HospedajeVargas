@@ -1,0 +1,172 @@
+Name:      docker.io/library/redis:8.2.3
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:0908d9af26bf9b985e984a40a5eb82eed229b07a3317eee6843832c3cc3a9619
+           
+Manifests: 
+  Name:        docker.io/library/redis:8.2.3@sha256:5e64f5a2ce3346658d783f9c4ec6a08c55daa4cac5401c1366f483537edeea39
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: amd64
+    org.opencontainers.image.base.digest:     sha256:6458e6ce2b6448e31bfdced4be7d8aa88d389e6694ab09f5a718a694abe147f4
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T02:39:40Z
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:1cdbae376d15446aca4f77e0e22fa7fffa8fa933c9fe5a5e7511cd6516fb4fd5
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    vnd.docker.reference.digest:              sha256:5e64f5a2ce3346658d783f9c4ec6a08c55daa4cac5401c1366f483537edeea39
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:bae70e424fd7d0a15ea4b73d1adc7a73be6b2cc146a528b69563bb746cb63707
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v5
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v5
+    org.opencontainers.image.base.digest:     sha256:61022b913322a5cd42d20f4ee4aeb754dacabba32b7782c945c8540092a0515f
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T03:13:21Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:da2ca1a5c4ea885d91f4e9df69090493022648f11ac80657fe703c9475fcb902
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:bae70e424fd7d0a15ea4b73d1adc7a73be6b2cc146a528b69563bb746cb63707
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: arm32v5
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:1c41dde85a59a31599b5cc28da14251246f8931c216d693365d656e1a681f5a9
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v7
+  Annotations: 
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: arm32v7
+    org.opencontainers.image.base.digest:     sha256:11384d6fb1dad255ede451abb5ebf64370ccb0f80cb0c589cb390ec31703fe57
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T03:25:42Z
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:65af407b054f54fc547840bcdbf7f15725c691489cf4a008d081db0cbd5ab50d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    vnd.docker.reference.digest:              sha256:1c41dde85a59a31599b5cc28da14251246f8931c216d693365d656e1a681f5a9
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:0fe270b0f7ffca13d6984366b76e471bf46962e4d40a99cc2d4cdf3fd8e33bc2
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: arm64v8
+    org.opencontainers.image.base.digest:     sha256:1c5d4fd0caad88eb6cb62bcdbc2f580ef2523ab69e86abc2bd2a94703aac9f96
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T02:42:47Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:60ddd6faccc6ac21ca5aca0827e1163b70c92e4c85860db53609f85439619134
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:0fe270b0f7ffca13d6984366b76e471bf46962e4d40a99cc2d4cdf3fd8e33bc2
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:a6ce9022b23e9dbcf6ffa0bb80bfae594d6c1de33a0eff915b1c6495c555fc14
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/386
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: i386
+    org.opencontainers.image.base.digest:     sha256:c1318220212e157f8b359d9020a6cfb2d8d0adb8748f9ed1d580d6f69a2f448e
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T02:46:35Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:fdff3a82b6f97a4ac4a67a07fe78ded98802c857a846a278469cf66e35e0f830
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: i386
+    vnd.docker.reference.digest:              sha256:a6ce9022b23e9dbcf6ffa0bb80bfae594d6c1de33a0eff915b1c6495c555fc14
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:9f065a9fda655f141402958f4ea73049eca71850bbcbcaa90318574e9ea1c3c7
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/mips64le
+  Annotations: 
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: mips64le
+    org.opencontainers.image.base.digest:     sha256:d35a66a2f30b5278c4c72c2b776524c6eef924968e156989c42955784b6c0bb1
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T15:32:32Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:706636d26535696e988267940d7fa5d0eab8fec8b053e6a162304a97d5f13758
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: mips64le
+    vnd.docker.reference.digest:              sha256:9f065a9fda655f141402958f4ea73049eca71850bbcbcaa90318574e9ea1c3c7
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:cfd8d4af0378faca03cd641d159f7857dd4dcfb6c5b918c72c6a7bfc93d006f7
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.digest:     sha256:c4aacdcdc465700fbbe7f0828ae664c172fc4cf14c976767f748fef13ae7b85a
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T05:14:46Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:52bffcb4a90399b20cf0423aeac096064d063e80fac20430e0b88d132800c9b0
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: ppc64le
+    vnd.docker.reference.digest:              sha256:cfd8d4af0378faca03cd641d159f7857dd4dcfb6c5b918c72c6a7bfc93d006f7
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:c240bd454595ded6e57cf0620ea34a132f9ccb519cbfe3822071316e4b63b36f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/s390x
+  Annotations: 
+    org.opencontainers.image.base.name:       debian:bookworm-slim
+    org.opencontainers.image.created:         2026-02-03T03:39:15Z
+    org.opencontainers.image.revision:        bcbc692165ce2241e194035041c5b5e01d2e1a5f
+    org.opencontainers.image.source:          https://github.com/redis/docker-library-redis.git#bcbc692165ce2241e194035041c5b5e01d2e1a5f:debian
+    org.opencontainers.image.url:             https://hub.docker.com/_/redis
+    org.opencontainers.image.version:         8.2.3
+    com.docker.official-images.bashbrew.arch: s390x
+    org.opencontainers.image.base.digest:     sha256:1ce391c85a74dd853fc9c7b482c85099af15d8f7ea489a12406d199bbf8ef73e
+               
+  Name:        docker.io/library/redis:8.2.3@sha256:bff71503ffa65e09144246f93249fc59a7988f1b58119d842da4bfcd7518d982
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: s390x
+    vnd.docker.reference.digest:              sha256:c240bd454595ded6e57cf0620ea34a132f9ccb519cbfe3822071316e4b63b36f
+    vnd.docker.reference.type:                attestation-manifest

@@ -1,0 +1,13 @@
+**
+!global.json
+!src/
+!src/**
+**/bin/
+**/obj/
+**/.env
+**/.env.*
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+!docker-entrypoint.sh
