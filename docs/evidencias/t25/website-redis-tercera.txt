@@ -1,0 +1,37 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.17]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.23]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.27]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.15] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:01.59] Docker container 0340ccfcd112 created
+[testcontainers.org 00:00:01.70] Start Docker container 0340ccfcd112
+[testcontainers.org 00:00:02.28] Wait for Docker container 0340ccfcd112 to complete readiness checks
+[testcontainers.org 00:00:02.29] Docker container 0340ccfcd112 ready
+[testcontainers.org 00:00:04.64] Docker container 721724f31b9d created
+[testcontainers.org 00:00:04.70] Start Docker container 721724f31b9d
+[testcontainers.org 00:00:05.24] Wait for Docker container 721724f31b9d to complete readiness checks
+[testcontainers.org 00:00:05.28] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 721724f31b9d
+[testcontainers.org 00:00:06.45] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 721724f31b9d
+[testcontainers.org 00:00:07.54] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 721724f31b9d
+[testcontainers.org 00:00:08.65] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 721724f31b9d
+[testcontainers.org 00:00:08.76] Docker container 721724f31b9d ready
+[testcontainers.org 00:00:09.33] Docker container 26c1f899cd46 created
+[testcontainers.org 00:00:09.36] Start Docker container 26c1f899cd46
+[testcontainers.org 00:00:09.80] Wait for Docker container 26c1f899cd46 to complete readiness checks
+[testcontainers.org 00:00:09.82] Execute "redis-cli ping" at Docker container 26c1f899cd46
+[testcontainers.org 00:00:09.95] Docker container 26c1f899cd46 ready
+[testcontainers.org 00:00:26.39] Stop Docker container 26c1f899cd46
+[testcontainers.org 00:00:27.89] Start Docker container 26c1f899cd46
+[testcontainers.org 00:00:28.47] Wait for Docker container 26c1f899cd46 to complete readiness checks
+[testcontainers.org 00:00:28.50] Execute "redis-cli ping" at Docker container 26c1f899cd46
+[testcontainers.org 00:00:28.59] Docker container 26c1f899cd46 ready

@@ -3,6 +3,11 @@ using Npgsql;
 
 namespace HospedajeVargas.Api.Jobs;
 
+public interface IOutboxProducerFilter
+{
+    bool Accepts(OutboxProducer producer);
+}
+
 public sealed class OutboxWorker(NpgsqlDataSource dataSource, OutboxStore store,
     IEnumerable<IOutboxConsumer> consumers, ILogger<OutboxWorker> logger) : BackgroundService
 {
@@ -20,6 +25,7 @@ public sealed class OutboxWorker(NpgsqlDataSource dataSource, OutboxStore store,
                 foreach (var producer in Enum.GetValues<OutboxProducer>())
                 foreach (var handler in handlers)
                 {
+                    if (handler is IOutboxProducerFilter filter && !filter.Accepts(producer)) continue;
                     await using var connection = await dataSource.OpenConnectionAsync(stoppingToken);
                     var deliveries = await store.ClaimAsync(producer, handler.Consumer, connection, owner, stoppingToken);
                     await Task.WhenAll(deliveries.Select(delivery => ProcessAsync(handler, delivery, stoppingToken)));

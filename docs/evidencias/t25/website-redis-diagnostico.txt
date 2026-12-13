@@ -1,0 +1,67 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.21]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.29]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.36]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.16] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.68] Docker container c1e4459cc4c5 created
+[testcontainers.org 00:00:00.86] Start Docker container c1e4459cc4c5
+[testcontainers.org 00:00:03.41] Wait for Docker container c1e4459cc4c5 to complete readiness checks
+[testcontainers.org 00:00:03.42] Docker container c1e4459cc4c5 ready
+[testcontainers.org 00:00:05.95] Docker container 0cd2401b5803 created
+[testcontainers.org 00:00:06.01] Start Docker container 0cd2401b5803
+[testcontainers.org 00:00:06.76] Wait for Docker container 0cd2401b5803 to complete readiness checks
+[testcontainers.org 00:00:06.79] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0cd2401b5803
+[testcontainers.org 00:00:08.14] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0cd2401b5803
+[testcontainers.org 00:00:09.35] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0cd2401b5803
+[testcontainers.org 00:00:10.61] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0cd2401b5803
+[testcontainers.org 00:00:10.76] Docker container 0cd2401b5803 ready
+[testcontainers.org 00:00:11.51] Docker container caf4dd8d4b2b created
+[testcontainers.org 00:00:11.62] Start Docker container caf4dd8d4b2b
+[testcontainers.org 00:00:12.53] Wait for Docker container caf4dd8d4b2b to complete readiness checks
+[testcontainers.org 00:00:12.56] Execute "redis-cli ping" at Docker container caf4dd8d4b2b
+[testcontainers.org 00:00:12.72] Docker container caf4dd8d4b2b ready
+[testcontainers.org 00:00:23.42] Delete Docker container caf4dd8d4b2b
+[testcontainers.org 00:00:24.71] Delete Docker container 0cd2401b5803
+[xUnit.net 00:00:26.52]       StackExchange.Redis.RedisCommandException : This operation is not available unless admin mode is enabled: INFO
+[xUnit.net 00:00:26.52]       Stack Trace:
+[xUnit.net 00:00:26.52]         /_/src/StackExchange.Redis/ConnectionMultiplexer.cs(345,0): at StackExchange.Redis.ConnectionMultiplexer.CheckMessage(Message message)
+[xUnit.net 00:00:26.52]         /_/src/StackExchange.Redis/RedisBase.cs(46,0): at StackExchange.Redis.RedisBase.ExecuteAsync[T](Message message, ResultProcessor`1 processor, T defaultValue, ServerEndPoint server)
+[xUnit.net 00:00:26.52]         /_/src/StackExchange.Redis/RedisServer.cs(671,0): at StackExchange.Redis.RedisServer.ExecuteAsync[T](Message message, ResultProcessor`1 processor, T defaultValue, ServerEndPoint server)
+[xUnit.net 00:00:26.52]         /_/src/StackExchange.Redis/RedisServer.cs(324,0): at StackExchange.Redis.RedisServer.InfoAsync(RedisValue section, CommandFlags flags)
+[xUnit.net 00:00:26.53]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs(35,0): at Hv.IntegrationTests.HttpsCsrfTests.<>c__DisplayClass30_0.<<T25_public_website_uses_versioned_redis_and_falls_back_to_postgres>g__Counter|2>d.MoveNext()
+[xUnit.net 00:00:26.53]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:26.53]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs(75,0): at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres()
+[xUnit.net 00:00:26.53]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs(121,0): at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres()
+[xUnit.net 00:00:26.53]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs(121,0): at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres()
+[xUnit.net 00:00:26.53]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs(121,0): at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres()
+[xUnit.net 00:00:26.53]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:26.58]   Finished:    Hv.IntegrationTests
+  Con error Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres [26 s]
+  Mensaje de error:
+   StackExchange.Redis.RedisCommandException : This operation is not available unless admin mode is enabled: INFO
+  Seguimiento de la pila:
+     at StackExchange.Redis.ConnectionMultiplexer.CheckMessage(Message message) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 345
+   at StackExchange.Redis.RedisBase.ExecuteAsync[T](Message message, ResultProcessor`1 processor, T defaultValue, ServerEndPoint server) in /_/src/StackExchange.Redis/RedisBase.cs:line 46
+   at StackExchange.Redis.RedisServer.ExecuteAsync[T](Message message, ResultProcessor`1 processor, T defaultValue, ServerEndPoint server) in /_/src/StackExchange.Redis/RedisServer.cs:line 671
+   at StackExchange.Redis.RedisServer.InfoAsync(RedisValue section, CommandFlags flags) in /_/src/StackExchange.Redis/RedisServer.cs:line 324
+   at Hv.IntegrationTests.HttpsCsrfTests.<>c__DisplayClass30_0.<<T25_public_website_uses_versioned_redis_and_falls_back_to_postgres>g__Counter|2>d.MoveNext() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs:line 35
+--- End of stack trace from previous location ---
+   at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs:line 75
+   at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs:line 121
+   at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs:line 121
+   at Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\T25PublicWebsiteCacheTests.cs:line 121
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 27.9083 Segundos

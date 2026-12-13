@@ -453,7 +453,8 @@
           "Hv.Website": "[1.0.0, )",
           "Hv.Website.Contracts": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.9, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
+          "StackExchange.Redis": "[2.10.1, )"
         }
       },
       "hv.billing": {

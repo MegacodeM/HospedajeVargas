@@ -21,9 +21,9 @@ public static class WebsiteEndpoints
             catch (ContentFault e) { return Results.StatusCode(e.Status); }
             catch (JsonException) { return Results.BadRequest(); }
         });
-        group.MapGet("/api/v1/public/website", async (IWebsiteFacade f, CancellationToken ct) =>
+        group.MapGet("/api/v1/public/website", async (IPublicWebsiteReader reader, CancellationToken ct) =>
         {
-            var v = await f.ReadAsync(true, ct);
+            var v = await reader.ReadAsync(ct);
             return Results.Ok(new { v.Site, v.Services, v.Contact, v.Policy, gallery = Array.Empty<object>(), catalogPath = "/api/v1/public/rooms" });
         }).Produces<PublicWebsiteResponse>();
         group.MapGet("/media/website/{id:guid}.png", async (Guid id, IWebsiteFacade f, HttpContext h) =>

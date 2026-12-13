@@ -31,6 +31,7 @@ using Hv.Website.Presentation;
 using Hv.Identity.Infrastructure;
 using HospedajeVargas.Api.Security;
 using HospedajeVargas.Api.Orchestration;
+using HospedajeVargas.Api.Caching;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography.X509Certificates;
@@ -261,6 +262,10 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IContentStore,ContentStore>();
     builder.Services.AddSingleton<ICoverStore>(new CoverStore(builder.Configuration["Website:MediaDirectory"],builder.Environment.ContentRootPath));
     builder.Services.AddScoped<IWebsiteFacade,WebsiteFacade>();
+    builder.Services.AddSingleton<PublicWebsiteRedis>();
+    builder.Services.AddScoped<IPublicWebsiteReader,PublicWebsiteReader>();
+    if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Redis")))
+        builder.Services.AddSingleton<IOutboxConsumer, PublicWebsiteInvalidation>();
     builder.Services.AddScoped<IWebsiteTransaction>(p=>new WebsiteTransaction(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<ContentDb>(),p.GetRequiredService<ReportingDbContext>()],
         p.GetRequiredService<IIdentityFacade>(),p.GetRequiredService<IAuditWriter>(),p.GetRequiredService<OutboxStore>()));
