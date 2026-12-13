@@ -11,13 +11,13 @@ public static class CancellationEndpoints
     {
         routes.MapPost("/api/v1/reservations/{id:guid}/cancel",async(Guid id,CancelRequest input,HttpContext h,IReservationCancellation cancellation)=>
             await Execute(h,id,cancellation,"cancel",input.Confirmed,input.Reason,null))
-            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST","CUSTOMER"));
+            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST","CUSTOMER")).Produces<ReservationView>();
         routes.MapPost("/api/v1/operations/reservations/{id:guid}/no-show",async(Guid id,NoShowRequest input,HttpContext h,IReservationCancellation cancellation)=>
             await Execute(h,id,cancellation,"no-show",true,input.Reason,null))
-            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
+            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST")).Produces<ReservationView>();
         routes.MapPost("/api/v1/admin/reservations/{id:guid}/critical-cancellation",async(Guid id,CriticalCancellationRequest input,HttpContext h,IReservationCancellation cancellation)=>
             await Execute(h,id,cancellation,"critical",true,input.Reason,input.IncidentId))
-            .RequireAuthorization(p=>p.RequireRole("ADMIN"));
+            .RequireAuthorization(p=>p.RequireRole("ADMIN")).Produces<ReservationView>();
     }
     private static async Task<IResult> Execute(HttpContext h,Guid id,IReservationCancellation cancellation,string operation,bool confirmed,string? reason,Guid? incidentId)
     {

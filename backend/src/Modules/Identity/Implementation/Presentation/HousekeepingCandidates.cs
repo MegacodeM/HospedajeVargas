@@ -17,6 +17,6 @@ public static class HousekeepingCandidates
                !int.TryParse(q["pageSize"].FirstOrDefault()??"20",out var size) || size is <1 or >50)return Results.BadRequest();
             h.Response.Headers.CacheControl="no-store";
             return Results.Ok(await identity.ListHousekeepingCandidatesAsync(page,size,h.RequestAborted));
-        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
+        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST")).Produces<HousekeepingCandidatePage>();
     }
 }

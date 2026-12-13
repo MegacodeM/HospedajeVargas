@@ -11,16 +11,16 @@ public static class ReportingEndpoints
     {
         var group=routes.MapGroup("/api/v1/admin").RequireAuthorization(p=>p.RequireRole("ADMIN"));
         group.MapGet("/reports/occupancy",async (HttpContext h,IReportingFacade f)=>
-        { if(!Range(h,["from","to"],out var from,out var to))return Results.BadRequest();h.Response.Headers.CacheControl="no-store";var value=await f.OccupancyAsync(from,to,h.RequestAborted);return value is null?Results.BadRequest():Results.Ok(value); });
+        { if(!Range(h,["from","to"],out var from,out var to))return Results.BadRequest();h.Response.Headers.CacheControl="no-store";var value=await f.OccupancyAsync(from,to,h.RequestAborted);return value is null?Results.BadRequest():Results.Ok(value); }).Produces<OccupancyReport>();
         group.MapGet("/reports/revenue",async (HttpContext h,IReportingFacade f)=>
-        { if(!Range(h,["from","to"],out var from,out var to))return Results.BadRequest();h.Response.Headers.CacheControl="no-store";return Results.Ok(await f.RevenueAsync(from,to,h.RequestAborted)); });
+        { if(!Range(h,["from","to"],out var from,out var to))return Results.BadRequest();h.Response.Headers.CacheControl="no-store";return Results.Ok(await f.RevenueAsync(from,to,h.RequestAborted)); }).Produces<RevenueReport>();
         group.MapGet("/reports/reservations",async (HttpContext h,IReportingFacade f)=>
         {
             if(!Range(h,["from","to","status","channel"],out var from,out var to))return Results.BadRequest();
             var status=h.Request.Query["status"].FirstOrDefault();var channel=h.Request.Query["channel"].FirstOrDefault();
             if(status is not null and not ("PENDIENTE" or "CONFIRMADA" or "EXPIRADA" or "CANCELADA" or "CHECK_IN" or "FINALIZADA") || channel is not null and not ("WEB" or "PRESENCIAL" or "TELEFONICO"))return Results.BadRequest();
             h.Response.Headers.CacheControl="no-store";return Results.Ok(await f.ReservationsAsync(from,to,status,channel,h.RequestAborted));
-        });
+        }).Produces<ReservationsReport>();
         group.MapGet("/audit",async (HttpContext h,IReportingFacade f)=>
         {
             var q=h.Request.Query;
@@ -33,7 +33,7 @@ public static class ReportingEndpoints
             var action=q["action"].FirstOrDefault();var result=q["result"].FirstOrDefault();
             if(action is {Length: > 80} || result is not null and not ("SUCCESS" or "REJECTED" or "FAILURE"))return Results.BadRequest();
             h.Response.Headers.CacheControl="no-store";return Results.Ok(await f.AuditAsync(page,size,from,to,action,result,h.RequestAborted));
-        });
+        }).Produces<AuditPage>();
     }
     private static bool Range(HttpContext h,string[] allowed,out DateOnly from,out DateOnly to)
     {

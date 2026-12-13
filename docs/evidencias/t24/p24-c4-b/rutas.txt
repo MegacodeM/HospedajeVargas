@@ -1,0 +1,60 @@
+{
+  "catalogP0": 66,
+  "deferredP1": [
+    {
+      "id": "EP-08",
+      "rf": "RF-006",
+      "method": "PATCH",
+      "path": "/api/v1/me/profile",
+      "access": "CUSTOMER propio",
+      "status": "200",
+      "key": "No"
+    },
+    {
+      "id": "EP-66",
+      "rf": "RF-040",
+      "method": "POST",
+      "path": "/api/v1/admin/website/gallery",
+      "access": "ADMIN",
+      "status": "201",
+      "key": "No"
+    },
+    {
+      "id": "EP-67",
+      "rf": "RF-040",
+      "method": "PATCH",
+      "path": "/api/v1/admin/website/gallery/{id}",
+      "access": "ADMIN",
+      "status": "200",
+      "key": "No"
+    }
+  ],
+  "registered": 70,
+  "infrastructure": [
+    {
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready"
+    },
+    {
+      "method": "GET",
+      "path": "/media/rooms/{id:guid}.png"
+    },
+    {
+      "method": "GET",
+      "path": "/media/website/{id:guid}.png"
+    }
+  ],
+  "generated": 70,
+  "missingRegistered": [],
+  "extraRegistered": [],
+  "missingOpenApi": [],
+  "extraOpenApi": [],
+  "duplicateCatalog": [],
+  "duplicateRegistered": [],
+  "duplicateOpenApi": [],
+  "metadataDifferences": []
+}

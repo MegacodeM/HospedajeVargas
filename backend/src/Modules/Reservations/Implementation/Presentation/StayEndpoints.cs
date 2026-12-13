@@ -8,13 +8,14 @@ namespace Hv.Reservations.Presentation;
 
 public static class StayEndpoints
 {
+    private sealed record CheckOutResponse(ReservationView Reservation, Guid? CleaningTaskId);
     public static void MapStays(this IEndpointRouteBuilder routes)
     {
         var group=routes.MapGroup("/api/v1/operations/reservations").RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
         group.MapPost("/{id:guid}/check-in",async(Guid id,CheckInRequest input,HttpContext h,IStayService service)=>
-            await Execute(h,id,service,true,input.IdentityVerified));
+            await Execute(h,id,service,true,input.IdentityVerified)).Produces<ReservationView>();
         group.MapPost("/{id:guid}/check-out",async(Guid id,CheckOutRequest input,HttpContext h,IStayService service)=>
-            await Execute(h,id,service,false,false));
+            await Execute(h,id,service,false,false)).Produces<CheckOutResponse>();
     }
     private static async Task<IResult> Execute(HttpContext h,Guid id,IStayService service,bool checkIn,bool identityVerified)
     {

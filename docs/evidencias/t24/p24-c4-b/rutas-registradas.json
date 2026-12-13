@@ -1,0 +1,290 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/incidents/{id:guid}/resolve"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/maintenance/{id:guid}/close"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/rates/base"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/rates/festive"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/rates/festive"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/rates/festive/{id:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/reports/occupancy"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/reports/reservations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/reports/revenue"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/reservations/{id:guid}/critical-cancellation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/room-types"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/room-types"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/room-types/{id:guid}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/room-types/{id:guid}/base-rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/rooms"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/rooms"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/rooms/{id:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/rooms/{id:guid}/blocks"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/rooms/{id:guid}/maintenance"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/rooms/{id:guid}/photo"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/rooms/{id:guid}/publication"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/users/{id:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/website/"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/website/contact"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/website/cover"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/website/general"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/website/policy-text"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/website/services"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/website/services/{id:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/csrf"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/me"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/housekeeping/tasks/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/housekeeping/tasks/{id:guid}/complete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/housekeeping/tasks/{id:guid}/start"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/notifications/"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/me/notifications/{id:guid}/read"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/availability"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/board"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/cleaning-tasks/"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/operations/cleaning-tasks/{id:guid}/assignee"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/housekeeping-candidates"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/incidents"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/operations/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/operations/reservations/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/operations/reservations/{id:guid}/check-in"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/operations/reservations/{id:guid}/check-out"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/operations/reservations/{id:guid}/no-show"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/operations/rooms/{id:guid}/incidents"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/availability"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/quote"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/rooms"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/rooms/{id:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/website"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reservations/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reservations/"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reservations/{id:guid}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reservations/{id:guid}/cancel"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reservations/{id:guid}/payments/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reservations/{id:guid}/payments/"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reservations/{id:guid}/payments/{paymentId:guid}"
+  },
+  {
+    "method": "GET",
+    "path": "/health"
+  },
+  {
+    "method": "GET",
+    "path": "/health/ready"
+  },
+  {
+    "method": "GET",
+    "path": "/media/rooms/{id:guid}.png"
+  },
+  {
+    "method": "GET",
+    "path": "/media/website/{id:guid}.png"
+  },
+  {
+    "method": "GET",
+    "path": "/openapi/{documentName}.json"
+  },
+  {
+    "method": "GET",
+    "path": "/openapi/routes"
+  }
+]

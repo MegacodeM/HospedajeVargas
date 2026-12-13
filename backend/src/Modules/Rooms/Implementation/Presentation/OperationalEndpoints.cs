@@ -12,25 +12,25 @@ public static class OperationalEndpoints
     {
         routes.MapPost("/api/v1/operations/rooms/{id:guid}/incidents",async(Guid id,CreateIncident input,HttpContext h,IOperationalService service)=>
             await Execute(h,key=>service.CreateIncidentAsync(Actor(h),id,key,input,h.RequestAborted)))
-            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST","HOUSEKEEPING"));
+            .RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST","HOUSEKEEPING")).Produces<IncidentView>(201);
         routes.MapGet("/api/v1/operations/incidents",async(HttpContext h,IOperationalService service)=>
         {
             var f=Filter(h,true);h.Response.Headers.CacheControl="no-store";
             return f is null?Results.BadRequest():Results.Ok(await service.IncidentsAsync(f.Value.Page,f.Value.Size,f.Value.Status,f.Value.Room,h.RequestAborted));
-        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
+        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST")).Produces<OperationalPage<IncidentView>>();
         routes.MapGet("/api/v1/admin/rooms/{id:guid}/blocks",async(Guid id,HttpContext h,IOperationalService service,IStayRoomOperations rooms)=>
         {
             var f=Filter(h,false);h.Response.Headers.CacheControl="no-store";
             if(id==Guid.Empty || f is null)return Results.BadRequest();
             if(await rooms.GetAsync(id,h.RequestAborted) is null)return Results.NotFound();
             return Results.Ok(await service.BlocksAsync(id,f.Value.Page,f.Value.Size,h.RequestAborted));
-        }).RequireAuthorization(p=>p.RequireRole("ADMIN"));
+        }).RequireAuthorization(p=>p.RequireRole("ADMIN")).Produces<OperationalPage<BlockView>>();
         routes.MapPost("/api/v1/admin/rooms/{id:guid}/maintenance",async(Guid id,PlanMaintenance input,HttpContext h,IOperationalService service)=>
-            await Execute(h,key=>service.PlanAsync(Actor(h),id,key,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN"));
+            await Execute(h,key=>service.PlanAsync(Actor(h),id,key,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN")).Produces<BlockView>(201);
         routes.MapPost("/api/v1/admin/incidents/{id:guid}/resolve",async(Guid id,ResolveOperational input,HttpContext h,IOperationalService service)=>
-            await Execute(h,key=>service.ResolveAsync(Actor(h),id,key,true,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN"));
+            await Execute(h,key=>service.ResolveAsync(Actor(h),id,key,true,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN")).Produces<IncidentView>();
         routes.MapPost("/api/v1/admin/maintenance/{id:guid}/close",async(Guid id,ResolveOperational input,HttpContext h,IOperationalService service)=>
-            await Execute(h,key=>service.ResolveAsync(Actor(h),id,key,false,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN"));
+            await Execute(h,key=>service.ResolveAsync(Actor(h),id,key,false,input,h.RequestAborted))).RequireAuthorization(p=>p.RequireRole("ADMIN")).Produces<BlockView>();
     }
     private static OperationalActor Actor(HttpContext h)=>new(Guid.Parse(h.User.FindFirstValue(ClaimTypes.NameIdentifier)!),Guid.Parse(h.User.FindFirstValue("hv-session-id")!),
         h.User.FindFirstValue(ClaimTypes.Role)!, (Guid)h.Items["CorrelationId"]!);

@@ -8,14 +8,15 @@ namespace Hv.Identity.Presentation;
 
 public static class IdentityAuthentication
 {
+    private sealed record LoginResponse(DirectoryUser User, string? ReturnPath);
     public static void MapIdentityAuthentication(this WebApplication app)
     {
-        app.MapPost("/api/v1/auth/register", Register);
-        app.MapPost("/api/v1/auth/login", Login);
-        app.MapGet("/api/v1/auth/me", Me);
-        app.MapPost("/api/v1/auth/logout", Logout);
-        app.MapPost("/api/v1/admin/users", CreateWorker);
-        app.MapPatch("/api/v1/admin/users/{id:guid}", UpdateAccount);
+        app.MapPost("/api/v1/auth/register", Register).Produces<DirectoryUser>(201);
+        app.MapPost("/api/v1/auth/login", Login).Produces<LoginResponse>();
+        app.MapGet("/api/v1/auth/me", Me).Produces<DirectoryUser>();
+        app.MapPost("/api/v1/auth/logout", Logout).Produces(204);
+        app.MapPost("/api/v1/admin/users", CreateWorker).Produces<DirectoryUser>(201);
+        app.MapPatch("/api/v1/admin/users/{id:guid}", UpdateAccount).Produces<DirectoryUser>();
     }
     private static Guid Correlation(HttpContext http) => (Guid)http.Items["CorrelationId"]!;
     private static bool Actor(HttpContext http, out Guid id, out Guid session)

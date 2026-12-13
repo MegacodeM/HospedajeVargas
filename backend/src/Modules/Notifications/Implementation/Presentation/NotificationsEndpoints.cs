@@ -21,13 +21,13 @@ public static class NotificationsEndpoints
             if (q.TryGetValue("unread", out var value)) { if (!bool.TryParse(value, out var parsed)) return Results.BadRequest(); unread = parsed; }
             h.Response.Headers.CacheControl = "no-store";
             return Results.Ok(await service.ListOwnAsync(UserId(h), page, size, unread, h.RequestAborted));
-        });
+        }).Produces<NotificationPage>();
         group.MapPut("/{id:guid}/read", async (Guid id, HttpContext h, INotificationsFacade service) =>
         {
             h.Response.Headers.CacheControl = "no-store";
             var result = await service.MarkOwnReadAsync(UserId(h), id, h.RequestAborted);
             return result is null ? Results.NotFound() : Results.Ok(result);
-        });
+        }).Produces<NotificationView>();
     }
     private static Guid UserId(HttpContext h) => Guid.Parse(h.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }

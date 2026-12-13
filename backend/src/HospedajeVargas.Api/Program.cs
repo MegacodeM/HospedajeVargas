@@ -49,6 +49,7 @@ using Hv.Notifications.Infrastructure;
 using Hv.Notifications.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOpenApi();
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole();
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
@@ -129,7 +130,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<INotificationsStore, NotificationsStore>();
     builder.Services.AddScoped<INotificationDelivery>(p => p.GetRequiredService<INotificationsStore>());
     builder.Services.AddScoped<INotificationsFacade, NotificationsService>();
-    if (!migrate) { builder.Services.AddHostedService<OutboxWorker>(); builder.Services.AddHostedService<ReservationExpiryWorker>(); }
+    if (!migrate && !(builder.Environment.IsDevelopment() && args.Contains("--openapi-export", StringComparer.Ordinal))) { builder.Services.AddHostedService<OutboxWorker>(); builder.Services.AddHostedService<ReservationExpiryWorker>(); }
     builder.Services.AddScoped(provider => new IdentityDbContext(
         new DbContextOptionsBuilder<IdentityDbContext>()
             .UseNpgsql(provider.GetRequiredService<NpgsqlConnection>(), options =>
@@ -313,6 +314,25 @@ if (migrate)
     return 0;
 }
 app.UseMiddleware<ProblemDetailsMiddleware>();
+if (app.Environment.IsDevelopment())
+{
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.StartsWithSegments("/openapi") &&
+            (context.Connection.RemoteIpAddress is null || !System.Net.IPAddress.IsLoopback(context.Connection.RemoteIpAddress)))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        await next(context);
+    });
+    app.MapOpenApi();
+    app.MapGet("/openapi/routes", (IEnumerable<EndpointDataSource> sources) =>
+        sources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>()
+            .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? [])
+                .Select(method => new { method, path = endpoint.RoutePattern.RawText }))
+            .OrderBy(route => route.path).ThenBy(route => route.method)).ExcludeFromDescription();
+}
 app.Use(async (context,next) =>
 {
     if (context.Request.Path.Equals("/api/v1/admin/website/cover",StringComparison.OrdinalIgnoreCase) ||
@@ -390,14 +410,14 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         if (query.TryGetValue("active", out var activeValue)) { if (!bool.TryParse(activeValue, out var parsed)) return Results.BadRequest(); active = parsed; }
         context.Response.Headers.CacheControl = "no-store";
         return Results.Ok(await directory.ListAsync(page, size, role, active, context.RequestAborted));
-    });
+    }).Produces<UserDirectoryPage>();
 }
 app.MapGet("/api/v1/auth/csrf", (HttpContext context, IAntiforgery antiforgery) =>
 {
     context.Response.Headers.CacheControl = "no-store";
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Results.Ok(new { requestToken = tokens.RequestToken });
-});
+}).Produces<CsrfTokenResponse>();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 app.MapGet("/health/ready", async (CancellationToken cancellationToken) =>
 {
@@ -414,3 +434,5 @@ app.MapGet("/health/ready", async (CancellationToken cancellationToken) =>
 });
 await app.RunAsync();
 return 0;
+
+internal sealed record CsrfTokenResponse(string? RequestToken);

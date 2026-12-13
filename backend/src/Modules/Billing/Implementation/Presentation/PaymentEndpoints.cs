@@ -28,7 +28,7 @@ public static class PaymentEndpoints
             if(result.Code is not null)h.Items["ProblemCode"]=result.Code;
             if(result.Status==503)h.Response.Headers.RetryAfter="1";
             return Results.StatusCode(result.Status);
-        });
+        }).Produces<PaymentResult>(201);
         group.MapGet("",async(Guid id,HttpContext h,IPayments payments)=>
         {
             h.Response.Headers.CacheControl="no-store";var q=h.Request.Query;
@@ -37,13 +37,13 @@ public static class PaymentEndpoints
                 !int.TryParse(q["pageSize"].FirstOrDefault()??"20",out var size) || size is <1 or >50) return Results.BadRequest();
             var result=await payments.ListAsync(Actor(h),id,page,size,h.RequestAborted);
             return result is null ? Results.NotFound() : Results.Ok(result);
-        });
+        }).Produces<PaymentPage>();
         group.MapGet("/{paymentId:guid}",async(Guid id,Guid paymentId,HttpContext h,IPayments payments)=>
         {
             h.Response.Headers.CacheControl="no-store";
             var result=await payments.GetAsync(Actor(h),id,paymentId,h.RequestAborted);
             return result is null ? Results.NotFound() : Results.Ok(result);
-        });
+        }).Produces<PaymentView>();
     }
     private static PaymentActor Actor(HttpContext h)=>new(Guid.Parse(h.User.FindFirstValue(ClaimTypes.NameIdentifier)!),
         Guid.Parse(h.User.FindFirstValue("hv-session-id")!),h.User.FindFirstValue(ClaimTypes.Role)!, (Guid)h.Items["CorrelationId"]!);

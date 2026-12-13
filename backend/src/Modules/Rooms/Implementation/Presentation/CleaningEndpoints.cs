@@ -12,13 +12,13 @@ public static class CleaningEndpoints
     {
         var operations=routes.MapGroup("/api/v1/operations/cleaning-tasks").RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
         operations.AddEndpointFilter(async(c,next)=>{try{return await next(c);}catch(InventoryException e){return Results.StatusCode(e.Status);}});
-        operations.MapGet("",async(HttpContext h,ICleaningService service)=>{h.Response.Headers.CacheControl="no-store";return Results.Ok(await service.ListAsync(Actor(h),Filter(h,false),false,h.RequestAborted));});
-        operations.MapPut("/{id:guid}/assignee",async(Guid id,AssignCleaning input,HttpContext h,ICleaningService service)=>Result(h,await service.AssignAsync(Actor(h),id,input,h.RequestAborted)));
+        operations.MapGet("",async(HttpContext h,ICleaningService service)=>{h.Response.Headers.CacheControl="no-store";return Results.Ok(await service.ListAsync(Actor(h),Filter(h,false),false,h.RequestAborted));}).Produces<CleaningPage>();
+        operations.MapPut("/{id:guid}/assignee",async(Guid id,AssignCleaning input,HttpContext h,ICleaningService service)=>Result(h,await service.AssignAsync(Actor(h),id,input,h.RequestAborted))).Produces<CleaningTaskView>();
         var own=routes.MapGroup("/api/v1/housekeeping/tasks").RequireAuthorization(p=>p.RequireRole("HOUSEKEEPING"));
         own.AddEndpointFilter(async(c,next)=>{try{return await next(c);}catch(InventoryException e){return Results.StatusCode(e.Status);}});
-        own.MapGet("",async(HttpContext h,ICleaningService service)=>{h.Response.Headers.CacheControl="no-store";return Results.Ok(await service.ListAsync(Actor(h),Filter(h,true),true,h.RequestAborted));});
-        own.MapPost("/{id:guid}/start",async(Guid id,CleaningCommand input,HttpContext h,ICleaningService service)=>await Execute(h,id,service,false));
-        own.MapPost("/{id:guid}/complete",async(Guid id,CleaningCommand input,HttpContext h,ICleaningService service)=>await Execute(h,id,service,true));
+        own.MapGet("",async(HttpContext h,ICleaningService service)=>{h.Response.Headers.CacheControl="no-store";return Results.Ok(await service.ListAsync(Actor(h),Filter(h,true),true,h.RequestAborted));}).Produces<CleaningPage>();
+        own.MapPost("/{id:guid}/start",async(Guid id,CleaningCommand input,HttpContext h,ICleaningService service)=>await Execute(h,id,service,false)).Produces<CleaningTaskView>();
+        own.MapPost("/{id:guid}/complete",async(Guid id,CleaningCommand input,HttpContext h,ICleaningService service)=>await Execute(h,id,service,true)).Produces<CleaningTaskView>();
     }
     private static CleaningActor Actor(HttpContext h)=>new(Guid.Parse(h.User.FindFirstValue(ClaimTypes.NameIdentifier)!),Guid.Parse(h.User.FindFirstValue("hv-session-id")!),
         h.User.FindFirstValue(ClaimTypes.Role)!, (Guid)h.Items["CorrelationId"]!);

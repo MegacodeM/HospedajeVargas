@@ -25,17 +25,17 @@ public static class InventoryEndpoints
             catch (JsonException) { return Results.BadRequest(); }
         });
         group.MapGet("/room-types", async (HttpContext h, IRoomsFacade f) =>
-            Results.Ok(await f.TypesAsync(Filter(h,false),h.RequestAborted)));
+            Results.Ok(await f.TypesAsync(Filter(h,false),h.RequestAborted))).Produces<InventoryPage<RoomTypeView>>();
         group.MapGet("/rooms", async (HttpContext h, IRoomsFacade f) =>
-            Results.Ok(await f.RoomsAsync(Filter(h,true),h.RequestAborted)));
+            Results.Ok(await f.RoomsAsync(Filter(h,true),h.RequestAborted))).Produces<InventoryPage<RoomView>>();
         group.MapPost("/room-types", async (CreateRoomType body, HttpContext h, IRoomsFacade f) =>
-            Results.Json(await f.CreateAsync(Actor(h),body,h.RequestAborted),statusCode:201));
+            Results.Json(await f.CreateAsync(Actor(h),body,h.RequestAborted),statusCode:201)).Produces<RoomTypeView>(201);
         group.MapPost("/rooms", async (CreateRoom body, HttpContext h, IRoomsFacade f) =>
-            Results.Json(await f.CreateAsync(Actor(h),body,h.RequestAborted),statusCode:201));
+            Results.Json(await f.CreateAsync(Actor(h),body,h.RequestAborted),statusCode:201)).Produces<RoomView>(201);
         group.MapPatch("/room-types/{id:guid}", async (Guid id, JsonElement body, HttpContext h, IRoomsFacade f) =>
-            Results.Ok(await f.UpdateAsync(Actor(h),Id(id),Patch<UpdateRoomType>(body),h.RequestAborted)));
+            Results.Ok(await f.UpdateAsync(Actor(h),Id(id),Patch<UpdateRoomType>(body),h.RequestAborted))).Accepts<UpdateRoomType>("application/json").Produces<RoomTypeView>();
         group.MapPatch("/rooms/{id:guid}", async (Guid id, JsonElement body, HttpContext h, IRoomsFacade f) =>
-            Results.Ok(await f.UpdateAsync(Actor(h),Id(id),Patch<UpdateRoom>(body),h.RequestAborted)));
+            Results.Ok(await f.UpdateAsync(Actor(h),Id(id),Patch<UpdateRoom>(body),h.RequestAborted))).Accepts<UpdateRoom>("application/json").Produces<RoomView>();
     }
     private static T Patch<T>(JsonElement json)
     {

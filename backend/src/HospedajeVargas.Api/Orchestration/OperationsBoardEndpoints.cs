@@ -24,6 +24,6 @@ public static class OperationsBoardEndpoints
             h.Response.Headers.CacheControl="no-store";
             try{return Results.Ok(await board.GetAsync(date,page,size,h.RequestAborted));}
             catch(ReservationFault e){return Results.StatusCode(e.Status);}
-        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST"));
+        }).RequireAuthorization(p=>p.RequireRole("ADMIN","RECEPTIONIST")).Produces<OperationsBoardView>();
     }
 }
