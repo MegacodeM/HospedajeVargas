@@ -1,1 +1,13 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Hospedaje Vargas</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Hospedaje Vargas</title><script>
+if (location.pathname === '/') {
+  fetch('/api/v1/public/website', { credentials: 'same-origin', cache: 'no-store' })
+    .then(response => response.ok ? response.json() : null)
+    .then(website => {
+      const url = website?.site?.cover?.url;
+      if (typeof url !== 'string' || !/^\/media\/website\/[0-9a-f-]+\.png$/i.test(url)) return;
+      const preload = document.createElement('link');
+      preload.rel = 'preload'; preload.as = 'image'; preload.href = url; preload.fetchPriority = 'high';
+      document.head.appendChild(preload);
+    }).catch(() => {});
+}
+</script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

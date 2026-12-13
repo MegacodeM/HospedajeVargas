@@ -1,0 +1,5 @@
+Lighthouse 1: LCP 5875.4395 ms
+Lighthouse 2: LCP 5789.4985 ms
+Lighthouse 3: LCP 5789.008 ms
+LCP mediana ms: 5789.4985
+

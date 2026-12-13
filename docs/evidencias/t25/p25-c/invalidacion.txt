@@ -1,0 +1,69 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.93]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.97]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:01.00]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.10] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.97] Docker container 315be805ca67 created
+[testcontainers.org 00:00:01.26] Start Docker container 315be805ca67
+[testcontainers.org 00:00:01.97] Wait for Docker container 315be805ca67 to complete readiness checks
+[testcontainers.org 00:00:01.98] Docker container 315be805ca67 ready
+[testcontainers.org 00:00:04.46] Docker container abc7a562afd6 created
+[testcontainers.org 00:00:04.51] Start Docker container abc7a562afd6
+[testcontainers.org 00:00:05.22] Wait for Docker container abc7a562afd6 to complete readiness checks
+[testcontainers.org 00:00:05.27] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container abc7a562afd6
+[testcontainers.org 00:00:06.47] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container abc7a562afd6
+[testcontainers.org 00:00:07.63] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container abc7a562afd6
+[testcontainers.org 00:00:08.76] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container abc7a562afd6
+[testcontainers.org 00:00:08.88] Docker container abc7a562afd6 ready
+[testcontainers.org 00:00:09.47] Docker container 76e3c60616f2 created
+[testcontainers.org 00:00:09.57] Start Docker container 76e3c60616f2
+[testcontainers.org 00:00:10.20] Wait for Docker container 76e3c60616f2 to complete readiness checks
+[testcontainers.org 00:00:10.22] Execute "redis-cli ping" at Docker container 76e3c60616f2
+[testcontainers.org 00:00:10.31] Docker container 76e3c60616f2 ready
+[testcontainers.org 00:00:36.28] Delete Docker container 76e3c60616f2
+[testcontainers.org 00:00:37.03] Delete Docker container abc7a562afd6
+[xUnit.net 00:00:39.11]     Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit [FAIL]
+[xUnit.net 00:00:39.11]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:39.11]                  ↓ (pos 0)
+[xUnit.net 00:00:39.11]       Expected: "PENDING"
+[xUnit.net 00:00:39.11]       Actual:   "DELIVERED"
+[xUnit.net 00:00:39.11]                  ↑ (pos 0)
+[xUnit.net 00:00:39.11]       Stack Trace:
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationScenario.cs(34,0): at Hv.IntegrationTests.HttpsCsrfTests.P25CInvalidationScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache)
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationScenario.cs(39,0): at Hv.IntegrationTests.HttpsCsrfTests.P25CInvalidationScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache)
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs(83,0): at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit()
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit()
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit()
+[xUnit.net 00:00:39.13]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit()
+[xUnit.net 00:00:39.13]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:39.16]   Finished:    Hv.IntegrationTests
+  Con error Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit [38 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "PENDING"
+Actual:   "DELIVERED"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at Hv.IntegrationTests.HttpsCsrfTests.P25CInvalidationScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache) in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationScenario.cs:line 34
+   at Hv.IntegrationTests.HttpsCsrfTests.P25CInvalidationScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache) in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationScenario.cs:line 39
+   at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs:line 83
+   at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25CInvalidationTests.cs:line 85
+--- End of stack trace from previous location ---
+
+No se pudo ejecutar la serie de pruebas.
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 40.0139 Segundos
