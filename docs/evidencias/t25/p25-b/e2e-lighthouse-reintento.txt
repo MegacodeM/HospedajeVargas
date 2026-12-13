@@ -1,0 +1,81 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.22]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.30]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.39]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.15] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:01.04] Docker container 05563bed038a created
+[testcontainers.org 00:00:01.16] Start Docker container 05563bed038a
+[testcontainers.org 00:00:01.74] Wait for Docker container 05563bed038a to complete readiness checks
+[testcontainers.org 00:00:01.75] Docker container 05563bed038a ready
+[testcontainers.org 00:00:04.13] Docker container 0a740ee291fc created
+[testcontainers.org 00:00:04.15] Start Docker container 0a740ee291fc
+[testcontainers.org 00:00:04.70] Wait for Docker container 0a740ee291fc to complete readiness checks
+[testcontainers.org 00:00:04.78] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0a740ee291fc
+[testcontainers.org 00:00:06.13] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0a740ee291fc
+[testcontainers.org 00:00:07.25] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0a740ee291fc
+[testcontainers.org 00:00:08.36] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 0a740ee291fc
+[testcontainers.org 00:00:08.49] Docker container 0a740ee291fc ready
+[testcontainers.org 00:00:09.24] Docker container 871bdd391456 created
+[testcontainers.org 00:00:09.28] Start Docker container 871bdd391456
+[testcontainers.org 00:00:09.85] Wait for Docker container 871bdd391456 to complete readiness checks
+[testcontainers.org 00:00:09.87] Execute "redis-cli ping" at Docker container 871bdd391456
+[testcontainers.org 00:00:09.94] Docker container 871bdd391456 ready
+[testcontainers.org 00:01:19.90] Delete Docker container 871bdd391456
+[testcontainers.org 00:01:20.64] Delete Docker container 0a740ee291fc
+[xUnit.net 00:01:22.17]     Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis [FAIL]
+[xUnit.net 00:01:22.17]       Prueba de navegador/Lighthouse falló: Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+    at #loadSync (node:internal/modules/esm/loader:796:49)
+    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+    at afterResolve (node:internal/modules/esm/loader:603:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+    at node:internal/modules/esm/loader:628:32
+
+[xUnit.net 00:01:22.17]       Stack Trace:
+[xUnit.net 00:01:22.17]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteScenario.cs(22,0): at Hv.IntegrationTests.HttpsCsrfTests.P25BWebsiteScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache, Int32 port, String root)
+[xUnit.net 00:01:22.17]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(83,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:01:22.17]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:01:22.17]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:01:22.17]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:01:22.17]         --- End of stack trace from previous location ---
+[xUnit.net 00:01:22.20]   Finished:    Hv.IntegrationTests
+  Con error Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis [1 m 21 s]
+  Mensaje de error:
+   Prueba de navegador/Lighthouse falló: Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+    at #loadSync (node:internal/modules/esm/loader:796:49)
+    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+    at afterResolve (node:internal/modules/esm/loader:603:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+    at node:internal/modules/esm/loader:628:32
+
+  Seguimiento de la pila:
+     at Hv.IntegrationTests.HttpsCsrfTests.P25BWebsiteScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache, Int32 port, String root) in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteScenario.cs:line 22
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 83
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+--- End of stack trace from previous location ---
+
+No se pudo ejecutar la serie de pruebas.
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 1.3866 Minutos

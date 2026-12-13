@@ -1,0 +1,41 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.15]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.21]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.24]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.12] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.52] Docker container bdc1dd7dce84 created
+[testcontainers.org 00:00:00.61] Start Docker container bdc1dd7dce84
+[testcontainers.org 00:00:00.96] Wait for Docker container bdc1dd7dce84 to complete readiness checks
+[testcontainers.org 00:00:00.97] Docker container bdc1dd7dce84 ready
+[testcontainers.org 00:00:03.55] Docker container a8e8385651c3 created
+[testcontainers.org 00:00:03.58] Start Docker container a8e8385651c3
+[testcontainers.org 00:00:04.00] Wait for Docker container a8e8385651c3 to complete readiness checks
+[testcontainers.org 00:00:04.02] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a8e8385651c3
+[testcontainers.org 00:00:05.34] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a8e8385651c3
+[testcontainers.org 00:00:06.46] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a8e8385651c3
+[testcontainers.org 00:00:07.61] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a8e8385651c3
+[testcontainers.org 00:00:08.68] Docker container a8e8385651c3 ready
+[testcontainers.org 00:00:09.35] Docker container 76b0de35f9b0 created
+[testcontainers.org 00:00:09.37] Start Docker container 76b0de35f9b0
+[testcontainers.org 00:00:09.76] Wait for Docker container 76b0de35f9b0 to complete readiness checks
+[testcontainers.org 00:00:09.79] Execute "redis-cli ping" at Docker container 76b0de35f9b0
+[testcontainers.org 00:00:09.87] Docker container 76b0de35f9b0 ready
+[testcontainers.org 00:01:10.94] Delete Docker container 76b0de35f9b0
+[testcontainers.org 00:01:11.82] Delete Docker container a8e8385651c3
+[xUnit.net 00:01:14.59]   Finished:    Hv.IntegrationTests
+  Correctas Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis [1 m 14 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 1
+     Correcto: 1
+ Tiempo total: 1.2570 Minutos

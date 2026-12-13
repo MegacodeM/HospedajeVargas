@@ -1,0 +1,47 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.18]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.25]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.29]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.15] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.78] Docker container 7cea4ce46dd9 created
+[testcontainers.org 00:00:00.88] Start Docker container 7cea4ce46dd9
+[testcontainers.org 00:00:01.53] Wait for Docker container 7cea4ce46dd9 to complete readiness checks
+[testcontainers.org 00:00:01.57] Docker container 7cea4ce46dd9 ready
+[testcontainers.org 00:00:04.45] Docker container a39651a51317 created
+[testcontainers.org 00:00:04.50] Start Docker container a39651a51317
+[testcontainers.org 00:00:05.40] Wait for Docker container a39651a51317 to complete readiness checks
+[testcontainers.org 00:00:05.43] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a39651a51317
+[testcontainers.org 00:00:06.64] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a39651a51317
+[testcontainers.org 00:00:07.93] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a39651a51317
+[testcontainers.org 00:00:09.08] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a39651a51317
+[testcontainers.org 00:00:09.19] Docker container a39651a51317 ready
+[testcontainers.org 00:00:10.25] Docker container 0e3ec1e012b5 created
+[testcontainers.org 00:00:10.28] Start Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:10.67] Wait for Docker container 0e3ec1e012b5 to complete readiness checks
+[testcontainers.org 00:00:10.70] Execute "redis-cli ping" at Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:11.78] Execute "redis-cli ping" at Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:11.85] Docker container 0e3ec1e012b5 ready
+[testcontainers.org 00:00:26.80] Stop Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:28.79] Start Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:29.59] Wait for Docker container 0e3ec1e012b5 to complete readiness checks
+[testcontainers.org 00:00:29.60] Execute "redis-cli ping" at Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:29.66] Docker container 0e3ec1e012b5 ready
+[testcontainers.org 00:00:30.03] Delete Docker container 0e3ec1e012b5
+[testcontainers.org 00:00:30.81] Delete Docker container a39651a51317
+[xUnit.net 00:00:32.18]   Finished:    Hv.IntegrationTests
+  Correctas Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations [31 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 1
+     Correcto: 1
+ Tiempo total: 32.9666 Segundos

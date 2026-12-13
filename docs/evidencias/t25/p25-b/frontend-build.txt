@@ -1,0 +1,44 @@
+
+> hospedaje-vargas-frontend@0.0.1 build
+> tsc -b && vite build --outDir .p25b-build --emptyOutDir false
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 101 modules transformed.
+rendering chunks...
+computing gzip size...
+.p25b-build/index.html                                      0.36 kB │ gzip:  0.26 kB
+.p25b-build/assets/inter-latin-400-normal-C38fXH4l.woff2   23.66 kB
+.p25b-build/assets/inter-latin-500-normal-Cerq10X2.woff2   24.27 kB
+.p25b-build/assets/inter-latin-700-normal-Yt3aPRUw.woff2   24.36 kB
+.p25b-build/assets/inter-latin-600-normal-LgqL8muc.woff2   24.45 kB
+.p25b-build/assets/inter-latin-400-normal-CyCys3Eg.woff    30.70 kB
+.p25b-build/assets/inter-latin-600-normal-CiBQ2DWP.woff    31.26 kB
+.p25b-build/assets/inter-latin-500-normal-BL9OpVg8.woff    31.28 kB
+.p25b-build/assets/inter-latin-700-normal-BLAVimhd.woff    31.32 kB
+.p25b-build/assets/Housekeeping-B5izNMX0.css                4.31 kB │ gzip:  1.47 kB
+.p25b-build/assets/Admin-CJO6rw45.css                       5.44 kB │ gzip:  1.79 kB
+.p25b-build/assets/index-C-8lBSm1.css                      52.09 kB │ gzip: 12.22 kB
+.p25b-build/assets/intent-BZOX0Jii.js                       0.26 kB │ gzip:  0.16 kB
+.p25b-build/assets/CustomerHeading-LDUSEkk2.js              0.42 kB │ gzip:  0.26 kB
+.p25b-build/assets/Notifications-BN52BruD.js                0.42 kB │ gzip:  0.30 kB
+.p25b-build/assets/selection-C_d8ylF0.js                    0.57 kB │ gzip:  0.36 kB
+.p25b-build/assets/Policy-Czk4SiGf.js                       0.91 kB │ gzip:  0.48 kB
+.p25b-build/assets/RoomCard-DVC-3530.js                     1.20 kB │ gzip:  0.55 kB
+.p25b-build/assets/Receipt-CzoEQjmh.js                      1.56 kB │ gzip:  0.73 kB
+.p25b-build/assets/StaySearch-CiMeMz1y.js                   1.62 kB │ gzip:  0.80 kB
+.p25b-build/assets/NotificationList-CxY0246W.js             1.75 kB │ gzip:  0.86 kB
+.p25b-build/assets/Catalog-Cktye71V.js                      1.79 kB │ gzip:  0.83 kB
+.p25b-build/assets/Reservations-CNAyYb7n.js                 1.89 kB │ gzip:  0.92 kB
+.p25b-build/assets/RoomDetail-DLfaruXU.js                   2.12 kB │ gzip:  0.97 kB
+.p25b-build/assets/Availability-Aj1DB2yv.js                 2.90 kB │ gzip:  1.30 kB
+.p25b-build/assets/Auth-BgzwwyKV.js                         3.36 kB │ gzip:  1.44 kB
+.p25b-build/assets/Home-BTsFnqU9.js                         4.31 kB │ gzip:  1.51 kB
+.p25b-build/assets/Booking-QTUVUJsO.js                      7.01 kB │ gzip:  2.75 kB
+.p25b-build/assets/ReservationDetail-CEQK3l0g.js            7.34 kB │ gzip:  2.75 kB
+.p25b-build/assets/Reports-Bp0IXmJu.js                     10.33 kB │ gzip:  3.49 kB
+.p25b-build/assets/Housekeeping-DaSB1rxg.js                14.47 kB │ gzip:  4.83 kB
+.p25b-build/assets/Reception-BpYjAZAj.js                   33.47 kB │ gzip:  9.12 kB
+.p25b-build/assets/Admin-DfSTUa85.js                       35.95 kB │ gzip:  9.10 kB
+.p25b-build/assets/index-CptaGV9D.js                      256.51 kB │ gzip: 83.25 kB
+✓ built in 5.67s

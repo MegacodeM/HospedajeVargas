@@ -1,0 +1,65 @@
+D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs(49,26): warning CS8321: La función local "Counter" se declara pero nunca se usa. [D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\Hv.IntegrationTests.csproj]
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:01.99]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:02.17]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:02.22]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.17] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.81] Docker container 6ba943c85872 created
+[testcontainers.org 00:00:00.89] Start Docker container 6ba943c85872
+[testcontainers.org 00:00:01.97] Wait for Docker container 6ba943c85872 to complete readiness checks
+[testcontainers.org 00:00:02.04] Docker container 6ba943c85872 ready
+[testcontainers.org 00:00:05.10] Docker container ea87b61f1d41 created
+[testcontainers.org 00:00:05.14] Start Docker container ea87b61f1d41
+[testcontainers.org 00:00:06.20] Wait for Docker container ea87b61f1d41 to complete readiness checks
+[testcontainers.org 00:00:06.23] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ea87b61f1d41
+[testcontainers.org 00:00:07.75] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ea87b61f1d41
+[testcontainers.org 00:00:09.05] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ea87b61f1d41
+[testcontainers.org 00:00:10.37] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ea87b61f1d41
+[testcontainers.org 00:00:11.58] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ea87b61f1d41
+[testcontainers.org 00:00:11.71] Docker container ea87b61f1d41 ready
+[testcontainers.org 00:00:12.40] Docker container 5b677bbaf895 created
+[testcontainers.org 00:00:12.45] Start Docker container 5b677bbaf895
+[testcontainers.org 00:00:13.20] Wait for Docker container 5b677bbaf895 to complete readiness checks
+[testcontainers.org 00:00:13.23] Execute "redis-cli ping" at Docker container 5b677bbaf895
+[testcontainers.org 00:00:13.41] Docker container 5b677bbaf895 ready
+[testcontainers.org 00:00:41.70] Delete Docker container 5b677bbaf895
+[testcontainers.org 00:00:42.48] Delete Docker container ea87b61f1d41
+[xUnit.net 00:00:45.86]     Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations [FAIL]
+[xUnit.net 00:00:45.86]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:45.86]       Expected: Created
+[xUnit.net 00:00:45.86]       Actual:   ServiceUnavailable
+[xUnit.net 00:00:45.86]       Stack Trace:
+[xUnit.net 00:00:45.86]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BReservationScenario.cs(53,0): at Hv.IntegrationTests.HttpsCsrfTests.P25BReservationScenario(HttpClient admin, X509Certificate2 cert, String password, NpgsqlConnection sql, IDatabase cache, RedisContainer redis)
+[xUnit.net 00:00:45.87]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs(89,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations()
+[xUnit.net 00:00:45.87]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs(91,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations()
+[xUnit.net 00:00:45.87]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs(91,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations()
+[xUnit.net 00:00:45.87]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs(91,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations()
+[xUnit.net 00:00:45.87]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:45.88]   Finished:    Hv.IntegrationTests
+  Con error Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations [43 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   ServiceUnavailable
+  Seguimiento de la pila:
+     at Hv.IntegrationTests.HttpsCsrfTests.P25BReservationScenario(HttpClient admin, X509Certificate2 cert, String password, NpgsqlConnection sql, IDatabase cache, RedisContainer redis) in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BReservationScenario.cs:line 53
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs:line 89
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs:line 91
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs:line 91
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BRedisReservationTests.cs:line 91
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+No se pudo ejecutar la serie de pruebas.
+     Incorrecto: 1
+ Tiempo total: 47.9568 Segundos

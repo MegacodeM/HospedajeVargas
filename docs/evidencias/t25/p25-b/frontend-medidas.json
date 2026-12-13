@@ -1,0 +1,161 @@
+{
+  "metodo": "gzip nivel 9 sobre bytes del build; no mide transferencias HTTP ni LCP",
+  "js": [
+    {
+      "archivo": "assets/Admin-DfSTUa85.js",
+      "bytes": 35945,
+      "gzipBytes": 9060
+    },
+    {
+      "archivo": "assets/Auth-BgzwwyKV.js",
+      "bytes": 3359,
+      "gzipBytes": 1438
+    },
+    {
+      "archivo": "assets/Availability-Aj1DB2yv.js",
+      "bytes": 2895,
+      "gzipBytes": 1303
+    },
+    {
+      "archivo": "assets/Booking-QTUVUJsO.js",
+      "bytes": 7005,
+      "gzipBytes": 2747
+    },
+    {
+      "archivo": "assets/Catalog-Cktye71V.js",
+      "bytes": 1794,
+      "gzipBytes": 827
+    },
+    {
+      "archivo": "assets/CustomerHeading-LDUSEkk2.js",
+      "bytes": 418,
+      "gzipBytes": 260
+    },
+    {
+      "archivo": "assets/Home-BTsFnqU9.js",
+      "bytes": 4307,
+      "gzipBytes": 1512
+    },
+    {
+      "archivo": "assets/Housekeeping-DaSB1rxg.js",
+      "bytes": 14470,
+      "gzipBytes": 4818
+    },
+    {
+      "archivo": "assets/index-CptaGV9D.js",
+      "bytes": 256511,
+      "gzipBytes": 83111
+    },
+    {
+      "archivo": "assets/intent-BZOX0Jii.js",
+      "bytes": 259,
+      "gzipBytes": 159
+    },
+    {
+      "archivo": "assets/NotificationList-CxY0246W.js",
+      "bytes": 1749,
+      "gzipBytes": 855
+    },
+    {
+      "archivo": "assets/Notifications-BN52BruD.js",
+      "bytes": 420,
+      "gzipBytes": 304
+    },
+    {
+      "archivo": "assets/Policy-Czk4SiGf.js",
+      "bytes": 910,
+      "gzipBytes": 484
+    },
+    {
+      "archivo": "assets/Receipt-CzoEQjmh.js",
+      "bytes": 1558,
+      "gzipBytes": 725
+    },
+    {
+      "archivo": "assets/Reception-BpYjAZAj.js",
+      "bytes": 33473,
+      "gzipBytes": 9098
+    },
+    {
+      "archivo": "assets/Reports-Bp0IXmJu.js",
+      "bytes": 10329,
+      "gzipBytes": 3484
+    },
+    {
+      "archivo": "assets/ReservationDetail-CEQK3l0g.js",
+      "bytes": 7344,
+      "gzipBytes": 2744
+    },
+    {
+      "archivo": "assets/Reservations-CNAyYb7n.js",
+      "bytes": 1887,
+      "gzipBytes": 921
+    },
+    {
+      "archivo": "assets/RoomCard-DVC-3530.js",
+      "bytes": 1204,
+      "gzipBytes": 551
+    },
+    {
+      "archivo": "assets/RoomDetail-DLfaruXU.js",
+      "bytes": 2124,
+      "gzipBytes": 971
+    },
+    {
+      "archivo": "assets/selection-C_d8ylF0.js",
+      "bytes": 567,
+      "gzipBytes": 360
+    },
+    {
+      "archivo": "assets/StaySearch-CiMeMz1y.js",
+      "bytes": 1621,
+      "gzipBytes": 796
+    }
+  ],
+  "images": [
+    {
+      "archivo": "images/avatars/cuenta.webp",
+      "bytes": 13340
+    },
+    {
+      "archivo": "images/avatars/recepcion.webp",
+      "bytes": 19234
+    },
+    {
+      "archivo": "images/dashboard/patio-recepcion.webp",
+      "bytes": 512024
+    },
+    {
+      "archivo": "images/hero/huamanga.webp",
+      "bytes": 303562
+    },
+    {
+      "archivo": "images/rooms/doble.webp",
+      "bytes": 146138
+    },
+    {
+      "archivo": "images/rooms/familiar.webp",
+      "bytes": 125856
+    },
+    {
+      "archivo": "images/rooms/individual.webp",
+      "bytes": 142768
+    },
+    {
+      "archivo": "images/rooms/matrimonial.webp",
+      "bytes": 117788
+    },
+    {
+      "archivo": "images/rooms/superior.webp",
+      "bytes": 162538
+    },
+    {
+      "archivo": "images/rooms/triple.webp",
+      "bytes": 106964
+    },
+    {
+      "archivo": "images/services/ayacucho.webp",
+      "bytes": 244956
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# P25-B — Redis, contenido y rendimiento local
+
+Estado: PARCIAL; base `1cc29faab8501f5a89ab965d6bc6ca05bd7c0c17`. Entorno: Windows local, .NET 10, Node 24.15.0, PostgreSQL 18.1 y Redis 8.2.3 en contenedores efímeros, HTTPS y `hv_runtime`. Una sola instancia de API, base sintética; no se utilizó la base persistente. El árbol ya contenía cambios sin confirmar, incluida una migración de permisos Billing sin seguimiento; esta no se incluyó en el checkpoint y no se verificó un checkout limpio.
+
+## AT-X08 — VERIFICADO local
+
+`dotnet test backend/tests/IntegrationTests/Hv.IntegrationTests.csproj --no-restore --filter FullyQualifiedName~P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations -m:1`: 1/1 (`at-x08-final.txt`). Dos usuarios reales ADMIN y RECEPTIONIST obtuvieron cotizaciones antes de reservar. Se publicó una habitación con tarifa, se guardó y repuso en Redis la proyección de catálogo de una versión previa tras cambiar la tarifa; no se creó caché de disponibilidad ni cotizaciones. La primera reserva se creó y pagó en modo académico simulado; la búsqueda PostgreSQL excluyó el intervalo y el otro usuario recibió 409 tanto con Redis activo y proyección antigua como durante la caída. Una reserva contigua se creó con éxito durante la caída. Consultas SELECT verificaron una sola reserva para el intervalo, cero asignaciones activas solapadas, una confirmación legítima, un pago aprobado y ningún grupo de pagos aprobados duplicados. Redis reinició y volvió a responder. La proyección antigua se reinsertó explícitamente para reproducir la carrera; la prueba no demuestra las variantes de dos réplicas.
+
+Primer intento: pago 503 porque el host no tenía `Billing__AcademicDemoEnabled=true`; se habilitó solo en el host efímero y se repitió. Otra repetición falló por el ensamblado bloqueado por un test simultáneo. Los intentos anteriores se conservan, no representan defectos confirmados de negocio. No se ejecutó regresión general.
+
+## RF-037 y E2E-05 — recorrido local de Redis VERIFICADO
+
+`dotnet test backend/tests/IntegrationTests/Hv.IntegrationTests.csproj --no-restore --filter FullyQualifiedName~P25B_website_playwright_and_lighthouse_with_real_redis -m:1`: 1/1 (`e2e-lighthouse-windows.txt`). Playwright y el build real sirvieron desde proxy HTTP local hacia API HTTPS real: calentaron dos claves, autenticaron ADMIN, cambiaron el título, subieron una portada sintética y publicaron un servicio. SQL SELECT confirmó el título, el archivo referenciado, el servicio y aumentos de ambas versiones; Redis confirmó la eliminación de claves anteriores. Una página de visitante separada vio los tres cambios y cargó la portada. El primer intento tuvo un selector ambiguo y el segundo una importación ESM inválida en Windows; se corrigió el arnés. El archivo en ambas réplicas y la variante de fallo siguen para T26 y no se acreditan con este recorrido.
+
+## AT-NF-08 — PARCIAL: LCP no cumple
+
+Lighthouse 12.8.2, Chrome local headless, perfil mobile 412×823, DPR 1,75, red simulada RTT 150 ms y 1.638,4 Kbit/s, CPU 4×, almacenamiento reiniciado, tres navegaciones independientes sobre el build de producción y API real con Redis: LCP 5.946,625 / 5.951,277 / 5.849,762 ms; mediana **5.946,625 ms**, superior al objetivo 2.500 ms. Los tres JSON íntegros contienen configuración y auditorías. En la primera corrida el elemento LCP fue la imagen de portada; el desglose atribuye 4.447,5 ms al retraso de carga. La portada sintética servida por API midió 339.536 bytes, inferior a 600 KiB; la portada WebP de referencia 303.562 bytes y las seis miniaturas de referencia 106.964–162.538 bytes, inferiores a 200 KiB. Esto no cubre todas las imágenes administradas.
+
+El build identifica cuatro JS iniciales con 85.970 bytes gzip sumando compresión local nivel 9, por debajo de 350 KiB. Lighthouse/CDP registró 264.506 bytes transferidos para cuatro scripts; esa diferencia respecto al cálculo gzip limita la conclusión sobre compresión HTTP real. Los tres chunks de paneles existen y son dinámicos (gzip ADMIN 9.060, recepción 9.098 y limpieza 4.818 bytes). Los recursos del build usan nombres versionados. El CDN real se verifica en T29.
+
+## Reproducibilidad y pendientes
+
+Lighthouse temporal se instaló sin modificar dependencias del proyecto: `npm install --prefix docs/evidencias/t25/p25-b/lighthouse-tool --no-save --no-package-lock --ignore-scripts lighthouse@12.8.2`; la carpeta de paquetes no forma parte del checkpoint. La prueba usa Chrome en `C:/Program Files/Google/Chrome/Application/chrome.exe` y el build `npm run build -- --outDir .p25b-build --emptyOutDir false`. No se reejecutaron mediciones Redis de P25-A.
+
+AT-NF-10 sigue PARCIAL: AT-X08 local aprobado, falta invalidación fallida y dos réplicas T26. AT-NF-08 no cumple el objetivo LCP local y mantiene CDN T29 pendiente; no se modifica la meta. T25 y T24 siguen PARCIALES. T24 conserva 27 mutaciones de seguridad, lecturas por recurso y revisión visual; 62 cotejos OpenAPI fueron reprogramados a T27. T26 requiere autorización propia y que T25 se complete o se apruebe expresamente excepción T25→T26. No se desplegó ni publicó.

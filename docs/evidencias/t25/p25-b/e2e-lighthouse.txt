@@ -1,0 +1,75 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.21]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.29]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.33]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.17] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:02.08] Docker container b81cda5b25d5 created
+[testcontainers.org 00:00:02.17] Start Docker container b81cda5b25d5
+[testcontainers.org 00:00:02.71] Wait for Docker container b81cda5b25d5 to complete readiness checks
+[testcontainers.org 00:00:02.72] Docker container b81cda5b25d5 ready
+[testcontainers.org 00:00:05.44] Docker container 8786040b8fdd created
+[testcontainers.org 00:00:05.47] Start Docker container 8786040b8fdd
+[testcontainers.org 00:00:07.32] Wait for Docker container 8786040b8fdd to complete readiness checks
+[testcontainers.org 00:00:07.34] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 8786040b8fdd
+[testcontainers.org 00:00:08.51] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 8786040b8fdd
+[testcontainers.org 00:00:09.60] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 8786040b8fdd
+[testcontainers.org 00:00:10.73] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 8786040b8fdd
+[testcontainers.org 00:00:10.89] Docker container 8786040b8fdd ready
+[testcontainers.org 00:00:13.12] Docker container 3c811186eecb created
+[testcontainers.org 00:00:13.22] Start Docker container 3c811186eecb
+[testcontainers.org 00:00:13.86] Wait for Docker container 3c811186eecb to complete readiness checks
+[testcontainers.org 00:00:13.90] Execute "redis-cli ping" at Docker container 3c811186eecb
+[testcontainers.org 00:00:14.04] Docker container 3c811186eecb ready
+[testcontainers.org 00:02:02.13] Delete Docker container 3c811186eecb
+[testcontainers.org 00:02:02.87] Delete Docker container 8786040b8fdd
+[xUnit.net 00:02:04.44]     Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis [FAIL]
+[xUnit.net 00:02:04.44]       Prueba de navegador/Lighthouse falló: locator.waitFor: Error: strict mode violation: getByText('Servicio sint├®tico P25B', { exact: true }) resolved to 2 elements:
+    1) <strong>Servicio sint├®tico P25B</strong> aka getByRole('strong').filter({ hasText: 'Servicio sint├®tico P25B' })
+    2) <h3>Servicio sint├®tico P25B</h3> aka getByRole('heading', { name: 'Servicio sint├®tico P25B' })
+
+Call log:
+[2m  - waiting for getByText('Servicio sint├®tico P25B', { exact: true }) to be visible[22m
+
+    at D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\p25b-e2e.cjs:32:209
+
+[xUnit.net 00:02:04.44]       Stack Trace:
+[xUnit.net 00:02:04.45]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteScenario.cs(22,0): at Hv.IntegrationTests.HttpsCsrfTests.P25BWebsiteScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache, Int32 port, String root)
+[xUnit.net 00:02:04.45]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(83,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:02:04.45]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:02:04.45]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:02:04.45]         D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs(85,0): at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis()
+[xUnit.net 00:02:04.45]         --- End of stack trace from previous location ---
+[xUnit.net 00:02:04.48]   Finished:    Hv.IntegrationTests
+  Con error Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis [2 m 4 s]
+  Mensaje de error:
+   Prueba de navegador/Lighthouse falló: locator.waitFor: Error: strict mode violation: getByText('Servicio sint├®tico P25B', { exact: true }) resolved to 2 elements:
+    1) <strong>Servicio sint├®tico P25B</strong> aka getByRole('strong').filter({ hasText: 'Servicio sint├®tico P25B' })
+    2) <h3>Servicio sint├®tico P25B</h3> aka getByRole('heading', { name: 'Servicio sint├®tico P25B' })
+
+Call log:
+[2m  - waiting for getByText('Servicio sint├®tico P25B', { exact: true }) to be visible[22m
+
+    at D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\p25b-e2e.cjs:32:209
+
+  Seguimiento de la pila:
+     at Hv.IntegrationTests.HttpsCsrfTests.P25BWebsiteScenario(HttpClient client, String password, NpgsqlConnection sql, IDatabase cache, Int32 port, String root) in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteScenario.cs:line 22
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 83
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+   at Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis() in D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\P25BWebsiteTests.cs:line 85
+--- End of stack trace from previous location ---
+
+No se pudo ejecutar la serie de pruebas.
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 2.0919 Minutos
