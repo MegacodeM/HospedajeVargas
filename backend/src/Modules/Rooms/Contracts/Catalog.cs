@@ -12,3 +12,9 @@ public interface IRoomCatalogFacade
     Task<PublicRoom> DetailAsync(Guid room,CancellationToken ct);
     Task<RoomMedia?> OpenPhotoAsync(Guid photo,CancellationToken ct);
 }
+
+public interface IPublicCatalogReader
+{
+    Task<InventoryPage<PublicRoom>> ListAsync(CatalogFilter filter, CancellationToken ct);
+    Task<PublicRoom> DetailAsync(Guid room, CancellationToken ct);
+}

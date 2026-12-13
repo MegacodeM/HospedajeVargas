@@ -172,6 +172,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IRoomsFacade, RoomsFacade>();
     builder.Services.AddScoped<ICatalogStore,CatalogStore>();
     builder.Services.AddScoped<IRoomCatalogFacade,CatalogService>();
+    builder.Services.AddScoped<IPublicCatalogReader,PublicCatalogReader>();
     builder.Services.AddSingleton<IRoomMediaStore,RoomCatalogMedia>();
     builder.Services.AddScoped<ICatalogTransaction>(p=>new RoomCatalogTransaction(p.GetRequiredService<NpgsqlConnection>(),
         [p.GetRequiredService<IdentityDbContext>(),p.GetRequiredService<InventoryDb>(),p.GetRequiredService<PricingDb>(),p.GetRequiredService<ReportingDbContext>()],

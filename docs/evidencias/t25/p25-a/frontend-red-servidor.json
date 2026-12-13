@@ -1,0 +1,60 @@
+{
+  "metodo": "Chrome local headless; servidor local gzip de prueba; API simulada 503; bytes CDP incluyen cabeceras",
+  "served": [
+    {
+      "pathname": "/",
+      "raw": 361,
+      "gzip": 260,
+      "accept": "gzip"
+    },
+    {
+      "pathname": "/assets/index-CptaGV9D.js",
+      "raw": 256511,
+      "gzip": 83251,
+      "accept": "gzip"
+    },
+    {
+      "pathname": "/assets/index-C-8lBSm1.css",
+      "raw": 52094,
+      "gzip": 12219,
+      "accept": "gzip"
+    },
+    {
+      "pathname": "/assets/Home-BTsFnqU9.js",
+      "raw": 4307,
+      "gzip": 1512,
+      "accept": "gzip"
+    },
+    {
+      "pathname": "/assets/RoomCard-DVC-3530.js",
+      "raw": 1204,
+      "gzip": 552,
+      "accept": "gzip"
+    },
+    {
+      "pathname": "/assets/StaySearch-CiMeMz1y.js",
+      "raw": 1621,
+      "gzip": 796,
+      "accept": "gzip"
+    }
+  ],
+  "js": [
+    {
+      "url": "http://127.0.0.1:61014/assets/index-CptaGV9D.js",
+      "encodedBytes": 256734
+    },
+    {
+      "url": "http://127.0.0.1:61014/assets/Home-BTsFnqU9.js",
+      "encodedBytes": 4521
+    },
+    {
+      "url": "http://127.0.0.1:61014/assets/RoomCard-DVC-3530.js",
+      "encodedBytes": 1417
+    },
+    {
+      "url": "http://127.0.0.1:61014/assets/StaySearch-CiMeMz1y.js",
+      "encodedBytes": 1834
+    }
+  ],
+  "totalConCabeceras": 264506
+}

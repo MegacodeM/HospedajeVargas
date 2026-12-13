@@ -102,12 +102,19 @@ public sealed partial class HttpsCsrfTests
             var second = await client.GetFromJsonAsync<JsonElement>("/api/v1/public/website");
             Assert.True(await Counter("keyspace_hits") >= hitsBefore + 2);
             Assert.Equal(first.GetProperty("site").GetProperty("title").GetString(), second.GetProperty("site").GetProperty("title").GetString());
+            await cacheDb.KeyExpireAsync(websiteKey, TimeSpan.FromSeconds(1));
+            await cacheDb.KeyExpireAsync(servicesKey, TimeSpan.FromSeconds(1));
+            await Task.Delay(1300);
+            Assert.False(await cacheDb.KeyExistsAsync(websiteKey)); Assert.False(await cacheDb.KeyExistsAsync(servicesKey));
+            await client.GetFromJsonAsync<JsonElement>("/api/v1/public/website");
+            Assert.True(await cacheDb.KeyExistsAsync(websiteKey)); Assert.True(await cacheDb.KeyExistsAsync(servicesKey));
             async Task<string> Csrf() => (await client.GetFromJsonAsync<JsonElement>("/api/v1/auth/csrf")).GetProperty("requestToken").GetString()!;
             using (var login = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login") { Content = JsonContent.Create(new { email = "admin@example.test", password = adminPassword }) })
             {
                 login.Headers.Add("X-CSRF-TOKEN", await Csrf());
                 using var response = await client.SendAsync(login); Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             }
+            await P25Catalog(client, cacheDb, sql, ownerDatabase, Counter, Csrf);
             var currentSite = first.GetProperty("site");
             using (var update = new HttpRequestMessage(HttpMethod.Put, "/api/v1/admin/website/general") { Content = JsonContent.Create(new {
                 name = currentSite.GetProperty("name").GetString(), title = "Portada sintética nueva",
@@ -162,6 +169,7 @@ public sealed partial class HttpsCsrfTests
             Assert.False(await cacheDb.KeyExistsAsync("hv:testing:website:4"));
             Assert.True(await cacheDb.KeyExistsAsync("hv:testing:website:3"));
             await redis.StopAsync();
+            using (var catalogFallback = await client.GetAsync("/api/v1/public/rooms")) Assert.Equal(HttpStatusCode.OK, catalogFallback.StatusCode);
             var fallbackWatch = Stopwatch.StartNew();
             var fallback = await client.GetFromJsonAsync<JsonElement>("/api/v1/public/website");
             Assert.True(fallbackWatch.Elapsed < TimeSpan.FromSeconds(2), "El fallback excedió dos segundos en el entorno de prueba.");
@@ -180,6 +188,39 @@ public sealed partial class HttpsCsrfTests
                 if (!recovered) await Task.Delay(200);
             }
             Assert.True(recovered, "Redis no se recuperó y repobló la proyección vigente.");
+            await client.GetFromJsonAsync<JsonElement>("/api/v1/public/rooms");
+            await using (var versions = new NpgsqlCommand("SELECT (SELECT version FROM rooms.projection_versions WHERE name='catalog'), (SELECT version FROM billing.projection_versions WHERE name='catalog')", sql))
+            await using (var versionReader = await versions.ExecuteReaderAsync())
+            {
+                Assert.True(await versionReader.ReadAsync());
+                var hash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("list:1:20::"))).ToLowerInvariant();
+                Assert.True(await cacheDb.KeyExistsAsync($"hv:testing:catalog:{versionReader.GetInt64(0)}:{versionReader.GetInt64(1)}:{hash}"));
+            }
+            if (Environment.GetEnvironmentVariable("P25_MEASURE") == "1")
+            {
+                using var benchHandler = new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.GetCertHashString() == cert.GetCertHashString() };
+                using var bench = new HttpClient(benchHandler) { BaseAddress = client.BaseAddress, Timeout = TimeSpan.FromSeconds(10) };
+                var rounds = new List<object>();
+                static double P(double[] a, double q) => a.Order().ElementAt((int)Math.Ceiling(a.Length * q) - 1);
+                foreach (var enabled in new[] { true, false, false, true, true, false })
+                {
+                    Stop(host); host = null;
+                    if (enabled) start.Environment["ConnectionStrings__Redis"] = redis.GetConnectionString();
+                    else start.Environment.Remove("ConnectionStrings__Redis");
+                    host = Process.Start(start)!; await WaitReady(bench, port, host);
+                    for (var i = 0; i < 5; i++) { using var warm = await bench.GetAsync("/api/v1/public/rooms"); warm.EnsureSuccessStatusCode(); await warm.Content.ReadAsByteArrayAsync(); }
+                    var beforeHits = await Counter("keyspace_hits"); var beforeMisses = await Counter("keyspace_misses");
+                    var samples = new double[50];
+                    for (var i = 0; i < samples.Length; i++)
+                    {
+                        var watch = Stopwatch.StartNew(); using var response = await bench.GetAsync("/api/v1/public/rooms");
+                        response.EnsureSuccessStatusCode(); await response.Content.ReadAsByteArrayAsync(); samples[i] = watch.Elapsed.TotalMilliseconds;
+                    }
+                    rounds.Add(new { redis = enabled, solicitudes = samples.Length, p50Ms = P(samples, .50), p95Ms = P(samples, .95), hits = await Counter("keyspace_hits") - beforeHits, misses = await Counter("keyspace_misses") - beforeMisses, samplesMs = samples });
+                }
+                var evidence = Path.Combine(root.Parent!.FullName, "docs", "evidencias", "t25", "p25-a", $"latencias-{Guid.NewGuid():N}.json");
+                await File.WriteAllTextAsync(evidence, JsonSerializer.Serialize(new { metodo = "HTTPS local, misma BD sintética y hardware, 6 rondas alternadas, 5 calentamientos y 50 solicitudes secuenciales por ronda; un solo host", rounds }, new JsonSerializerOptions { WriteIndented = true }));
+            }
             if (Environment.GetEnvironmentVariable("T25_MEASURE") == "1")
             {
                 using var benchmarkHandler = new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.GetCertHashString() == cert.GetCertHashString() };

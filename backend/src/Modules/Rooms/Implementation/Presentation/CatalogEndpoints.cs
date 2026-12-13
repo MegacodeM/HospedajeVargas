@@ -10,8 +10,8 @@ public static class CatalogEndpoints
     {
         var root=routes.MapGroup("");
         root.AddEndpointFilter(async(c,next)=>{try{return await next(c);}catch(InventoryException e){return Results.StatusCode(e.Status);}});
-        root.MapGet("/api/v1/public/rooms",async(HttpContext h,IRoomCatalogFacade f)=>Results.Ok(await f.ListAsync(Filter(h),h.RequestAborted))).Produces<InventoryPage<PublicRoom>>();
-        root.MapGet("/api/v1/public/rooms/{id:guid}",async(Guid id,HttpContext h,IRoomCatalogFacade f)=>Results.Ok(await f.DetailAsync(id,h.RequestAborted))).Produces<PublicRoom>();
+        root.MapGet("/api/v1/public/rooms",async(HttpContext h,IPublicCatalogReader f)=>Results.Ok(await f.ListAsync(Filter(h),h.RequestAborted))).Produces<InventoryPage<PublicRoom>>();
+        root.MapGet("/api/v1/public/rooms/{id:guid}",async(Guid id,HttpContext h,IPublicCatalogReader f)=>Results.Ok(await f.DetailAsync(id,h.RequestAborted))).Produces<PublicRoom>();
         root.MapGet("/media/rooms/{id:guid}.png",async(Guid id,HttpContext h,IRoomCatalogFacade f)=>
         {
             var photo=await f.OpenPhotoAsync(id,h.RequestAborted);if(photo==null)return Results.NotFound();

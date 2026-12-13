@@ -1,0 +1,47 @@
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.29]   Discovering: Hv.IntegrationTests
+[xUnit.net 00:00:00.38]   Discovered:  Hv.IntegrationTests
+[xUnit.net 00:00:00.42]   Starting:    Hv.IntegrationTests
+[testcontainers.org 00:00:00.16] Connected to Docker:
+  Host: npipe://./pipe/docker_engine
+  Server Version: 29.5.3
+  Kernel Version: 5.15.167.4-microsoft-standard-WSL2
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7.69 GB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[testcontainers.org 00:00:00.85] Docker container f257ce4616d0 created
+[testcontainers.org 00:00:00.99] Start Docker container f257ce4616d0
+[testcontainers.org 00:00:01.94] Wait for Docker container f257ce4616d0 to complete readiness checks
+[testcontainers.org 00:00:01.95] Docker container f257ce4616d0 ready
+[testcontainers.org 00:00:04.72] Docker container a86753fecee1 created
+[testcontainers.org 00:00:04.77] Start Docker container a86753fecee1
+[testcontainers.org 00:00:05.47] Wait for Docker container a86753fecee1 to complete readiness checks
+[testcontainers.org 00:00:05.48] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a86753fecee1
+[testcontainers.org 00:00:06.74] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a86753fecee1
+[testcontainers.org 00:00:07.90] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a86753fecee1
+[testcontainers.org 00:00:09.09] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a86753fecee1
+[testcontainers.org 00:00:10.38] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a86753fecee1
+[testcontainers.org 00:00:10.58] Docker container a86753fecee1 ready
+[testcontainers.org 00:00:12.32] Docker container 06141f91b9cb created
+[testcontainers.org 00:00:12.35] Start Docker container 06141f91b9cb
+[testcontainers.org 00:00:12.82] Wait for Docker container 06141f91b9cb to complete readiness checks
+[testcontainers.org 00:00:12.84] Execute "redis-cli ping" at Docker container 06141f91b9cb
+[testcontainers.org 00:00:12.90] Docker container 06141f91b9cb ready
+[testcontainers.org 00:00:38.65] Stop Docker container 06141f91b9cb
+[testcontainers.org 00:00:40.17] Start Docker container 06141f91b9cb
+[testcontainers.org 00:00:40.60] Wait for Docker container 06141f91b9cb to complete readiness checks
+[testcontainers.org 00:00:40.61] Execute "redis-cli ping" at Docker container 06141f91b9cb
+[testcontainers.org 00:00:40.75] Docker container 06141f91b9cb ready
+[testcontainers.org 00:01:04.41] Delete Docker container 06141f91b9cb
+[testcontainers.org 00:01:05.21] Delete Docker container a86753fecee1
+[xUnit.net 00:01:06.80]   Finished:    Hv.IntegrationTests
+  Correctas Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres [1 m 6 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 1
+     Correcto: 1
+ Tiempo total: 1.1282 Minutos
