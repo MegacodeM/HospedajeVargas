@@ -39,6 +39,8 @@ public sealed class PaymentCoordinator(NpgsqlConnection connection, DbContext[] 
             try { return await AttemptAsync(actor,reservationId,key,input.Scenario,fingerprint,ct); }
             catch(PostgresException e) when(e.SqlState is "40001" or "40P01" or "55P03")
             { if(attempt==2) return new(503); await Task.Delay(Random.Shared.Next(20,81),ct); }
+            catch(InvalidOperationException e) when(e.InnerException is PostgresException { SqlState: "55P03" })
+            { if(attempt==2) return new(503); await Task.Delay(Random.Shared.Next(20,81),ct); }
         }
         return new(503);
     }

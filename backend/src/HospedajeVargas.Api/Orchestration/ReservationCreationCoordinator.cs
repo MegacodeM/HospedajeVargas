@@ -38,6 +38,11 @@ public sealed class ReservationCreationCoordinator(NpgsqlConnection connection,D
                 if(attempt==2) {await AuditRejection(actor,request.RoomId,AuditAction.OPERATION_FAILED,ct);return new(503);}
                 await Task.Delay(Random.Shared.Next(20,81),ct);
             }
+            catch(InvalidOperationException e) when(e.InnerException is PostgresException { SqlState: "55P03" })
+            {
+                if(attempt==2) {await AuditRejection(actor,request.RoomId,AuditAction.OPERATION_FAILED,ct);return new(503);}
+                await Task.Delay(Random.Shared.Next(20,81),ct);
+            }
             catch(ReservationFault e) when(e.Status is 401 or 403)
             {
                 await AuditRejection(actor,request.RoomId,AuditAction.AUTHORIZATION_DENIED,ct);throw;

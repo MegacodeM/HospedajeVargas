@@ -1,0 +1,18 @@
+using System.Security.Cryptography.X509Certificates;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.Extensions.DependencyInjection;
+var password=Environment.GetEnvironmentVariable("DataProtection__CertificatePassword")!;
+var thumb=Environment.GetEnvironmentVariable("DataProtection__CertificateThumbprint")!;
+var certs=X509CertificateLoader.LoadPkcs12CollectionFromFile("/run/hv-secrets/dataprotection.pfx",password).Cast<X509Certificate2>().ToArray();
+var active=certs.Single(c=>c.Thumbprint==thumb);
+var services=new ServiceCollection();
+services.AddDataProtection().SetApplicationName("HospedajeVargas").PersistKeysToFileSystem(new DirectoryInfo("/data/keyring")).ProtectKeysWithCertificate(active).UnprotectKeysWithAnyCertificate(certs);
+using var provider=services.BuildServiceProvider();
+var key=provider.GetRequiredService<IKeyManager>().CreateNewKey(DateTimeOffset.UtcNow.AddMinutes(-1),DateTimeOffset.UtcNow.AddDays(90));
+var xml=XDocument.Load($"/data/keyring/key-{key.KeyId:D}.xml");
+var encoded=xml.Descendants().FirstOrDefault(x=>x.Name.LocalName=="X509Certificate")?.Value ?? throw new Exception("Missing certificate metadata");
+var embedded=X509CertificateLoader.LoadCertificate(Convert.FromBase64String(encoded));
+Console.WriteLine($"new_key_created=true active_certificate_match={embedded.Thumbprint==active.Thumbprint}");
+if(embedded.Thumbprint!=active.Thumbprint) Environment.Exit(1);

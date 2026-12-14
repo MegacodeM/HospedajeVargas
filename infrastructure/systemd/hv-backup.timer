@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Hospedaje Vargas backup
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+AccuracySec=1s
+Unit=hv-backup.service
+
+[Install]
+WantedBy=timers.target

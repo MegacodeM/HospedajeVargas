@@ -27,11 +27,17 @@ backup="$HV_BACKUP_DIR/hv-$(date -u +%Y%m%dT%H%M%SZ)-$(openssl rand -hex 4)"
 mkdir -m 700 -- "$backup"
 start=$(date -u +%s)
 resume() {
-  local service container
+  local result=$? service container failed=0
+  trap - EXIT
   for service in api-1 api-2 nginx; do
-    container=$("${compose[@]}" ps -a -q "$service")
-    [[ -n $container ]] && docker start "$container" >/dev/null || echo "No se pudo reanudar $service; revisar manualmente." >&2
+    container=$("${compose[@]}" ps -a -q "$service") || container=''
+    if [[ -z $container ]] || ! docker start "$container" >/dev/null; then
+      echo "No se pudo reanudar $service; revisar manualmente." >&2
+      failed=1
+    fi
   done
+  if (( failed != 0 && result == 0 )); then result=1; fi
+  exit "$result"
 }
 trap resume EXIT
 "${compose[@]}" stop nginx api-1 api-2 >/dev/null

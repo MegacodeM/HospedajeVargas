@@ -112,11 +112,20 @@ if (protectionConfigured)
 {
     if (!Directory.Exists(keyDirectory))
         throw new InvalidOperationException("El directorio compartido de claves Data Protection debe existir.");
-    var certificate = X509CertificateLoader.LoadPkcs12FromFile(keyCertificatePath!, keyCertificatePassword);
-    if (!certificate.HasPrivateKey)
-        throw new InvalidOperationException("El certificado Data Protection requiere clave privada.");
+    var certificates = X509CertificateLoader.LoadPkcs12CollectionFromFile(keyCertificatePath!, keyCertificatePassword);
+    if (certificates.Count == 0 || certificates.Cast<X509Certificate2>().Any(c => !c.HasPrivateKey))
+        throw new InvalidOperationException("Cada certificado Data Protection requiere clave privada.");
+    var activeThumbprint = builder.Configuration["DataProtection:CertificateThumbprint"];
+    var activeCertificates = certificates.Cast<X509Certificate2>()
+        .Where(c => string.IsNullOrWhiteSpace(activeThumbprint) ||
+            string.Equals(c.Thumbprint, activeThumbprint.Replace(" ", ""), StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+    if (activeCertificates.Length != 1)
+        throw new InvalidOperationException("Seleccione un único certificado Data Protection activo.");
     builder.Services.AddDataProtection().SetApplicationName("HospedajeVargas")
-        .PersistKeysToFileSystem(new DirectoryInfo(keyDirectory!)).ProtectKeysWithCertificate(certificate);
+        .PersistKeysToFileSystem(new DirectoryInfo(keyDirectory!))
+        .ProtectKeysWithCertificate(activeCertificates[0])
+        .UnprotectKeysWithAnyCertificate(certificates.Cast<X509Certificate2>().ToArray());
 }
 builder.Services.AddAntiforgery(options =>
 {
@@ -328,7 +337,20 @@ if (migrate)
         Console.Error.WriteLine("Se requiere una conexión PostgreSQL dedicada.");
         return 1;
     }
-    await ReleaseMigrationRunner.RunAsync(connection, contexts);
+    try
+    {
+        await ReleaseMigrationRunner.RunAsync(connection, contexts);
+    }
+    catch (NpgsqlException error) when (error.InnerException is TimeoutException)
+    {
+        Console.Error.WriteLine("El migrador agotó el tiempo de espera de PostgreSQL; no se confirmó el release.");
+        return 1;
+    }
+    catch (TimeoutException)
+    {
+        Console.Error.WriteLine("El migrador agotó el tiempo de espera; no se confirmó el release.");
+        return 1;
+    }
     return 0;
 }
 if (forwardedHeaders is not null) app.UseForwardedHeaders(forwardedHeaders);
