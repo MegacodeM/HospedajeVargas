@@ -1,0 +1,2 @@
+const https=require('https'),fs=require('fs'),cookie=fs.readFileSync(process.argv[2],'utf8');
+(async()=>{for(let i=0;i<6;i++)await new Promise((resolve,reject)=>https.get({hostname:'127.0.0.1',port:19445,path:'/api/v1/auth/me',headers:{cookie},rejectUnauthorized:false,agent:false},r=>{r.resume();r.on('end',()=>{console.log('session'+i+'='+r.statusCode);resolve()})}).on('error',reject))})().catch(e=>{console.error(e.message);process.exitCode=1})

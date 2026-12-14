@@ -33,6 +33,7 @@ using HospedajeVargas.Api.Security;
 using HospedajeVargas.Api.Orchestration;
 using HospedajeVargas.Api.Caching;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Claims;
@@ -50,6 +51,17 @@ using Hv.Notifications.Infrastructure;
 using Hv.Notifications.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
+var trustedProxy = builder.Configuration["ReverseProxy:TrustedAddress"];
+ForwardedHeadersOptions? forwardedHeaders = null;
+if (!string.IsNullOrWhiteSpace(trustedProxy))
+{
+    if (!System.Net.IPAddress.TryParse(trustedProxy, out var proxyAddress))
+        throw new InvalidOperationException("La dirección del proxy de confianza no es válida.");
+    forwardedHeaders = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedProto, ForwardLimit = 1 };
+    forwardedHeaders.KnownProxies.Clear();
+    forwardedHeaders.KnownIPNetworks.Clear();
+    forwardedHeaders.KnownProxies.Add(proxyAddress);
+}
 builder.Services.AddOpenApi();
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole();
@@ -319,6 +331,7 @@ if (migrate)
     await ReleaseMigrationRunner.RunAsync(connection, contexts);
     return 0;
 }
+if (forwardedHeaders is not null) app.UseForwardedHeaders(forwardedHeaders);
 app.UseMiddleware<ProblemDetailsMiddleware>();
 if (app.Environment.IsDevelopment())
 {
