@@ -38,4 +38,15 @@ public sealed class InventoryRulesTests
         Assert.Equal("A02",room.NormalizedNumber);
         Assert.Equal(before with { Number="a02",Capacity=2,Version=2 },room.View());
     }
+
+    [Fact]
+    public void Room_cannot_be_activated_with_inactive_type_or_exceed_its_capacity()
+    {
+        var type = new RoomType();
+        type.Set("Doble", "", 2, true);
+        var room = Room.Inspected(new CreateRoom("A01", type.Id, 2, "LIMPIA", true), type);
+        Assert.Equal(409, Assert.Throws<InventoryException>(() => room.Set("A01", type, 3, true)).Status);
+        type.Set("Doble", "", 2, false);
+        Assert.Equal(409, Assert.Throws<InventoryException>(() => room.Set("A01", type, 2, true)).Status);
+    }
 }

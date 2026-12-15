@@ -1,0 +1,170 @@
+.portal {
+  --wine: #800020;
+  --ink: #111827;
+  --line: #ddd5d9;
+  color: var(--ink);
+  background: #f7f5f6;
+  min-height: 100vh;
+  display: flow-root;
+}
+.portal-width { width: min(82%, 1480px); margin-inline: auto; }
+.hotel-header {
+  position: relative; z-index: 8; width: min(87%, 1580px); margin: 10px auto;
+  padding: 8px clamp(16px, 2.8vw, 50px); min-height: 62px; gap: 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid #fff; border-radius: 20px;
+  background: rgb(255 255 255 / 91%); backdrop-filter: blur(16px);
+  box-shadow: 0 4px 18px #26101924;
+}
+.portal-home .hotel-header { position: absolute; inset: 0 0 auto; margin: 0 auto; }
+.hotel-brand { flex: none; display: inline-flex; }
+.hotel-brand img { width: clamp(140px, 11vw, 180px); height: auto; }
+.hotel-nav { display: flex; align-items: center; justify-content: space-between; gap: clamp(4px, 1vw, 20px); flex: 1; max-width: 1040px; }
+.hotel-nav > a, .hotel-account > button, .hotel-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 12px; min-height: 38px; border-radius: 9px; font-size: 14px; font-weight: 600;
+}
+.hotel-nav > a:hover, .hotel-account > button:hover { background: #f3e5e9; color: var(--wine); }
+.hotel-nav > a.active, .hotel-nav > .nav-reserve, .portal .button-primary, .portal .card-link {
+  color: white; background: linear-gradient(125deg, #a6193c, #800020); border-color: #870c2a;
+}
+.hotel-account { position: relative; }
+.hotel-account > button { border: 1px solid var(--line); background: white; }
+.hotel-account > button img { border-radius: 50%; }
+.hotel-account > button span { max-width: 135px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.hotel-account > button svg:last-child { width: 13px; transform: rotate(90deg); }
+.account-links {
+  position: absolute; right: 0; top: calc(100% + 5px); min-width: 165px;
+  display: grid; padding: 5px; background: white; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px #28151d24;
+}
+.account-links > * { background: white; border: 0; font: inherit; text-align: left; padding: 10px; font-size: 14px; }
+.account-links > *:hover { background: #f7eff2; }
+.hotel-toggle { display: none; background: white; color: var(--wine); border: 1px solid var(--line); }
+.hotel-hero { position: relative; isolation: isolate; color: white; background: #533627; min-height: clamp(380px, 24vw, 465px); display: grid; align-items: center; }
+.hero-backdrop, .hotel-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-backdrop { z-index: -2; object-fit: cover; object-position: center 49%; }
+.hotel-hero::after { content: ''; z-index: -1; background: linear-gradient(90deg, #160d0aa6, #261410ac 22%, #28130f8f 39%, transparent 66%); }
+.hero-copy, .search-wrap { width: min(72%, 1320px); margin-inline: auto; }
+.hero-copy { padding: 86px 0 66px; }
+.place-tag { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 4px 10px; background: #261710b5; border: 1px solid #ffffff70; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.place-tag svg { width: 14px; height: 14px; }
+.hotel-hero h1 { font-size: clamp(38px, 3.1vw, 58px); letter-spacing: -.045em; line-height: 1.07; font-weight: 700; margin: 0; text-shadow: 0 2px 10px #24130d52; }
+.hero-subtitle { margin: 6px 0; font-size: clamp(20px, 1.48vw, 28px); font-weight: 600; }
+.hero-summary { margin: 0; max-width: 425px; font-size: 17px; line-height: 1.4; }
+.hero-actions { display: flex; gap: 13px; margin-top: 17px; flex-wrap: wrap; }
+.portal .button { border-radius: 9px; gap: 9px; }
+.hero-actions .button { min-height: 43px; padding: 9px 22px; border: 1px solid #ffffffb0; font-size: 15px; }
+.hero-secondary { background: #27171396; color: white; }
+.portal .button-primary:hover, .portal .card-link:hover, .hotel-nav > .nav-reserve:hover { background: #650018; color: white; }
+.search-wrap { position: relative; margin-top: -54px; z-index: 1; }
+.stay-search { display: grid; grid-template-columns: 1.15fr 1.15fr .9fr auto; align-items: center; gap: 18px; background: #fff; padding: 18px 24px; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 12px #25162624; margin: 24px 0; }
+.floating-search { margin: 0; padding-block: 14px; }
+.stay-search label { display: flex; gap: 14px; align-items: center; min-width: 0; padding-right: 15px; border-right: 1px solid var(--line); }
+.stay-search label > svg { color: var(--wine); width: 30px; height: 30px; }
+.stay-search label span { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; }
+.stay-search input { display: block; width: 100%; min-width: 0; border: 1px solid #aaaebc; border-radius: 7px; padding: 4px 9px; height: 34px; margin-top: 4px; color: var(--ink); background: #fff; font-size: 14px; }
+.stay-search .button { font-size: 15px; min-height: 43px; }
+.search-error { grid-column: 1/-1; color: #800020; margin: 0; }
+.benefits { background: #efedf0; border-radius: 23px; display: flex; flex-wrap: wrap; margin-top: 12px; padding: 7px 0; }
+.benefits > div { flex: 1 1 200px; padding: 2px 18px; display: flex; justify-content: center; align-items: center; gap: 14px; border-inline-end: 1px solid #cec6ce; }
+.benefits > div:last-child { border: 0; }
+.benefits svg { width: 36px; height: 36px; color: var(--wine); }
+.benefits p { margin: 0; }
+.benefits strong, .benefits span { display: block; }
+.benefits strong { font-size: 15px; }
+.benefits span { font-size: 12px; margin-top: 2px; line-height: 1.35; }
+.featured { padding: 16px 0 4px; }
+.featured-heading, .service-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.featured-heading { margin-bottom: 14px; }
+.featured h2, .hotel-services h2 { font-size: clamp(23px, 1.75vw, 34px); font-weight: 700; letter-spacing: -.045em; margin: 0; line-height: 1.2; }
+.featured h2::after, .hotel-services h2::after { content: ''; display: block; width: 56px; height: 3px; margin-top: 7px; background: var(--wine); }
+.portal .room-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px, 1.15vw, 24px); }
+.portal .room-card { border: 1px solid #e0dbdf; border-radius: 13px; box-shadow: 0 2px 5px #21132014; }
+.portal .room-image { height: auto; aspect-ratio: 2.65; }
+.portal .room-image img { object-position: 50% 58%; }
+.portal .image-placeholder { min-height: 0; }
+.portal .room-badge { left: 11px; top: 8px; color: white; background: var(--wine); font-size: 12px; padding: 3px 10px; border-radius: 6px; }
+.portal .room-body { padding: 7px 12px 10px; }
+.portal .room-body h3 { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 5px; letter-spacing: -.03em; }
+.portal .room-body h3 a:hover { text-decoration: underline; }
+.portal .room-capacity { color: var(--ink); margin: 0; }
+.portal .room-bottom { margin-top: 10px; padding-top: 0; border: none; gap: 5px; }
+.portal .price { font-size: 18px; color: var(--ink); }
+.portal .price-note { color: #4b5563; font-size: 11px; }
+.portal .card-link { border-radius: 7px; padding: 7px 10px; }
+.rate-caption { margin: 5px 0 0; color: #535a65; font-size: 11px; }
+.hotel-services { color: white; padding: 17px 0; background: linear-gradient(90deg,#68001bdc,#891b3cce), url('/images/services/ayacucho.webp') center 52%/cover; }
+.hotel-services h2::after { background: #fff; }
+.service-tiles { flex: 1; max-width: 770px; display: flex; justify-content: space-evenly; flex-wrap: wrap; gap: 18px; }
+.service-tiles article { display: grid; place-content: center; justify-items: center; text-align: center; color: var(--ink); background: #fff9fa; border-radius: 14px; min-width: 120px; padding: 10px 18px; }
+.service-tiles svg { width: 32px; height: 32px; color: var(--wine); }
+.service-tiles h3 { font-size: 14px; margin: 2px 0 0; }
+.portal .footer { background: #331521; }
+.portal .footer .hotel-brand { background: white; border-radius: 8px; padding: 7px 12px; justify-self: start; }
+.portal .footer-inner { grid-template-columns: 1fr auto; }
+.portal .booking-card, .portal .detail-info, .portal .booking-aside, .portal .auth-wrap { border-radius: 16px; box-shadow: 0 4px 16px #4020300c; }
+.portal .booking-card { border-block-start: 3px solid #9c3150; }
+.portal .reservation-row { align-items: center; }
+.portal .receipt { max-width: 760px; }
+.portal .customer-section { padding-block: 28px 50px; }
+.customer-heading {
+  display: flex; flex-wrap: wrap; gap: 22px; justify-content: space-between; align-items: end;
+  padding: clamp(22px, 3vw, 46px); border-radius: 18px; margin-bottom: 20px; color: white;
+  background: linear-gradient(95deg,#490e22f2,#650018b5), url('/images/services/ayacucho.webp') center/cover;
+}
+.customer-heading h1 { font-size: clamp(30px,3vw,46px); font-weight: 700; letter-spacing: -.04em; margin: 0; }
+.customer-heading p { margin: 8px 0 0; font-size: 14px; }
+.customer-heading nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.customer-heading a { padding: 8px 12px; border: 1px solid #fff9; border-radius: 8px; color: white; background: #480d20; font-size: 13px; }
+.customer-heading a.active { color: var(--wine); background: white; }
+.customer-actions { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+.portal .booking-aside { background: #fff; overflow: hidden; }
+.portal .booking-aside img { width: 100%; aspect-ratio: 2; object-fit: cover; margin-bottom: 15px; border-radius: 9px; }
+.portal .page-banner, .portal .auth-intro { background: linear-gradient(95deg,#420e22ed,#650018af),url('/images/services/ayacucho.webp') center/cover; }
+.portal .notification-list li { border: 1px solid var(--line); border-radius: 12px; background: white; margin-block: 10px; padding: 16px; }
+.portal .detail-page .stay-search { width: 100%; }
+.portal-home:has(.session-error) .hotel-header { position: relative; }
+@media (max-width: 1150px) {
+  .hotel-header { width: 96%; padding-inline: 14px; gap: 12px; }
+  .hotel-nav { gap: 2px; }
+  .hotel-nav > a, .hotel-account > button { padding-inline: 8px; font-size: 13px; }
+  .portal-width, .hero-copy, .search-wrap { width: 92%; }
+  .stay-search { gap: 10px; padding-inline: 16px; }
+  .stay-search label { gap: 7px; padding-right: 8px; }
+  .portal .room-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  .hotel-toggle { display: inline-flex; }
+  .hotel-nav { display: none; }
+  .hotel-nav.is-open { display: flex; position: absolute; top: calc(100% + 4px); right: 0; left: 0; padding: 10px; border-radius: 14px; background: white; box-shadow: 0 8px 22px #38152433; flex-direction: column; align-items: stretch; }
+  .hotel-nav.is-open > a, .hotel-account > button { justify-content: flex-start; width: 100%; }
+  .account-links { position: static; box-shadow: none; }
+  .stay-search { grid-template-columns: 1fr 1fr; }
+  .benefits > div { flex-basis: 45%; justify-content: flex-start; padding: 7px 18px; }
+}
+@media (max-width: 600px) {
+  .hotel-header { min-height: 54px; border-radius: 15px; }
+  .portal-home .hotel-header { margin-top: 6px; }
+  .portal-width, .hero-copy, .search-wrap { width: calc(100% - 32px); }
+  .hotel-hero { min-height: 430px; }
+  .hero-copy { padding: 92px 0 70px; }
+  .hotel-hero::after { background: linear-gradient(90deg,#25120edf,#2912089c 78%,#29120847); }
+  .hero-actions { gap: 8px; }
+  .hero-actions .button { padding-inline: 12px; font-size: 13px; }
+  .search-wrap { margin-top: -38px; }
+  .stay-search { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+  .stay-search label { padding: 0; border: 0; }
+  .stay-search input { min-height: 38px; }
+  .benefits { border-radius: 15px; }
+  .benefits > div { align-items: flex-start; padding: 8px; gap: 6px; border: none; }
+  .benefits svg { width: 22px; height: 22px; }
+  .benefits strong { font-size: 13px; }
+  .portal .room-grid { grid-template-columns: 1fr; }
+  .portal .room-image { aspect-ratio: 2.15; }
+  .service-row { flex-direction: column; align-items: stretch; }
+  .service-tiles { gap: 8px; }
+  .service-tiles article { flex: 1; min-width: 80px; padding-inline: 6px; }
+  .portal .footer-inner { grid-template-columns: 1fr; }
+  .portal .reservation-row { align-items: start; }
+}

@@ -150,6 +150,7 @@ public sealed class CleaningTests
                 Assert.Equal(original,(await replay.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("completedAt").GetString());
             }
             Assert.Equal("LIMPIA",await Scalar($"SELECT cleaning FROM rooms.rooms WHERE id='{a.Room:D}'"));
+            Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.cleaning_tasks WHERE id='{a.Task:D}' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at>=started_at"));
             Assert.Equal("LIBRE",await Scalar($"SELECT occupancy FROM rooms.rooms WHERE id='{a.Room:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reservations.test_operational_blocks WHERE room_id='{a.Room:D}' AND closed_at IS NULL"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM rooms.cleaning_task_history WHERE task_id='{a.Task:D}' AND action='COMPLETED'"));

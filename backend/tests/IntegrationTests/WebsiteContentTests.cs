@@ -77,6 +77,9 @@ public sealed partial class HttpsCsrfTests
             Assert.True(initial.GetProperty("site").GetProperty("demo").GetBoolean());
             Assert.Equal(JsonValueKind.Null, initial.GetProperty("policy").ValueKind);
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(admin)).StatusCode);
+            var deniedService = new { name = "Servicio sintético", description = "Prueba de permisos", published = false };
+            await Send(post, admin + "/services", deniedService, await Token(), 401);
+            Assert.Equal(0L, await Scalar("SELECT count(*) FROM website.services"));
             var user = new { name = "Visitante", email = "visita@example.test", password };
             var csrf = await Token();
             await Send(post, "auth/register", user, csrf, 201);
@@ -84,6 +87,9 @@ public sealed partial class HttpsCsrfTests
             Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(admin)).StatusCode);
             var general = new { name = "Demo", title = "Portada de prueba", description = "Alojamiento simulado", version = 1 };
             await Send(put, admin + "/general", general, await Token(), 403);
+            await Send(post, admin + "/services", deniedService, null, 400);
+            await Send(post, admin + "/services", deniedService, await Token(), 403);
+            Assert.Equal(0L, await Scalar("SELECT count(*) FROM website.services"));
             await Send(post, "auth/logout", new { }, await Token(), 204);
             await Send(post, "auth/login", new { email = "admin@example.test", password }, await Token(), 200);
             csrf = await Token();

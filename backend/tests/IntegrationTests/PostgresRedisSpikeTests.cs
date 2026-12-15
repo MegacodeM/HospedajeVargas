@@ -181,6 +181,7 @@ public class PostgresRedisSpikeTests
                 if (process.HasExited) throw new InvalidOperationException("El host de prueba terminó inesperadamente.");
                 try { response = await http.GetAsync($"http://127.0.0.1:{port}/health/ready"); }
                 catch (HttpRequestException) { await Task.Delay(250); }
+                catch (TaskCanceledException) { await Task.Delay(250); }
             }
             Assert.NotNull(response);
             using (response) Assert.Equal(HttpStatusCode.OK, response.StatusCode);

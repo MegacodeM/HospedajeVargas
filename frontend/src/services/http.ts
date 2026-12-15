@@ -31,7 +31,7 @@ export async function mutate<T>(path: string, body: object, method = 'POST', key
 const parameters = (value: object) => new URLSearchParams(Object.entries(value).map(([key, item]) => [key, String(item)])).toString()
 export const api = {
   website: () => request<Website>('/public/website'),
-  rooms: (page = 1) => request<Page<Room>>(`/public/rooms?page=${page}&pageSize=12`),
+  rooms: (page = 1, pageSize = 12) => request<Page<Room>>(`/public/rooms?page=${page}&pageSize=${pageSize}`),
   room: (id: string) => request<Room>(`/public/rooms/${encodeURIComponent(id)}`),
   me: () => request<User>('/auth/me'),
   register: (name: string, email: string, password: string) => mutate<User>('/auth/register', { name, email, password }),

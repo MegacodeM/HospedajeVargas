@@ -40,10 +40,15 @@ try {
     if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Milliseconds 250
   }
   if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL efímero no estuvo listo.' }
-  $connection = "Host=127.0.0.1;Port=$databasePort;Database=postgres;Username=postgres;Password=$dbPassword;Pooling=false"
   $dll = Join-Path $root 'backend\src\HospedajeVargas.Api\bin\Debug\net10.0\HospedajeVargas.Api.dll'
   if (!(Test-Path -LiteralPath $dll)) { throw 'Compila el backend existente antes de ejecutar las pruebas.' }
-  $env:ConnectionStrings__Migrator = $connection
+  $migrationPass = [guid]::NewGuid().ToString('N')
+  $runtimePass = [guid]::NewGuid().ToString('N')
+  $roleScript = Join-Path $root 'database/postgresql/init/01-roles-schemas.sql'
+  Get-Content -Raw -LiteralPath $roleScript | docker exec -i -e POSTGRES_DB=postgres -e "HV_MIGRATOR_PASSWORD=$migrationPass" -e "HV_RUNTIME_PASSWORD=$runtimePass" $container psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de roles en PostgreSQL efímero.' }
+  $env:ConnectionStrings__Migrator = "Host=127.0.0.1;Port=$databasePort;Database=postgres;Username=hv_migrator;Password=$migrationPass;Pooling=false"
+  $connection = "Host=127.0.0.1;Port=$databasePort;Database=postgres;Username=hv_runtime;Password=$runtimePass;Pooling=false"
   & dotnet $dll --migrate | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Falló la migración de la base efímera.' }
   $media = Join-Path $run 'media'; $ring = Join-Path $run 'keys'
@@ -94,7 +99,10 @@ INSERT INTO website.policy_texts(policy_version,revision,display_text,operationa
   $vite = Start-Process node -ArgumentList @((Join-Path $frontend 'node_modules\vite\bin\vite.js'),'--host','127.0.0.1','--port',"$webPort",'--strictPort') -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $run 'vite.out') -RedirectStandardError (Join-Path $run 'vite.err')
   Wait-Port $webPort $vite
   Push-Location $frontend
-  try { & node './node_modules/@playwright/test/cli.js' test 'public.spec.ts' 'customer.spec.ts'; if ($LASTEXITCODE -ne 0) {
+  try {
+    $testArgs = @('test','public.spec.ts','customer.spec.ts')
+    if ($env:E2E_T20_FILTER) { $testArgs += @('--grep',$env:E2E_T20_FILTER) }
+    & node './node_modules/@playwright/test/cli.js' @testArgs; if ($LASTEXITCODE -ne 0) {
       Write-Host "Estado de procesos: backend=$($api.HasExited), frontend=$($vite.HasExited)."
       if ($vite.HasExited) { Write-Host "Código de salida del frontend: $($vite.ExitCode)." }
       if (Test-Path (Join-Path $run 'vite.out')) {

@@ -1,0 +1,70 @@
+.hk-shell { --side:clamp(280px,18.4vw,300px); background:#f2edf1; }
+.hk-shell .rx-sidebar,.hk-shell .rx-drawer { background:linear-gradient(155deg,#6f0821,#540b26 72%,#6d1534); }
+.hk-shell .rx-sidebar-body nav { gap:9px; }
+.hk-shell .rx-sidebar-body nav a { min-height:52px; }
+.hk-shell .rx-sidebar-body nav a.active { background:#b32658; }
+.hk-shell .rx-work::before { background-image:linear-gradient(180deg,#170c1bc4 0%,#2f182681 25%,#8f708f94 47%,#eee7f0f2 78%,#f2edf1 100%),url('/images/dashboard/patio-recepcion.webp'); }
+.hk-shell .rx-work { padding:0 clamp(12px,1.25vw,26px) 20px; }
+.hk-shell .rx-top,.hk-shell .rx-main { max-width:1420px; margin-inline:auto; }
+.hk-shell .rx-top { min-height:clamp(65px,4.9vw,80px); }
+.hk-shell .rx-main { padding-inline:0; }
+.hk-shell .rx-main:has(>h1) { padding:clamp(15px,2vw,28px); }
+.hk-home .rx-welcome { padding:clamp(22px,2.4vw,40px) 5px; }
+.hk-home .rx-welcome h1 { font-size:clamp(26px,2.65vw,44px); }
+.hk-home .rx-kpis { gap:clamp(10px,1vw,17px); }
+.hk-home .rx-kpis > div { background:linear-gradient(115deg,#574858e8,#725e6bef); min-height:clamp(86px,6.8vw,112px); padding:12px; gap:12px; }
+.hk-home .rx-kpis strong { font-size:clamp(14px,1.06vw,18px); }
+.hk-home .rx-kpis i { width:clamp(44px,4.6vw,73px); background:#a52e5b; }
+.hk-home .rx-kpis > div:nth-child(2) i { background:#207747; }
+.hk-home .rx-kpis > div:nth-child(3) i { background:#a5394a; }
+.hk-home .rx-kpis > div:nth-child(4) i { background:#935480; }
+.hk-home .rx-kpis small,.hk-home .rx-panel small { font-size:12px; }
+.hk-quick small { display:block; margin-top:10px; color:#554a57; }
+.hk-columns { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,1fr); gap:clamp(12px,1.2vw,21px); margin-top:clamp(14px,1.4vw,23px); }
+.hk-home .rx-panel,.hk-rooms { padding:clamp(16px,1.5vw,25px); background:linear-gradient(125deg,#f6f2f5,#ece6ee); color:#211a24; }
+.hk-home .rx-panel header { padding-bottom:12px; border-bottom:1px solid #d7cfd8; margin-bottom:14px; }
+.hk-home h2,.hk-rooms h2 { display:flex; align-items:center; gap:11px; }
+.hk-home h2 svg,.hk-rooms h2 svg { width:27px; height:27px; color:#8b0d2f; }
+.hk-list ul,.hk-rooms ul { list-style:none; padding:0; margin:0; }
+.hk-list li { display:grid; grid-template-columns:28px minmax(65px,1fr) minmax(80px,.9fr) auto; align-items:center; gap:12px; min-height:52px; border-bottom:1px solid #d7cfd8; }
+.hk-list li > svg { color:#8b0d2f; width:24px; }
+.hk-list small { display:block; margin-top:12px; color:#554a57; }
+.hk-list .house-status { justify-self:start; font-size:13px; }
+.hk-action { color:#830c32; border:1px solid #a46a7c; padding:6px 14px; border-radius:8px; background:#f9f4f7; font-weight:600; }
+.hk-action:hover { background:#f0dae3; }
+.hk-home .rx-chart { border:0; padding:0; }
+.hk-home .rx-ring { width:min(46%,170px); }
+.hk-home .rx-ring > div { background:#f3eef2; }
+.hk-home form,.hk-home label { display:grid; gap:6px; }
+.hk-home form { gap:12px; }
+.hk-home label { min-width:0; font-size:14px; font-weight:600; }
+.hk-home select,.hk-home textarea { width:100%; background:#f8f5f8; color:#211a24; padding:8px 10px; border:1px solid #aaa0ad; border-radius:8px; font:inherit; min-height:40px; }
+.hk-home .hk-quick form { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto; align-items:end; }
+.hk-observations textarea { min-height:62px; resize:vertical; }
+.hk-observations form > div { display:flex; align-items:end; justify-content:space-between; gap:10px; }
+.hk-rooms li a { color:#800020; text-decoration:underline; }
+.hk-rooms li { padding:8px; }
+.hk-rooms > div + div { border-top:1px solid #cec5ce; margin-top:10px; }
+.hk-shell .house-task { min-width:0; }
+@media (min-width:1101px) and (min-height:830px) {
+  .hk-home .rx-welcome { padding-block:clamp(22px,1.6vw,30px); }
+  .hk-home .rx-chart { padding-block:3px; }
+}
+@media (min-width:721px) and (max-width:1100px) {
+  .hk-columns { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  .hk-home .hk-quick form { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:720px) {
+  .hk-shell .rx-work { padding:0 10px 15px; }
+  .hk-home .rx-welcome { padding:22px 2px; }
+  .hk-home .rx-kpis,.hk-columns,.hk-home .hk-quick form { grid-template-columns:minmax(0,1fr); }
+  .hk-home .rx-kpis > div { min-height:60px; padding:8px 12px; }
+  .hk-home .rx-kpis i { width:38px; }
+  .hk-home .rx-kpis > div > div { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; }
+  .hk-home .rx-kpis b { margin:0 0 0 auto; }
+  .hk-home .rx-kpis small { width:100%; }
+  .hk-list li { grid-template-columns:24px 1fr auto; gap:6px; padding:9px 0; }
+  .hk-list li .hk-action { grid-column:2/4; text-align:center; }
+  .hk-home .rx-chart li { font-size:13px; }
+  .hk-shell .rx-sidebar-body nav a { min-height:46px; }
+}

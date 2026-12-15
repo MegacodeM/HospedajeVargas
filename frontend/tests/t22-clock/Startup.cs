@@ -22,7 +22,7 @@ public sealed class ClockFilter : IStartupFilter
                 var field = service.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     .Single(f => typeof(IStayClock).IsAssignableFrom(f.FieldType));
                 field.SetValue(service, new LocalStayClock());
-                context.Response.Headers["X-T22-Test-Clock"] = "14:30-Lima";
+                context.Response.Headers["X-T22-Test-Clock"] = "min-14:30-Lima";
             }
             await following();
         });
@@ -33,7 +33,9 @@ public sealed class LocalStayClock : IStayClock
 {
     public Task<DateTimeOffset> EffectiveNowAsync(CancellationToken cancellationToken)
     {
-        var localDate = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("America/Lima")).Date;
-        return Task.FromResult(new DateTimeOffset(localDate.AddHours(14).AddMinutes(30), TimeSpan.FromHours(-5)).ToUniversalTime());
+        var now = DateTimeOffset.UtcNow;
+        var localDate = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("America/Lima")).Date;
+        var minimum = new DateTimeOffset(localDate.AddHours(14).AddMinutes(30), TimeSpan.FromHours(-5)).ToUniversalTime();
+        return Task.FromResult(now > minimum ? now : minimum);
     }
 }

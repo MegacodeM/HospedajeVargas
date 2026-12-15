@@ -83,6 +83,8 @@ public sealed class SimulatedPaymentTests
             var concurrent=await Seed(12);var concurrentResults=await Task.WhenAll(Enumerable.Range(0,8).Select(_=>Pay(concurrent,Guid.NewGuid())));
             Assert.Single(concurrentResults,x=>x.StatusCode==HttpStatusCode.Created);Assert.Equal(7,concurrentResults.Count(x=>x.StatusCode==HttpStatusCode.Conflict));
             foreach(var response in concurrentResults)response.Dispose();
+            Assert.Equal(1L,await Scalar($"SELECT count(*) FROM billing.payment_attempts WHERE reservation_id='{concurrent:D}' AND status='APROBADO'"));
+            Assert.Equal("CONFIRMADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{concurrent:D}'"));
             var expired=await Seed(14,"clock_timestamp()-interval '16 minutes'");var expiredKey=Guid.NewGuid();Assert.Equal(HttpStatusCode.Conflict,(await Pay(expired,expiredKey)).StatusCode);
             Assert.Equal("EXPIRADA",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{expired:D}'"));
             await NotificationsProducerChecks.DeliverReservationEventsAsync(app,db,expired,actor);

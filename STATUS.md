@@ -2,6 +2,8 @@
 
 ## Día 2 · T09 · Publicación y catálogo — incremento técnico local VERIFICADO, 11/12/2026
 
+Checkpoint local T09: `80b8e33472d43ee6303a437eb28c3ff094bde9f6` · `feat: implement room publishing and public catalog`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable aceptó T08 `e495d7ebfc6aee220f5daec51ebf34d52bdf2978`, autorizó T09/G-BASE, reutilizó G-BD y G-POL/DP-05/08 y aprobó G-UI para T09. UI-H02 prioriza fechas y huéspedes/capacidad, sin endpoint nuevo de filtro por tipo; T10 implementará disponibilidad y T19 la interfaz. Confirmación docente pendiente.
 
 EP-15–18 implementados: foto raster validada en volumen compartido, publicación ADMIN de habitación activa con tipo/descripción/foto y tarifa base, retirada con versión y catálogo/detalle públicos sin número interno ni promesa de disponibilidad. El precio referencial procede de Billing. Mutaciones de publicación, imagen y datos de inventario incrementan la versión de catálogo y registran Outbox/auditoría en la transacción; una publicación de foto fallida no modifica el estado anterior.
@@ -153,13 +155,13 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T17 | Notifications: consumo y bandeja | PENDIENTE | — | G-BASE; G-BD; G-UI |
 | T18 | Reporting: informes y auditoría | PENDIENTE | — | G-OPS (corte H-04/06); G-BD |
 | T19 | Frontend base, público y autenticación | PARCIAL | Incremento local y E2E verificados; ver detalle al final | Flujos T20, paneles posteriores y aceptación docente pendientes |
-| T20 | Frontend cliente: reservas y pago | PENDIENTE | — | G-API (UI-H06); G-UI; G-POL |
-| T21 | Frontend ADMIN | PENDIENTE | — | G-UI; G-API |
-| T22 | Frontend recepción | PENDIENTE | — | G-API (UI-H01); G-UI; G-OPS |
-| T23 | Frontend limpieza | PENDIENTE | — | G-UI (UI-H03/05) |
-| T24 | Regresión crítica, seguridad y QA UX | PENDIENTE | — | G-BASE; G-POL; G-OPS; G-API; G-UI |
-| T25 | Redis versionado y rendimiento frontend | PENDIENTE | — | G-BASE; G-UI |
-| T26 | Docker/Nginx, réplicas y recuperación | PENDIENTE | — | G-BASE; G-BD; entorno local autorizado |
+| T20 | Frontend cliente: reservas y pago | PARCIAL | Incremento y E2E locales verificados; ver detalle al final | Accesibilidad integral, RNF y aceptación docente pendientes |
+| T21 | Frontend ADMIN | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
+| T22 | Frontend recepción | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
+| T23 | Frontend limpieza | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
+| T24 | Regresión crítica, seguridad y QA UX | PARCIAL | Regresión y seguridad locales; ver P24-C2–C5 | 27 mutaciones, lecturas por recurso, cotejo OpenAPI y revisión visual pendientes |
+| T25 | Redis versionado y rendimiento frontend | PARCIAL | Redis e invalidación verificadas localmente; ver P25-A–C | Rendimiento móvil no cumple RNF-08; RNF y CDN pendientes |
+| T26 | Docker/Nginx, réplicas y recuperación | PARCIAL | Réplicas, concurrencia y restore reducido verificados localmente; ver P26-B–E | Programación y RPO operativos, AT-NF-06/13 pendientes |
 | T27 | CI y empaquetado reproducible | PENDIENTE | — | G-BASE; GitHub autorizado para ejecutar workflow remoto |
 | T28 | Pruebas k6 y escalabilidad PostgreSQL | PENDIENTE | — | G-BASE; G-BD; entorno aislado autorizado y dataset PERF |
 | T29 | CD, dominio, DNS, CDN y HTTPS | PENDIENTE | — | G-DEP (explícita, por acción) |
@@ -203,6 +205,8 @@ Mantener breve. Detalle en docs/evidencias cuando se generen archivos reales. No
 
 ## Día 2 · T10 · Reservas y expiración — PARCIAL, 11/12/2026
 
+Checkpoint local T10: `0607b37f84098ea5733db719b59c9e7641f5ed68`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable autorizó T10 y G-BASE, aprobó G-OPS/H-02/H-04 y DP-07, reutilizó las puertas y políticas indicadas y autorizó adaptar el validador de Identity a la transacción compartida. Confirmación académica pendiente; decisiones y escenarios en `docs/sdd/01-auditoria-y-decisiones.md`.
 
 EP-31–36 implementados para disponibilidad, creación web/personal y lectura por propietario o personal; migración `20261211000500_ReservationCore`. Asignación PostgreSQL con rangos semiabiertos y exclusión GiST, locks ordenados, revalidación y reloj posterior al bloqueo, idempotencia durable, snapshots de precio/política y expiración persistente bajo demanda y por job cada 30 s con auditoría, historial y Outbox. La baja de habitación consulta compromisos reales de reservas.
@@ -212,6 +216,8 @@ EP-31–36 implementados para disponibilidad, creación web/personal y lectura p
 En Windows, desde `backend`, base `80b8e33`, `dotnet build --no-restore -v:q` PASS, 0 errores/advertencias; `dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore -v:q` 38/38; arquitectura equivalente 10/10. Integración con HTTPS y PostgreSQL/Redis efímeros: regresión 15/15 y filtro `FullyQualifiedName~Reservation` 5/5. El código de pruebas conserva las comprobaciones: 10/10 rondas de dos y 1/1 ronda de veinte solicitudes independientes con exactamente una creación cada una; consulta SQL sin asignaciones activas superpuestas. AT-X02, AT-X03 y AT-X09 ejercitados; migración desde vacío y T09, expiración exacta y sin tráfico, permisos, CSRF, rollback y snapshot histórico comprobados. Una prueba inicial sin el lock común produjo 40P01; tras aplicar el orden documentado pasó. En Windows se ajustó la carga del certificado sintético de pruebas para Schannel.
 
 ## Día 2 · T11 · Pago simulado y confirmación — PARCIAL, 11/12/2026
+
+Checkpoint local T11: `479dc152dcc4623b0416dae60917a23df27cae5c`. Este registro del hash es posterior al commit y queda sin confirmar.
 
 El responsable aceptó el incremento técnico T10, autorizó T11/G-BASE y aprobó las reglas de pago académico con G-BD, G-API y G-POL/DP-03/DP-05 previamente aprobadas. T04 aporta Outbox, T08 el precio congelado y T10 reservas y expiración; T10 sigue PARCIAL por T13–T15. Confirmación académica pendiente.
 
@@ -223,6 +229,8 @@ En Windows, desde `backend`, base `0607b37`, `dotnet build --no-restore -v:q` PA
 
 ## Día 2 · T12 · Cancelación y reversión — PARCIAL, 11/12/2026
 
+Checkpoint local T12: `15cdb5f35fa4bfec18ba25df2438fee4de351c12`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable aceptó el incremento técnico T11 y autorizó T12/G-BASE, G-POL y G-OPS según DP-04/H-04 para el caso académico; reutilizó G-BD/G-API. Confirmación académica pendiente. T10 y T11 siguen PARCIALES por sus integraciones pendientes.
 
 EP-37–39 implementados; política histórica por versión, horarios America/Lima, idempotencia y reloj posterior a los locks. Migración `20261211000700_PaymentReversals`: reversión inmutable única por pago y reserva, FK compuesta a importe/moneda originales. Cancelación, liberación, historia, auditoría, Outbox y reversión se confirman en una transacción; EP-50/51 muestran la reversión. El modo de pago académico sigue desactivado por defecto.
@@ -232,6 +240,8 @@ La incidencia crítica requiere T15: el host normal responde 503 cuando no puede
 En Windows, desde `backend`, base `479dc15`: `dotnet build --no-restore -v:q` PASS sin errores ni advertencias; unitarias 40/40; arquitectura 10/10; integración completa `dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore` 19/19 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Se repitió la prueba específica de cancelación tras añadir comprobaciones de fecha de reversión y motivo opcional: 1/1. Migración desde vacío y T11 con pago existente; AT-RF-022, AT-X07/11 backend, replay, roles/propiedad, CSRF, fallo inducido y rollback. Dos cancelaciones simultáneas produjeron una cancelación y una reversión; la carrera pago/cancelación observó contención y el resultado respetó los invariantes. SQL: cero reversiones duplicadas, asignaciones activas canceladas o importes modificados.
 
 ## Día 2 · T19 · Portal y autenticación — PARCIAL, 11/12/2026
+
+Checkpoint local T19: `a199f395560c21a637af9f77fb3008c739968cfc`. Este registro del hash es posterior al commit y queda sin confirmar.
 
 El responsable aceptó el incremento local T12, autorizó T19, G-BASE y G-UI y reutilizó G-API/UI-H02. T05, T07 y T09 aportan autenticación, contenido y catálogo; confirmación docente pendiente. No se restaura la referencia visual de administración previamente eliminada.
 
@@ -243,6 +253,8 @@ Hubo fallos corregidos en la etiqueta accesible de contraseña, transición regi
 
 ## Día 3 · T13 · Estancias — PARCIAL, 11/12/2026
 
+Checkpoint local T13: `df1c0a7b116620c37c42c7f3e05c0cfa2ebe32a6`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable aceptó T19 y autorizó T13/G-BASE y la reutilización de G-BD, G-POL y G-OPS para el caso académico. T04, T06, T11 y T12 aportan Outbox, inventario, confirmación y cancelación; sus aceptaciones integrales continúan pendientes.
 
 EP-40/41 implementados con sesión y rol revalidados, idempotencia, reloj de PostgreSQL posterior a los bloqueos y política de las 14:00 de Lima. Las migraciones `20261212000800_Stays` y `20261212000900_InitialCleaningTasks` crean estancia única activa y tarea pendiente única por estancia. Salida, historial, liberación, ocupación, limpieza, tarea, auditoría y Outbox comparten transacción y conservan el precio. El adaptador de mantenimiento real no existe: ingreso devuelve 503 cuando no puede comprobarse; el caso operativo positivo usa fixture. La asignación y ejecución de limpieza son T14 y mantenimiento/incidencias T15.
@@ -253,6 +265,8 @@ Evidencia parcial backend de AT-RF-023/024: fecha y límite horario, verificaci�
 
 ## Día 3 · T14 · Limpieza — PARCIAL, 11/12/2026
 
+Checkpoint local T14: `67f9d5616578f06ce389e8a3aabfa8f4abe88cd3`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable aceptó T13 `df1c0a7b116620c37c42c7f3e05c0cfa2ebe32a6`, autorizó T14/G-BASE/G-POL/G-OPS/G-UI, reutilizó G-BD y aprobó CR-01/UI-H01: EP-69 ofrece solo ID y nombre de HOUSEKEEPING activo a ADMIN/RECEPTIONIST. EP-05 conserva sus permisos; confirmación docente pendiente.
 
 EP-20–24 y EP-69 implementados; migración incremental `20261212001000_CleaningExecution` añade marcas, restricciones e historial a las tareas de T13. Asignación versionada, inicio/fin, estados de habitación, auditoría y Outbox comparten transacción. Identity consulta tareas reales de Rooms bajo los mismos locks de cuenta: desactivación y cambio de rol rechazan tareas abiertas; sin tareas permiten la operación. El listado prioriza próxima llegada desde Reservations y no expone huéspedes. Incidencias y mantenimiento siguen siendo T15; la conservación de bloqueo se probó con fixture, no con el módulo real.
@@ -262,6 +276,8 @@ En Windows, desde `backend`, base `df1c0a7`: `dotnet build --no-restore -v:q` pa
 Evidencia backend AT-RF-012/013: candidatos mínimos, asignación/reasignación, versiones, rechazo de rol o cuenta inactiva, tareas propias, inicio/fin, marcas y replay, 401/403, CSRF, auditoría y rollback inducido. Se creó una tarea mediante check-out real de T13; el puerto de compromisos T06 rechazó la baja con tarea en curso; T05 rechazó desactivar/cambiar rol con tarea abierta y permitió baja tras finalizar. Una carrera asignación/desactivación y dos finalizaciones concurrentes conservaron las invariantes; SQL no encontró tareas duplicadas, asignados incompatibles ni estados abiertos incoherentes. La integración de disponibilidad T10 con mantenimiento real, RF-004/005 integrales, UI/E2E, UX-T06/07 y aceptación docente permanecen pendientes.
 
 ## Día 3 · T15 · Incidencias y mantenimiento — PARCIAL, 11/12/2026
+
+Checkpoint local T15: `30896a55f961bef05acf8bc79816d40824cbb7b6`. Este registro del hash es posterior al commit y queda sin confirmar.
 
 El responsable aceptó T14 `67f9d5616578f06ce389e8a3aabfa8f4abe88cd3`, autorizó T15/G-BASE y reutilizó G-BD/G-POL/G-OPS para DP-07, H-02 y H-04. Indicó que una reserva pendiente previa a una incidencia crítica puede confirmarse mediante pago simulado y sigue registrada como afectada. Aprobó conservar la relación de reservas afectadas únicamente en PostgreSQL, sin ampliar el DTO. Autorizó consultar la definición puntual de AT-X05; aceptación académica pendiente.
 
@@ -275,6 +291,8 @@ Host normal sin fixtures permisivos: alta/publicación de habitación, disponibi
 
 ## Día 3 · T16 · Tablero operativo — PARCIAL, 11/12/2026
 
+Checkpoint local T16: `17b85bb05e29e15e4d3a7e5f55977ece5afa59dc`. Este registro del hash es posterior al commit y queda sin confirmar.
+
 El responsable aceptó T15 `30896a55f961bef05acf8bc79816d40824cbb7b6` y autorizó T16/G-BASE/G-UI. Aprobó ampliar EP-19 con DTO existentes, conflictos mínimos `{roomId,code}` y metadatos `page/pageSize/total`; autorizó consultas por lote en Reservations y de horas históricas en Website. La relación incidencia–reserva permanece en PostgreSQL. Aceptación académica pendiente.
 
 **EP-19 técnicamente verificado en backend local:** habitaciones paginadas y sus estados actuales, reservas previstas, estancias activas relevantes, tareas e incidencias abiertas y conflictos de la página, en una instantánea PostgreSQL `REPEATABLE READ` con `asOf` UTC. La fecha seleccionada afecta agenda y bloqueo por fecha, no la ocupación actual; el riesgo de estancia vencida usa la hora de salida de su política histórica. No se exponen nombres ni contactos de huéspedes, ni se calculan KPI de página como totales globales. Sin tablas nuevas ni Redis como fuente de estado.
@@ -282,3 +300,219 @@ El responsable aceptó T15 `30896a55f961bef05acf8bc79816d40824cbb7b6` y autoriz�
 En Windows, desde `backend`, base `30896a5`: `dotnet build --no-restore -v:q` sin errores ni advertencias; unitarias 51/51, arquitectura 10/10 e integración completa 28/28 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Tras añadir aserciones de límite semiabierto y hora UTC se repitió el recorrido normal 1/1. La prueba de consultas por lote se repitió 1/1 con una y cuarenta estancias activas y políticas históricas distintas: igual número de consultas EF, sin N+1. No se ejecutó carga.
 
 AT-RF-011 verificado en backend: habitación libre y pendiente de limpieza con reserva futura separada de la ocupación; después de check-in/out, limpieza y resolución, EP-19 reflejó los estados persistidos. Se comprobaron ADMIN/RECEPTIONIST, 401/403, filtros/paginación, incidencias y bloqueos reales, límites de fecha, ausencia de contacto y salida vencida. El recorrido de check-in se ejecutó después de las 14:00 de Lima y verifica rechazo si se ejecuta antes. UI/E2E, T21/T22, RNF integrales y aceptación docente permanecen pendientes; no se ejecutó T17.
+
+## Día 3 · T17 · Notifications — PARCIAL, 11/12/2026
+
+Checkpoint local T17: `2883b221b4758258e37445949a32004b5ba8221a` · `feat: implement reliable notifications and event consumption`. Este registro y los cambios anteriores de STATUS permanecen sin confirmar.
+
+El responsable autorizó T17, G-BASE y G-UI y reutilizó G-BD y ADR-005. Aceptó los incrementos técnicos de T04/T11–T15 para sus dependencias, manteniendo pendientes integrales. T16 sigue técnicamente verificada en backend y PARCIAL en aceptación integral; no se atribuye una aceptación nueva. Decidió usar exclusivamente eventos existentes: `ReservationConfirmed` para pago aprobado y `ReservationCancelled` para cancelación con reversión; sin eventos independientes de pago, reversión o mantenimiento planificado.
+
+EP-52/53 implementados con sesión, propiedad, paginación/filtro, CSRF y primera lectura inmutable. Migración `20261212001300_Notifications` agrega avisos y consumo, unicidad evento/destinatario, FK y restricciones; desde vacío y base anterior reconstruida se conservaron eventos Outbox. El relay existente revalida cuentas activas y rol, registra consumo y avisos en una transacción y confirma después del commit. Eventos sin destinatarios elegibles quedan registrados. El procesamiento no modifica negocio.
+
+En Windows desde `backend`, base `17b85bb`: compilación `dotnet build --no-restore -v:q` sin errores ni advertencias; unitarias 51/51 y arquitectura 10/10. Regresión integrada 30/30 antes de los últimos ajustes de pruebas; después, pruebas específicas 5/5 y 2/2, prueba HTTPS con cliente y reintento 1/1, pruebas de productores 4/4 y filtro operacional 5/5, con PostgreSQL 18.1 efímero. Se verificaron dos hosts, fallo inducido, rollback, reintento, reinicio y redelivery tras commit antes de ACK; SQL comprobó un aviso por evento/destinatario. HTTPS comprobó consulta propia, 404 ajeno, lectura idempotente, CSRF y paginación. AT-RF-030/031 tienen evidencia backend, no aceptación integral.
+
+Productores reales comprobados en recorrido: confirmación por pago, cancelación con reversión y salida para ADMIN registrador; asignación y finalización para HOUSEKEEPING asignado; incidencia crítica para ADMIN; expiración del job y durante mantenimiento para ADMIN. Pruebas con host de fixture verificaron la emisión y consumo de expiraciones en pago, cancelación y creación de reserva para sus destinatarios. Una entrega sintética adicional comprobó CUSTOMER activo. Persisten frontend T20–T23, E2E y validación académica. No se ejecutó T18.
+
+## Día 3 · T18 · Reporting — PARCIAL, 11/12/2026
+
+Checkpoint local T18: `0613392a5b651d6d9ec0dd25f154012fb30c3b0f` · `feat: implement reporting analytics and audit queries`. Este registro y las anotaciones anteriores de STATUS permanecen sin confirmar.
+
+El responsable aceptó el incremento T17, autorizó T18/G-BASE y reutilizó G-BD; aprobó G-OPS/H-04/H-06 y amplió el alcance de auditoría e implementaciones de consultas de Rooms, Reservations y Billing. La aprobación académica sigue pendiente. EP-54–57 están en desarrollo con filtros [desde,hasta), noche local cerrada, hechos históricos y caja simulada. Los hechos de habitaciones, estancias y caja se exponen por contratos de sus módulos y se combinan en PostgreSQL mediante tablas temporales bajo una transacción de lectura REPEATABLE READ. La auditoría nueva distingue operaciones y rechazos sin modificar entradas históricas.
+
+En Windows, desde `backend`, base `2883b22`: `dotnet build --no-restore -v:q` sin errores ni advertencias; `dotnet test` de unitarias 51/51, arquitectura 10/10 e integración completa `--no-build --no-restore -v:q` 33/33 con HTTPS, PostgreSQL 18.1 y Redis efímeros. Las pruebas usan datos sintéticos e incluyen rol runtime restringido, 25 %, N/D, S/ 300 menos S/ 100, reversión posterior con neto negativo, altas/bajas, bloqueos y grupos sin duplicados. HTTPS verificó tarifa, rechazo, correlación y permisos; el recorrido operacional verificó acciones de Identity, Rooms, Reservations y Billing, y Website verificó sus acciones. Se comprobaron conservación de entrada histórica y rollback. AT-RF-032–035 tienen evidencia backend, sin aceptación integral.
+
+Se corrigieron un fallo arquitectónico, una clasificación de ruta y una llamada con firma antigua; las pruebas indicadas corresponden a la versión corregida. Los informes no cambian los DTO EP-54–57: el total de reservas se obtiene sumando los grupos y el ingreso aprobado se presenta como bruto. E2E/frontend T21, medición formal T28 y confirmación docente permanecen pendientes; no se ejecutó T20.
+
+## Día 3 · T20 · Portal cliente, reservas y pago — PARCIAL, 11/12/2026
+
+Checkpoint local T20: `4cbadc2a57292deb1098eb899baa915390c4af9f`; este archivo conserva anotaciones previas y permanece fuera del commit.
+
+El responsable aceptó el incremento T18 `0613392a5b651d6d9ec0dd25f154012fb30c3b0f`, autorizó T20/G-BASE/G-UI y reutilizó G-API/UI-H06/CR-02 y G-POL/DP-02–05. T19, T10–T12 y T17 aportan los incrementos técnicos necesarios; sus aceptaciones integrales y la confirmación docente siguen pendientes.
+
+La SPA conserva el portal público y añade disponibilidad EP-31, cotización y política exacta EP-47, reserva EP-33, consulta propia EP-35/36, cancelación EP-37, pago/constancia EP-49–51 y avisos EP-52/53. Las mutaciones usan CSRF y K por intención; ante incertidumbre se consulta primero y se ofrece recuperar la misma operación con cuerpo y clave en memoria. Solo se conserva en `sessionStorage` un marcador sin datos privados: si se recarga y se pierde el contexto, se bloquea la nueva intención y se solicita conciliación manual. No se guarda el token de cotización ni datos de contacto en almacenamiento persistente. El contador es orientativo y el pago es exclusivamente simulado.
+
+En Windows, desde `frontend`, base `0613392`: `npm run typecheck`, `npm run lint` y `npm run build` pasaron. `pwsh -NoProfile -File .\scripts\e2e-t20.ps1` ejecutó Playwright Chromium contra Vite/host HTTPS y PostgreSQL 18.1 efímero, con política sintética y `Billing:AcademicDemoEnabled=true` solo en el proceso de prueba: 13/13 pasaron; con el backend detenido pasó 1/1 adicional. No se inició Redis en este recorrido. Se verificaron registro y retorno, política exacta, reserva/pago aprobado y rechazado, constancia, aviso leído, cancelación y reversión, expiración, sesión revocada, 404 ajeno, solape, cambios de tarifa y de política con mismo importe, claves repetidas tras respuesta perdida, recarga incierta y teclado. Capturas reales a 360/768/1440 y de cotización/reserva en `docs/evidencias/t20/`.
+
+Las primeras ejecuciones tuvieron fallos de sincronización, confianza del certificado temporal y una detención de Vite de causa no determinada; se corrigieron las comprobaciones y la última regresión pasó completa. UX-T04/05 y AT-X03/X07 tienen evidencia E2E local con datos sintéticos; accesibilidad integral, RNF, validación docente y paneles internos siguen pendientes. No se ejecutó T21.
+
+## Día 3 · T21 · Frontend ADMIN — PARCIAL, 11/12/2026
+
+El responsable aceptó el incremento local T20 `4cbadc2a57292deb1098eb899baa915390c4af9f`, autorizó T21/G-BASE/G-UI y reutilizó G-API. Las dependencias T19, T16, T17, T18, T08 y T07 cuentan con incrementos técnicos previos; sus aceptaciones integrales y la validación docente siguen pendientes.
+
+Se añadieron rutas protegidas ADMIN y vistas para tablero paginado EP-19, usuarios EP-05–07, inventario EP-09–16, tarifas EP-42–46, Website EP-59–65, informes/auditoría EP-54–57, avisos EP-52/53 y consultas/acciones administrativas EP-26–30. Los estados actuales corresponden a la página, no a totales globales. Reportes diferencian ocupación histórica y pagos/reversiones simulados. Las operaciones con clave idempotente incierta requieren consulta y recuperación con la misma intención; al recargar se solicita conciliación manual.
+
+Desde `frontend`, `npm run typecheck`, `npm run lint` y `npm run build` pasaron. `pwsh -NoProfile -File .\scripts\e2e-t21.ps1`: 3/3 Playwright Chromium con HTTPS, PostgreSQL 18.1 efímero y datos sintéticos; no se inició Redis. Se comprobó ADMIN, denegación de los otros tres roles, alta/activación/desactivación de personal y protección del último ADMIN, alta de tipo y habitación inspeccionada, tarifa base y rechazo de solape, foto/publicación, edición de portada, servicio, contacto y texto de política con reflejo público, informes con N/D y cero, listado de auditoría, aviso sintético marcado leído, conflicto de versión, foco de salto, programación de mantenimiento y ausencia de scroll horizontal a 360/768/1440. Capturas reales en `docs/evidencias/t21/`. La regresión T20 ejecutó 13/13 en línea y 1/1 sin backend; sus capturas previas se restauraron.
+
+Las primeras ejecuciones detectaron un formato de importe incompatible y selectores/sincronización deficientes en pruebas; se corrigieron antes de la ejecución indicada. Quedan pendientes pruebas E2E detalladas de edición de roles, edición de tipos y habitaciones, cierre/resolución y recuperación incierta de operaciones, conflictos adicionales, auditoría filtrada, importes negativos y cifras históricas conocidas en UI, navegación/accesibilidad integral y RNF. Las revisiones históricas de textos no cuentan con endpoint público documentado. La aceptación académica permanece pendiente. No se cumplen aún todos los criterios técnicos solicitados: no se creó commit T21 ni se ejecutó T22.
+
+### Validación complementaria T21 — incremento técnico local VERIFICADO
+
+Checkpoint local T21: `d0f8b053e51f785f161e65844c678bcedcb5f3cd`; este archivo conserva anotaciones documentales previas y permanece fuera del commit.
+
+Con base `4cbadc2`, `npm run typecheck`, `npm run lint` y `npm run build` pasaron después de la corrección. `pwsh -NoProfile -File .\scripts\e2e-t21.ps1`: 8/8 Playwright con HTTPS, backend real y PostgreSQL 18.1 efímero. Se comprobaron AT-RF-004, 007/008, 015, 032 y 033: cambio de rol, desactivación y acceso denegado, edición de inventario y rechazo de reducción/baja con compromiso confirmado, dos incidencias críticas, cierre de mantenimiento, pérdida de respuesta y reintento con la misma clave sin duplicado, y bloqueo tras revocación de sesión. En UI, dos habitaciones y cuatro noches elegibles con una ocupada dieron 25 %; se verificaron N/D, bruto S/ 300 y reversión S/ 100, y neto S/ -100 por reversión de un pago del periodo anterior. Los datos fueron sintéticos en PostgreSQL, sin sustituir respuestas. La regresión T20 pasó 13/13 con backend y 1/1 sin backend, con capturas en directorios temporales nuevos; se conservaron las anteriores.
+
+La recuperación conserva el resultado incierto si un reintento recibe un rechazo y evita envíos simultáneos en el componente. UX-T01 y UX-T08 tienen evidencia local de vistas y publicación; UX-T09 tiene evidencia de periodos y valores reales; UX-T12 tiene evidencia parcial de errores, conflictos, permisos y conexión. UX-T03 y la validación integral de accesibilidad/regresión corresponden a T24; los RNF y la aceptación académica siguen pendientes. Redis no se inició en estos recorridos. No se ejecutó T22.
+
+## Día 3 · T22 · Frontend recepción — incremento técnico local VERIFICADO, 12/12/2026
+
+El responsable aceptó T21 `d0f8b053e51f785f161e65844c678bcedcb5f3cd`, autorizó T22/G-BASE/G-UI y reutilizó G-OPS, G-POL, G-API y CR-01/UI-H01. T19, T13–T17 y los servicios de reserva y pago cuentan con incrementos técnicos locales; su aceptación integral y la validación docente siguen pendientes.
+
+Se implementaron vistas operativas compartidas para ADMIN y RECEPTIONIST: tablero paginado y estancias activas; búsqueda EP-32, cotización EP-48 y reserva EP-34; lista/detalle EP-35/36, cancelación/no-show EP-37/38, pago/constancia EP-49–51, ingreso/salida EP-40/41 y visualización de la tarea devuelta; limpieza EP-20/21 y candidatos mínimos EP-69; incidencias EP-25/26 y notificaciones EP-52/53. La excepción EP-39 se presenta solo a ADMIN y el servidor comprueba la incidencia. No se implementó el panel HOUSEKEEPING. Las operaciones con K conservan cuerpo y clave en memoria ante incertidumbre, exigen consulta previa y bloquean una nueva intención; tras recarga se requiere conciliación manual.
+
+Desde `frontend`, `npm run typecheck`, `npm run lint` y `npm run build` pasaron. `pwsh -NoProfile -File .\scripts\e2e-t22.ps1`: 5/5 Playwright con HTTPS, backend real, PostgreSQL 18.1 efímero y datos sintéticos. El host de pruebas usa una copia temporal del backend y una extensión exclusivamente de pruebas que sustituye el reloj de estancia por las 14:30 de Lima; el test comprobó la cabecera de ese reloj. La política aprobada de 14:00 y el backend de producción no se modificaron. El reloj de no-show y demás operaciones continúa usando PostgreSQL. Para preparar la extensión: `dotnet restore .\Hv.T22.TestClock.csproj --source .` y `dotnet build .\Hv.T22.TestClock.csproj --no-restore -v:q`, desde `frontend/tests/t22-clock`.
+
+El recorrido cubrió recepción, búsqueda, reserva presencial/telefónica, cotización y consentimiento, pago, ingreso/salida y tarea única, asignación/reasignación, versión obsoleta y rechazo de tarea iniciada, cancelación/reversión, no-show, bloqueo de ingreso, incidencia, notificaciones, recuperación de respuesta perdida con la misma clave, 403 para operaciones ADMIN y excepción ADMIN, teclado y 360/768/1440. Capturas reales en `docs/evidencias/t22/`; las primeras de tablero incluyen carga y las `tablero-legible-*` muestran datos. Regresiones: T21 8/8; portal/T20 13/13 y 1/1 sin backend, con capturas temporales. Algunas ejecuciones previas fallaron por selectores, fixture temporal incompatible y una terminación de Vite de causa no determinada; los resultados citados corresponden a las ejecuciones corregidas. No se inició Redis.
+
+UX-T06 tiene evidencia local parcial del ciclo y de limpieza iniciada por API de prueba; su panel corresponde a T23. UX-T07 tiene evidencia parcial de permisos y UX-T12 de conflictos, denegaciones y conexión, sin certificar todos sus estados ni logout entre réplicas. Accesibilidad y regresión integral corresponden a T24; RNF y aceptación académica siguen pendientes. No se ejecutó T23.
+
+Checkpoint local T22: `2aacffc985638d32ff20b8987681d7859fe0facb` · `feat: implement receptionist operational frontend`. Tras una primera denegación de la revisión automática por una instrucción anterior de no ejecutar T22, el responsable confirmó expresamente en conversación la autorización del commit; la repetición fue aceptada. Esta anotación conserva cambios documentales anteriores y permanece fuera del commit.
+
+## Día 3 · T23 · Frontend limpieza — VERIFICADA técnicamente, 12/12/2026
+
+G-BASE, G-UI, UI-H03 y UI-H05 autorizadas para T23; T22 aceptada con checkpoint comprobado. Panel móvil para tareas propias paginadas y detalle desde tarjeta, inicio y finalización, registro de incidencia y notificaciones propias; reutiliza sesión, CSRF, idempotencia y recuperación. EP-22 solo admite paginación; EP-23/24 no reciben versión y el conflicto validado corresponde a estado obsoleto. EP-25 permite severidad y descripción; EP-26 no autoriza a HOUSEKEEPING consultar incidencias. No se inventaron filtros, tipos ni endpoints.
+
+Validación local real: `npm run typecheck`, `npm run lint` y `npm run build` aprobados; `scripts/e2e-t23.ps1` 1/1 con HTTPS y PostgreSQL efímero, usando reloj de estancia de fixture a las 14:30 de Lima. Comprueba check-out, asignación, usuario propio/ajeno, transiciones, 409, bloqueo de envío simultáneo, respuesta perdida y reintento con la misma clave, incidencia crítica, finalización sin retirar bloqueo, aviso y lectura, permisos y teclado. Capturas reales 360/768/1440 en `docs/evidencias/t23/`. Regresiones T22 5/5, T21 8/8, portal/cliente 13/13 y desconexión 1/1. Las dos primeras ejecuciones T23 fallaron por una espera y un selector de la prueba, corregidos antes del resultado citado; no se inició Redis.
+
+UX-T01/02/06/07/11 y RF-013/014/031 tienen evidencia local parcial acorde al contrato; accesibilidad y regresión integrales corresponden a T24, y los RNF y la aceptación académica permanecen pendientes. No se ejecutó T24.
+
+Checkpoint local T23: `8ccb6d4d8c988b594af6ae93a410e4a9a73b0c66` · `feat: implement housekeeping mobile frontend`. Esta anotación permanece fuera del commit junto con cambios documentales previos; la eliminación anterior de la imagen tampoco se incluyó.
+
+## Día 4 · T24 · Regresión crítica, seguridad y QA UX — PARCIAL, 12/12/2026
+
+El responsable aceptó T23 y autorizó T24/G-BASE, reutilizando G-POL/G-OPS/G-API/G-UI; los checkpoints de T18, T20–T23 están en el historial. La aceptación académica sigue pendiente. La matriz detallada y sus límites están en `docs/evidencias/t24/resultados.md`.
+
+Compilación backend sin advertencias ni errores; 52/52 unitarias y 10/10 arquitectura. Frontend typecheck, lint y build pasaron. Playwright: portal/cliente 13/13 y desconexión 1/1, ADMIN 8/8, recepción 5/5 y limpieza 1/1; una primera corrida del portal tuvo timeout y se repitió correctamente. Se añadió y verificó búsqueda de fechas tras cancelación. Axe en cinco vistas y 360/768/1440 sin violaciones con vistas cargadas; revisión manual completa pendiente. T22/T23 usan reloj de estancia de fixture.
+
+Dos corridas iniciales de integración 32/33: el fallo reproducido fue timeout de 2 s al esperar `/health/ready`. Se corrigió el reintento de esa prueba y la regresión completa posterior pasó 33/33. Cobertura combinada de líneas: implementación Identity 84,86 %, Rooms 60,30 %, Reservations 93,82 %, Billing 56,03 %; Domain Identity 42,31 %, Rooms 98,25 %, Reservations 100 %, Billing sin líneas instrumentables en esa carpeta. La medición tiene límites de instrumentación de procesos externos y procede de la corrida instrumentada 32/33; no acredita el umbral de dominio crítico. Se añadió una prueba de ámbito de cotización. No se declara la aceptación de los 38 AT ni de los seis E2E originales: faltan contrastes, accesibilidad manual y cobertura; AT-X08 corresponde a T25 y variantes de dos réplicas a T26. P1 diferido. Sin checkpoint T24 ni T25.
+
+## Día 4 · T24-A · Continuación de QA — PARCIAL, 12/12/2026
+
+El responsable autorizó continuar T24. Sesión única `dotnet-coverage` 17.14.1: 63/63 unitarias, 10/10 arquitectura, 33/33 integración; los procesos hijos incluyen `Api/Program.cs`. Después, 64/64 unitarias con prueba adicional de suma decimal. Cobertura del colector para implementación completa: Identity 96,03 %, Rooms 91,48 %, Reservations 85,99 %, Billing 85,47 %; ramas 80,20 %, 67,81 %, 66,29 % y 70,69 %, respectivamente. Son porcentajes de ensamblado, no prueba del umbral sobre dominio crítico distribuido. Detalle y limitaciones: `docs/evidencias/t24/t24-a/cobertura.md`.
+
+`PricingTests` 1/1 verificó solape interior y rango contiguo; junto con la cotización de 100/150/100 acredita localmente AT-RF-026/027. El filtro de limpieza y pago 2/2 acredita AT-RF-012/013/028 con las aserciones de asignación, tiempos, repetición y pago concurrente. La matriz individual de 38 RF P0 conserva las demás filas parciales. E2E-03 tiene cancelación, una reversión SQL, fechas libres y denegación ajena; las otras cinco filas mantienen pendientes. ADMIN 8/8, recepción 5/5, limpieza 1/1, portal/cliente 13/13 y desconexión 1/1. Se corrigieron tabla ADMIN móvil y Escape/foco del menú de personal; test específico 1/1. Se corrigió el reloj de estancia del fixture T22/T23, que podía quedar antes de una incidencia creada después de las 14:30; la primera regresión T22 falló 4/5 y la repetición pasó 5/5, T23 1/1. La primera consulta E2E de reversión falló al extraer `pago` como ID; corregida y repetida.
+
+Pendiente: contraste individual de los demás AT-RF y cinco E2E, inventario y medición exhaustivos del dominio crítico, revisión visual humana y accesibilidad integral; AT-X08 T25 y variantes dos réplicas T26. P1 diferido, aceptación académica y RNF operativos pendientes. Sin checkpoint T24 ni ejecución T25.
+
+## Día 4 · T24-B · Demostración local — PARCIAL, 12/12/2026
+
+El responsable autorizó una demostración persistente local y la carga sintética. PostgreSQL, Redis, API HTTPS y frontend HTTPS están activos en loopback; base exclusiva `hv_academic_local`, volumen nuevo de Docker, 7 esquemas y migraciones existentes. Portal `https://127.0.0.1:60421/`; API `https://127.0.0.1:60420/health/ready`; PostgreSQL `127.0.0.1:60418` con usuario de consulta `hv_demo_viewer`. Certificado autofirmado; credenciales cifradas por usuario de Windows y recuperables mediante el script local. Los datos, roles, reportes, imágenes y persistencia tras reinicio se verificaron; usuario de pgAdmin sin escritura.
+
+Conteos reales: 5 tipos, 25 habitaciones publicadas y 25 ilustraciones, 5 tarifas base y 5 festivas, 4 usuarios, 5 reservas, 4 pagos simulados, 1 reversión, 2 estancias de hoy, 1 tarea, 1 incidencia, 1 bloqueo, 9 avisos y 3 servicios. Una pendiente vence automáticamente a los 15 minutos. La estancia activa y la finalizada son actuales; no se sembró historial de días anteriores. Guía de revisión humana: `docs/evidencias/t24/guia-revision-manual.md`; resultados: `docs/evidencias/t24/t24-b/resultado.md`.
+
+Se observó 503 al cancelar porque `SELECT FOR UPDATE` sobre pagos exige privilegio UPDATE que la migración no concede. Solo en esta base se concedió `UPDATE(id)` a `hv_runtime`; se verificó el bloqueo y que el trigger de inmutabilidad aún rechaza actualizaciones. La solución general y su regresión quedan pendientes. La revisión visual y funcional humana, historial sintético coherente y pendientes previos de T24/T24-A permanecen abiertos. T25 no ejecutada; sin checkpoint.
+
+## P24-B1 · Portal visitante y CUSTOMER · Verificación local
+
+El 12/12/2026 se rediseñaron el portal T19 y las vistas CUSTOMER T20 con la referencia del visitante. La demo persistente sirve la portada y 25 fotografías ilustrativas administradas. Se verificaron siete anchos, 13/13 E2E en línea, 1/1 sin backend, typecheck, lint y build. Axe terminó con cero infracciones en 12 combinaciones de vista y ancho. La revisión personal, la accesibilidad integral y la aceptación académica siguen pendientes. T24 y T24-A conservan su estado PARCIAL. [Comparación, capturas y resultados](docs/evidencias/t24/rediseno-portal/revision.md).
+
+## P24-B2 · Panel de recepción · Verificación local
+
+El 12/12/2026 se verificó el rediseño RECEPTIONIST con los contratos T22 y la demo persistente. El resumen usa la fecha de Lima, todas las páginas necesarias del inventario y las estancias y el contador de avisos propios. Typecheck, lint y build pasaron. T22 pasó 5/5 en el entorno efímero y se comprobaron los componentes compartidos de tres roles en la demo. Siete anchos de tablero sin desbordamiento de página y siete combinaciones de vista y ancho sin hallazgos de axe. La revisión humana y los pendientes técnicos de T24/T24-A siguen abiertos. [Comparación y evidencias](docs/evidencias/t24/rediseno-recepcion/revision.md).
+
+## P24-B3 · Panel del administrador · Verificación local
+
+El 12/12/2026 se verificó el rediseño ADMIN en ocho resoluciones, con contraste de los importes frente a la API y navegación por teclado. La regresión final pasó 9/9 en el entorno efímero. Typecheck, lint y build pasaron. T24 y T24-A continúan en estado PARCIAL y queda pendiente la aceptación visual del responsable. [Comparación, capturas y resultados](docs/evidencias/t24/rediseno-admin/revision.md).
+
+## P24-B4 · Panel de Limpieza · Verificación local
+
+El 12/12/2026 se verificó el panel HOUSEKEEPING en ocho resoluciones. Los indicadores se contrastaron con las tareas propias. Pasaron typecheck, lint, build, T22 (5/5), T23 (1/1) y dos recorridos de accesibilidad de T24. Se comprobó la navegación por teclado y el registro de incidencias con una tarea abierta. La aceptación visual del responsable sigue pendiente y T24 permanece PARCIAL. [Comparación, capturas y resultados](docs/evidencias/t24/rediseno-limpieza/revision.md).
+
+## T24 · Flujo integral de limpieza
+
+Se verificó la misma estancia desde el check-out hasta la finalización de limpieza, la supervisión y la inspección administrativa. PostgreSQL confirmó una tarea, un evento de finalización y la conservación de la reserva futura. Se corrigió la pérdida del nombre del responsable al cambiar de página en EP-69. Pasaron el escenario principal, dos regresiones de T22, una de T23 y seis pruebas de integración. [Informe y evidencias](docs/evidencias/t24/flujo-limpieza/informe.md). T24 continúa PARCIAL.
+
+## P24-C2 · Consolidación de T24
+
+**PARCIAL · 13 de diciembre de 2026.** Pasaron 64 unitarias, 10 de arquitectura, 33 de integración y 30 Playwright distintas tras los reintentos documentados. El dominio crítico obtuvo 1.567/1.670 líneas (93,83 %) incluyendo el host. Axe registró cero infracciones en 20 combinaciones. Se corrigió el permiso mínimo para cancelar reservas pagadas con el rol de ejecución en bases nuevas.
+
+Están acreditados 38/38 AT-RF y 6/6 E2E en su variante local, y 37/38 y 5/6 con todas las cláusulas originales. La invalidación de RF-037/E2E-05 corresponde a T25. Los bloqueos técnicos locales son la evidencia exhaustiva por mutación de AT-NF-01 y el cotejo de operaciones, seguridad y errores con OpenAPI de AT-NF-11. Queda pendiente la revisión visual personal. No se creó checkpoint. [Informe, matrices, ejecuciones y guía](docs/evidencias/t24/p24-c2/informe.md).
+
+## P24-C3 · Seguridad y OpenAPI — PARCIAL, 13/12/2026
+
+Se inició la matriz contractual: 36 mutaciones P0 (2 anónimas y 34 protegidas), pendiente de contraste exhaustivo con rutas y casos. EP-62 amplió las comprobaciones de 401, 403, CSRF ausente y ausencia de altas; la prueba correspondiente pasó 1/1. Tres pruebas existentes de reservas, limpieza y notificaciones pasaron 3/3; arquitectura 10/10 con compilación existente. No se acredita el 100 % de mutaciones ni se generó el contrato OpenAPI: AT-NF-01 y AT-NF-11 siguen PARCIALES. No hay checkpoint. [Alcance, comandos y pendientes](docs/evidencias/t24/p24-c3/informe.md). Se conservan para T25 Redis y AT-X08, para T26 las variantes de dos réplicas y para revisión humana la aceptación visual; RNF operativos y aceptación docente pendientes.
+
+## P24-C4 · OpenAPI — PARCIAL, 13/12/2026
+
+Se generó un borrador OpenAPI mediante ASP.NET Core 10 y se compararon las rutas registradas con LLD: 66 operaciones P0 y cuatro rutas de infraestructura, sin diferencias de ruta o método. La comprobación de completitud detecta 65 respuestas sin esquema tipado; faltan además cotejos de parámetros y errores. El lector y las reglas predeterminadas de Microsoft aceptaron el JSON en una prueba 1/1. AT-NF-11 sigue PARCIAL. Arquitectura 10/10, documentación dinámica disponible solo en Development y loopback; Production devolvió 404. No hay checkpoint. [Informe](docs/evidencias/t24/p24-c4/informe.md).
+
+## P24-C4-A · OpenAPI — PARCIAL, 13/12/2026
+
+Se generaron esquemas tipados de éxito para las 66 operaciones (EP-04 sin cuerpo), se añadieron parámetros y errores comunes y se reforzó el cotejo automatizado: rutas 66/66, completitud estructural y validación OpenAPI aprobadas; pruebas específicas 2/2 y arquitectura 10/10. Sigue pendiente la revisión integral de parámetros, nulabilidad y errores por operación; AT-NF-11 permanece PARCIAL y no hay checkpoint. El extractor anterior sobrescribió dos capturas generadas no confirmadas de P24-C4; ahora escribe en P24-C4-A. [Informe](docs/evidencias/t24/p24-c4-a/informe.md).
+
+## P24-C4-B · Cotejo semántico OpenAPI — PARCIAL, 13/12/2026
+
+Se acreditaron EP-03/05/68/69: 4/66 (6,06 %). Identity sigue parcial; 62 operaciones requieren cotejo integral. Se corrigieron descripciones LLD vacías, 401/429 de login y la documentación de cookies CSRF/sesión; controles específicos, comparación de rutas, completitud estructural y validación OpenAPI 2/2 aprobados. AT-NF-11 y T24 continúan PARCIALES. Las dos capturas originales de P24-C4 sobrescritas durante P24-C4-A no se recuperaron. [Matriz y evidencias](docs/evidencias/t24/p24-c4-b/informe.md).
+
+Checkpoint local parcial P24-C4-B: `4cd3b71cdebf9d6f7aa854dc7c332efdee1234e5` · `docs: consolidate and validate MVP OpenAPI contracts`. Esta anotación permanece sin confirmar junto con los cambios anteriores de STATUS.md; el commit no acredita el cierre de AT-NF-11 ni de T24.
+
+## P24-C5 · Planificación de OpenAPI, 13/12/2026
+
+El responsable reprogramó para T27 el cotejo semántico pendiente de 62 operaciones OpenAPI. AT-NF-11 sigue PARCIAL; se conservan los requisitos normativos y las dependencias existentes. Esta decisión no autoriza por sí sola T25 ni T27 y no cierra T24.
+
+## P24-C5 · Seguridad local — PARCIAL, 13/12/2026
+
+Se acreditaron 7/34 mutaciones (EP-04/06/07/10/11/13/14) con PostgreSQL efímero, HTTPS, autenticación real y `hv_runtime`: 401 anónimo con CSRF válido, roles denegados aplicables, CSRF ausente/inválido, SQL sin cambios indebidos y casos positivos; logout propio de los cuatro roles y revocación. Prueba ampliada 1/1. Quedan 27 mutaciones, lecturas por recurso y variantes de dos réplicas sin acreditar; AT-NF-01 y T24 siguen PARCIALES. [Matriz y resultados](docs/evidencias/t24/p24-c5/informe.md).
+
+Checkpoint local parcial P24-C5: `3a59ac304db2e179236475d16843864916cbc34a` · `test: verify MVP authorization and security controls`. Conserva el checkpoint OpenAPI anterior. Esta anotación y la planificación T27 permanecen sin confirmar en STATUS.md junto con cambios preexistentes; AT-NF-01, AT-NF-11 y T24 continúan PARCIALES.
+
+## T25 · Inicio local autorizado — EN CURSO, 13/12/2026
+
+El responsable autorizó T25 local y aprobó una excepción limitada a la dependencia T24→T25, manteniendo T24 PARCIAL. T04 está verificada; se reutilizan G-BASE y G-UI previamente autorizadas para el trabajo local, y ADR-007 fue aprobado técnicamente con G-BD en T02 condicionado al spike. No se aprueban AT-NF-01/11 ni el despliegue. Persisten 27 mutaciones, lecturas por recurso, 62 cotejos semánticos de OpenAPI para T27, variantes de dos réplicas y revisión visual humana. T25 se ejecutará con entornos efímeros, no la demo persistente.
+
+## T25 · Avance local — PARCIAL, 13/12/2026
+
+Se implementó caché versionada de contenido público y servicios con PostgreSQL como autoridad, TTL 600/900 s, invalidación por outbox tras commit y fallback ante Redis. Prueba local de integración 1/1, outbox 1/1 y arquitectura 10/10 aprobadas; compilación y typecheck correctos. La medición exploratoria y sus límites constan en `docs/evidencias/t25/informe.md`. Catálogo, expiración real, concurrencia entre réplicas y Lighthouse siguen pendientes; AT-NF-08, AT-NF-10 y AT-X08 no se declaran aprobados. T24 sigue PARCIAL y la excepción autorizada concierne solamente a su dependencia para iniciar T25.
+
+## P25-A · Catálogo Redis — PARCIAL, 13/12/2026
+
+Caché versionada del catálogo Rooms/Billing con TTL 300 s, invalidación postcommit y fallback; pruebas locales de hit/miss, expiración inducida, rollback y carrera de tarifa aprobadas. AT-NF-08/10 siguen PARCIALES y AT-X08 PENDIENTE; faltan confirmaciones con datos antiguos, Lighthouse, E2E-05 con Redis y variantes de T26/CDN T29. Ver `docs/evidencias/t25/p25-a/informe.md`. T25 y T24 permanecen PARCIALES.
+
+Checkpoint parcial P25-A: `1cc29faab8501f5a89ab965d6bc6ca05bd7c0c17`; T25 permanece PARCIAL y se conservan los cambios de seguimiento sin confirmar.
+
+## P25-B · Redis y frontend — PARCIAL, 13/12/2026
+
+AT-X08 local verificado 1/1 con reserva, pago simulado, caché antigua, caída y recuperación; RF-037/E2E-05 con Redis verificados localmente en navegador/API y SQL. Lighthouse móvil 12.8.2: LCP 5.946,625 / 5.951,277 / 5.849,762 ms, mediana 5.946,625 ms: no cumple 2.500 ms. AT-NF-08/10 y T25 permanecen PARCIALES; variantes de dos réplicas T26 y CDN T29 pendientes. T24 y sus pendientes conservan su estado. Ver `docs/evidencias/t25/p25-b/informe.md`.
+
+Checkpoint P25-B: `7117bfe63695effbe39cdab9ccc73e5585744c78`; T25 continúa PARCIAL y el seguimiento compartido permanece sin confirmar.
+
+## P25-C · LCP e invalidación — PARCIAL, 13/12/2026
+
+Preload temprano de portada; Lighthouse móvil mediana 5.789,499 ms frente a 5.946,625 ms previos: objetivo 2.500 ms incumplido, con retraso de render residual. Fallo selectivo de invalidación Redis y reintento persistente outbox verificados 1/1; versión vigente conservada. Build, typecheck, lint y prueba focalizada frontend correctos. AT-NF-08/10 y T25 siguen PARCIALES; réplicas T26 y CDN T29 pendientes. Ver `docs/evidencias/t25/p25-c/informe.md`.
+
+Checkpoint parcial P25-C: `1e2bcb44ca5fbad775b5af9cd7d5c2e1a8a90736`; T25 continúa PARCIAL y el seguimiento compartido permanece sin confirmar.
+
+## T26 · Inicio local autorizado — EN CURSO, 13/12/2026
+
+El responsable autorizó T26 local con excepción exclusiva T25→T26. T02 está VERIFICADA; G-BASE tiene aceptación técnica local previamente registrada y G-BD fue aprobada técnicamente con spike T02 aceptado. La validación académica y G-DEP no se presumen aprobadas. T24 y T25 permanecen PARCIALES; no se autoriza despliegue público. Se conserva el checkpoint P25-C `1e2bcb44ca5fbad775b5af9cd7d5c2e1a8a90736`.
+
+## T26 · Infraestructura local — PARCIAL/BLOQUEADA, 13/12/2026
+
+Compose, Dockerfiles, Nginx y procedimientos de backup/restore preparados; validación estructural, sintaxis, PFX inválido y simulación de backup aprobadas. El build Docker falla con almacenamiento de solo lectura y C: casi lleno. No se arrancó el stack ni se ejecutaron AT-NF-06/13, sesiones cruzadas, failover o restore real; no se acredita ARM64 ejecutado. T24/T25 siguen parciales. Ver `docs/evidencias/t26/informe.md`.
+
+Checkpoint parcial T26: `dac5d1dd16b188808391c8fe8e7bf1036d6e34a3`; build y verificaciones reales bloqueados por almacenamiento Docker, seguimiento compartido sin confirmar.
+
+## P26-B · BLOQUEADA preventivamente, 13/12/2026
+
+Docker respondió y una escritura en contenedor aislado funcionó, pero C: descendió de 4.027.494.400 a 1.146.814.464 bytes libres; se interrumpieron las compilaciones antes de terminar para evitar llenar el disco. El error previo de solo lectura no se reprodujo. Stack, pruebas reales, corrección del cifrado y recuperación no ejecutados; ARM64 solo declarado. No se tocaron la demo ni recursos existentes. Detalle y comandos: `docs/evidencias/t26/p26-b/informe.md`. Se conserva `dac5d1dd16b188808391c8fe8e7bf1036d6e34a3`; sin nuevo checkpoint.
+
+## P26-B · Continuación PARCIAL, 13/12/2026
+
+Con espacio recuperado se compilaron imágenes y levantaron seis servicios aislados; APIs, postgres, redis y nginx saludables, migrador con salida 0. Se verificaron 20 solicitudes 10/10, failover puntual en 9,117 s, gzip, backups OpenPGP autenticados, rechazo de alteraciones y dos restauraciones reales con imagen sintética y lecturas HTTP. El puerto del Compose original precisó una red temporal adicional y registro devolvió HTTP 500; sesiones/Redis cruzados y exclusión concurrente del migrador siguen pendientes. Restore 47,21 s no incluye disponibilidad integral; RPO/RTO y AT-NF-06/13 siguen PARCIALES. Lighthouse móvil mediana 4.591,51 ms, dataset distinto de P25-C. Advertencia NU1903 de severidad alta en Microsoft.OpenApi 2.0.0; ARM64 sin ejecutar. Evidencia: `docs/evidencias/t26/p26-b/informe.md`.
+
+Checkpoint local parcial P26-B: `00b1c8f55c077198b442177e622b330884b85500` (`test: validate Docker replicas and backup recovery`). Contiene scripts, README y evidencia P26-B; STATUS y seguimiento SDD compartidos permanecen sin confirmar para preservar cambios anteriores.
+
+## P26-C · PARCIAL, 13/12/2026
+
+CSRF 500 corregido procesando esquema reenviado solo por Nginx confiable; Compose publica loopback con acceso aislado y health PostgreSQL por TCP. Registro/login, sesión y revocación cruzadas, Redis y AT-X12 verificados en dos réplicas. Migradores compitieron por lock; una prueba larga agotó timeout y una repetición terminó 0/0. Microsoft.AspNetCore.OpenApi 10.0.16 resuelve Microsoft.OpenApi 2.13.0; auditorías API/integración sin vulnerabilidades, OpenAPI 2/2 y arquitectura 10/10. Recuperación integral 72,89 s con dataset reducido, login e imagen reales; RPO operativo sin acreditar. Rotación PFX falló para sesión anterior y sigue pendiente. AT-NF-06/13 PARCIALES; concurrencia de reservas/pagos en Docker pendiente. Ver `docs/evidencias/t26/p26-c/informe.md`.
+
+Checkpoint parcial P26-C: `5988bb6e2a0eb6844f81b094e3984ab1c7e71773` (`fix: stabilize replicated infrastructure and remediate security dependency`). STATUS y seguimiento SDD compartidos permanecen sin confirmar junto con los cambios preexistentes.
+
+## P26-D · PARCIAL, 13/12/2026
+
+Rotación PFX con histórico y clave nueva verificada en ambas réplicas; certificados inválidos rechazados y sesión revocada. Reservas 10×2 y 1×20, pagos y reversión/idempotencia pasaron en Docker tras corregir manejo de 55P03 envuelto; primera ejecución registró errores 500 y se conserva. HTTPS/CSRF 1/1 y cookies verificadas; migrador con timeout controlado bloqueó APIs. Backup manual y previo a migración verificaron integridad; RTO P26-C 72,89 s conservado. Temporizador diario preparado pero no ejecutado: revisión automática rechazó tarea temporal de Windows. RPO operativo y AT-NF-06/13 siguen PARCIALES. Ver `docs/evidencias/t26/p26-d/informe.md`.
+
+Checkpoint parcial P26-D: `7a7f75535c3b6a37b232671a4a8ee48ea64e3e2d` (`fix: verify certificate rotation and replicated transaction consistency`). STATUS y seguimiento SDD compartidos permanecen sin confirmar con cambios preexistentes.
+
+## P26-E · PARCIAL, 14/12/2026
+
+Dos tareas únicas temporales se ejecutaron y eliminaron; no quedaron sus workers ni shells de backup observables. La primera creó una copia con 11 archivos autenticados y dump legible, pero el arnés informó salida 1 por tratamiento de stderr de PowerShell; la segunda terminó `0xC000013A` sin copia ni causa determinada. Programación local y logs operativos no verificados como exitosos; RPO operativo Oracle Cloud y AT-NF-13 siguen PARCIALES. Evidencia: `docs/evidencias/t26/p26-e/informe.md`; se conserva checkpoint `7a7f75535c3b6a37b232671a4a8ee48ea64e3e2d`.

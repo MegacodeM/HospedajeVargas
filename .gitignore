@@ -23,3 +23,5 @@ service-account*.json
 media/
 debug.log
 /.t26-local/
+/frontend/.hv-live/
+/.p26b-work-*/

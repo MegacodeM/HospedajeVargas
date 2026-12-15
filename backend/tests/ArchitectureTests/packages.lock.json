@@ -382,7 +382,8 @@
         "type": "Project",
         "dependencies": {
           "Hv.BuildingBlocks": "[1.0.0, )",
-          "Hv.Notifications.Contracts": "[1.0.0, )"
+          "Hv.Notifications.Contracts": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "hv.notifications.contracts": {

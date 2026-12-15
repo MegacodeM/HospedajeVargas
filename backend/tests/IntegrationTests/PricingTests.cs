@@ -97,6 +97,10 @@ public sealed partial class HttpsCsrfTests
             var id=first.GetProperty("id").GetGuid(); await Send(HttpMethod.Patch,$"admin/rates/festive/{id}",new {amount="160.00",version=1},csrf,200);
             Assert.Equal(3L,await Scalar("SELECT count(*) FROM billing.festive_rates"));
             await Send(HttpMethod.Patch,$"admin/rates/festive/{adjacent.GetProperty("id").GetGuid()}",new {active=false,version=1},csrf,200);
+            // AT-RF-026: el segundo intervalo empieza dentro del primero; el tercero es contiguo.
+            await Send(HttpMethod.Post,"admin/rates/festive",new {typeId,startDate=arrival.AddDays(10),endDate=arrival.AddDays(12),amount="150.00"},csrf,201);
+            await Send(HttpMethod.Post,"admin/rates/festive",new {typeId,startDate=arrival.AddDays(11),endDate=arrival.AddDays(13),amount="150.00"},csrf,409);
+            await Send(HttpMethod.Post,"admin/rates/festive",new {typeId,startDate=arrival.AddDays(12),endDate=arrival.AddDays(14),amount="150.00"},csrf,201);
             async Task<int> Compete()
             {
                 using var req=new HttpRequestMessage(HttpMethod.Put,basePath){Content=JsonContent.Create(new {amount="100.00",expectedVersion=2})};

@@ -13,8 +13,8 @@ async function register(page: Page) {
   await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page.getByText('Cliente sintético')).toBeVisible()
 }
-async function search(page: Page, offset: number) {
-  await page.goto('/disponibilidad'); await page.getByLabel('Fecha de llegada').fill(date(offset)); await page.getByLabel('Fecha de salida').fill(date(offset + 1)); await page.getByLabel('Huéspedes').fill('2')
+async function search(page: Page, offset: number, nights = 1) {
+  await page.goto('/disponibilidad'); await page.getByLabel('Fecha de llegada').fill(date(offset)); await page.getByLabel('Fecha de salida').fill(date(offset + nights)); await page.getByLabel('Huéspedes').fill('2')
   await page.getByRole('button', { name: 'Buscar habitaciones' }).click(); await expect(page.getByRole('heading', { name: 'Habitaciones disponibles' })).toBeVisible()
   await page.getByRole('link', { name: /Seleccionar/ }).first().click(); await expect(page.getByRole('heading', { name: 'Revisa tu cotización' })).toBeVisible()
 }
@@ -35,15 +35,35 @@ test('cliente reserva, paga, consulta aviso y cancela con reversión simulada', 
     await page.screenshot({ path: resolve(evidence, `reserva-${width}.png`), fullPage: true })
   }
   await page.getByRole('link', { name: /Ver constancia interna/ }).click(); await expect(page.getByRole('heading', { name: 'Constancia interna' })).toBeVisible(); await expect(page.getByText('No es un comprobante tributario', { exact: false })).toBeVisible()
+  const receipt = page.locator('.receipt')
+  await expect(receipt.getByText('S/ 100.00 PEN', {exact:true})).toBeVisible()
+  await expect(receipt.getByText(new URL(page.url()).pathname.split('/').pop()!, {exact:true})).toBeVisible()
+  await expect(receipt.locator('dt')).toHaveText(['Estado','Importe','Fecha','Identificador'])
   await page.goto('/notificaciones'); await expect.poll(async () => page.evaluate(async () => { const r = await fetch('/api/v1/me/notifications?page=1&pageSize=20'); if (!r.ok) return false; const body = await r.json() as { items: { kind: string }[] }; return body.items.some(item => item.kind === 'RESERVATION_CONFIRMED') }), { timeout: 20000 }).toBe(true)
   await page.reload(); await expect(page.getByText('Reserva confirmada (demo)')).toBeVisible()
   await page.getByRole('button', { name: 'Marcar como leída' }).first().click(); await expect(page.getByText('Leída', { exact: false }).first()).toBeVisible()
   await page.goto(detailUrl); await page.getByLabel('Confirmo que deseo cancelar').check(); await page.getByRole('button', { name: 'Confirmar cancelación' }).click()
   await expect(page.getByText('CANCELADA', { exact: true })).toBeVisible(); await expect(page.getByText('Reversión simulada:', { exact: false })).toBeVisible()
+  const reservationId = new URL(detailUrl).pathname.split('/').find(segment => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment))
+  expect(reservationId).toBeDefined()
+  const container = process.env.E2E_DB_CONTAINER
+  if (!container) throw new Error('Falta la base de datos efímera de prueba.')
+  const reversals = execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1'], {
+    input: `SELECT count(*) FROM billing.payment_reversals WHERE reservation_id='${reservationId}';`, encoding: 'utf8',
+  }).trim()
+  expect(reversals).toBe('1')
   await page.screenshot({ path: resolve(evidence, 'reserva-cancelada.png'), fullPage: true })
+  // El fixture contiene una sola habitación: vuelve a ofrecerse para las mismas fechas.
+  await search(page, 30)
 })
 test('pago rechazado y recuperación idempotente después de perder la respuesta', async ({ page }) => {
-  await register(page); await search(page, 35); await completeBooking(page)
+  await register(page)
+  const quoteResponse=page.waitForResponse(r=>r.url().includes('/api/v1/public/quote?') && r.ok())
+  await search(page,35,2)
+  const quote=await (await quoteResponse).json()
+  await completeBooking(page)
+  const code=await page.getByRole('heading',{name:/Reserva HV-/}).innerText()
+  await expect(page.getByText('PENDIENTE',{exact:true})).toBeVisible()
   await page.getByLabel('Escenario').selectOption('DECLINE_DEMO'); await page.getByRole('button', { name: 'Confirmar pago simulado' }).click()
   await expect(page.getByText('Pago simulado rechazado', { exact: false })).toBeVisible(); await expect(page.getByText('PENDIENTE', { exact: true })).toBeVisible()
   await page.getByLabel('Escenario').selectOption('STANDARD_DEMO')
@@ -56,7 +76,10 @@ test('pago rechazado y recuperación idempotente después de perder la respuesta
   await page.getByRole('button', { name: 'Confirmar pago simulado' }).click(); await expect(page.getByText('El resultado es incierto', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Consultar reserva y pagos' }).click(); await page.getByRole('button', { name: 'Recuperar la misma operación' }).click()
   await expect.poll(() => keys.length).toBe(2); await expect(page.getByText('Pago simulado aprobado', { exact: false })).toBeVisible(); expect(keys[0]).toBe(keys[1])
-  await expect(page.getByText('APROBADO · S/ 100.00')).toHaveCount(1)
+  await page.reload()
+  await expect(page.getByRole('heading',{name:code,exact:true})).toBeVisible()
+  await expect(page.getByText('CONFIRMADA',{exact:true})).toBeVisible()
+  await expect(page.getByText('APROBADO · S/ '+quote.total,{exact:false})).toHaveCount(1)
 })
 test('acceso propio, sesión y presentación adaptable', async ({ page }) => {
   await register(page)
@@ -97,19 +120,24 @@ test('conflicto de disponibilidad y reserva ajena', async ({ page, browser }) =>
   } finally { await other.close() }
 })
 test('cambio de tarifa exige nueva cotización y aceptación', async ({ page, browser }) => {
-  await register(page); await search(page, 70)
+  await register(page); await search(page, 66, 2); await completeBooking(page)
+  const frozen = page.url()
+  await expect(page.getByText('S/ 200.00 PEN', { exact: true })).toBeVisible()
+  await search(page, 70)
   const admin = await browser.newPage(); try {
     await admin.goto('/login'); await admin.getByLabel('Correo electrónico').fill('admin@example.test'); await admin.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD ?? '')
     await admin.getByRole('button', { name: 'Iniciar sesión' }).click(); await expect(admin).toHaveURL(/\/admin$/)
     const changed = await admin.evaluate(async () => {
       const token = (await (await fetch('/api/v1/auth/csrf')).json() as { requestToken: string }).requestToken
-      const response = await fetch('/api/v1/admin/room-types/00000000-0000-4000-8000-000000001501/base-rate', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ amount: '125.00', expectedVersion: 1 }) })
+      const response = await fetch('/api/v1/admin/room-types/00000000-0000-4000-8000-000000001501/base-rate', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ amount: '120.00', expectedVersion: 1 }) })
       return response.status
     }); expect(changed).toBe(200)
   } finally { await admin.close() }
   await page.getByLabel('Nombre del huésped').fill('Cliente sintético'); await page.getByLabel('Correo de contacto').fill('guest@example.test'); await page.getByLabel('He leído y acepto').check()
   await page.getByRole('button', { name: 'Confirmar y continuar' }).click(); await expect(page.getByRole('alert')).toContainText('cambió')
-  await page.getByRole('button', { name: 'Obtener nueva cotización' }).click(); await expect(page.getByText('S/ 125.00').first()).toBeVisible(); await expect(page.getByLabel('He leído y acepto')).not.toBeChecked()
+  await page.getByRole('button', { name: 'Obtener nueva cotización' }).click(); await expect(page.getByText('S/ 120.00').first()).toBeVisible(); await expect(page.getByLabel('He leído y acepto')).not.toBeChecked()
+  await page.goto(frozen)
+  await expect(page.getByText('S/ 200.00 PEN', { exact: true })).toBeVisible()
 })
 test('el visitante vuelve a la selección no sensible tras registrarse', async ({ page }) => {
   await search(page, 75); await page.getByRole('link', { name: 'Crear cuenta' }).click()
@@ -119,6 +147,11 @@ test('el visitante vuelve a la selección no sensible tras registrarse', async (
   await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL(/\/reservar\/.*arrival=/); await expect(page.getByLabel('He leído y acepto')).not.toBeChecked()
   expect(await page.evaluate(() => Object.keys(localStorage))).toHaveLength(0)
+  await page.getByRole('button', {name:'Cliente sintético',exact:true}).click()
+  await page.getByRole('button', {name:'Cerrar sesión'}).click()
+  await expect.poll(()=>page.evaluate(async()=>(await fetch('/api/v1/auth/me')).status)).toBe(401)
+  await page.goto('/')
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
 })
 test('reserva incierta se consulta y recupera con la misma clave', async ({ page }) => {
   await register(page); await search(page, 80)
@@ -135,7 +168,7 @@ test('reserva incierta se consulta y recupera con la misma clave', async ({ page
   expect(keys).toHaveLength(2); expect(keys[0]).toBe(keys[1])
 })
 test('cambio de política con igual importe exige aceptación nueva', async ({ page, browser }) => {
-  await register(page); await search(page, 85); const initial = await page.getByText('S/ 125.00').first().innerText()
+  await register(page); await search(page, 85); const initial = await page.getByText('S/ 120.00').first().innerText()
   const admin = await browser.newPage(); try {
     await admin.goto('/login'); await admin.getByLabel('Correo electrónico').fill('admin@example.test'); await admin.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD ?? '')
     await admin.getByRole('button', { name: 'Iniciar sesión' }).click(); await expect(admin).toHaveURL(/\/admin$/)
@@ -147,7 +180,7 @@ test('cambio de política con igual importe exige aceptación nueva', async ({ p
   } finally { await admin.close() }
   await page.getByLabel('Nombre del huésped').fill('Cliente sintético'); await page.getByLabel('Correo de contacto').fill('guest@example.test'); await page.getByLabel('He leído y acepto').check()
   await page.getByRole('button', { name: 'Confirmar y continuar' }).click(); await expect(page.getByRole('alert')).toContainText('cambió'); await page.getByRole('button', { name: 'Obtener nueva cotización' }).click()
-  await expect(page.getByText('Para más información, comuníquese con el hospedaje.', { exact: false })).toBeVisible(); expect(await page.getByText('S/ 125.00').first().innerText()).toBe(initial); await expect(page.getByLabel('He leído y acepto')).not.toBeChecked()
+  await expect(page.getByText('Para más información, comuníquese con el hospedaje.', { exact: false })).toBeVisible(); expect(await page.getByText('S/ 120.00').first().innerText()).toBe(initial); await expect(page.getByLabel('He leído y acepto')).not.toBeChecked()
 })
 test('recarga con resultado incierto bloquea una nueva intención', async ({ page }) => {
   await register(page); await search(page, 90)

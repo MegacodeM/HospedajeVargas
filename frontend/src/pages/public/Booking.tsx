@@ -4,7 +4,7 @@ import { useSession } from '../../app/session'
 import { Failure, Loading } from '../../components/Feedback'
 import { clearUncertain, isUncertain, markUncertain } from '../../features/reservations/intent'
 import { querySelection } from '../../features/reservations/selection'
-import { api, ApiError } from '../../services/http'
+import { api, ApiError, mediaUrl } from '../../services/http'
 import type { Quote, Reservation, Room } from '../../services/types'
 
 type Intent = { key: string; body: { roomId: string; arrival: string; departure: string; guests: number; quoteToken: string; guestName: string; contact: { email: string | null; phone: string | null } } }
@@ -55,5 +55,5 @@ export default function Booking() {
       {candidates && <><p>Resultados recientes de tu cuenta:</p><ul>{candidates.map(r => <li key={r.id}><Link to={`/mis-reservas/${r.id}`}>{r.code}</Link> · {r.arrival} a {r.departure} · {r.status}</li>)}</ul></>}
       {checked && intent.current ? <button className="button button-primary" disabled={busy} onClick={() => void send(intent.current!)}>Recuperar la misma operación</button> : checked && <p>La información de la solicitud ya no está en esta pestaña. Solicita conciliación antes de iniciar otra reserva.</p>}
     </div>}
-  </div><aside className="booking-aside"><strong>Reserva segura</strong><p>Los datos se comprueban nuevamente al confirmar. La disponibilidad puede cambiar.</p><p>Pago exclusivamente simulado, sin tarjetas ni cobros reales.</p><Link to="/disponibilidad">← Cambiar búsqueda</Link></aside></section>
+  </div><section className="booking-aside" aria-label="Información sobre la reserva">{mediaUrl(room?.photo?.url) && <img src={mediaUrl(room?.photo?.url)} alt={room?.typeName} width="600" height="300" />}<strong>Reserva segura</strong><p>Los datos se comprueban nuevamente al confirmar. La disponibilidad puede cambiar.</p><p>Pago exclusivamente simulado, sin tarjetas ni cobros reales.</p><Link to="/disponibilidad">← Cambiar búsqueda</Link></section></section>
 }

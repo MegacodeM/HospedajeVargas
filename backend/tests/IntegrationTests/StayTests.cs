@@ -118,6 +118,8 @@ public sealed class StayTests
                 Assert.Equal(HttpStatusCode.Conflict,(await actors[0].Client.SendAsync(cancel)).StatusCode);
             }
             await Scalar("CREATE FUNCTION rooms.fail_cleaning_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic'; END $$; CREATE TRIGGER fail_cleaning_test BEFORE INSERT ON rooms.cleaning_tasks FOR EACH ROW EXECUTE FUNCTION rooms.fail_cleaning_test()");
+            var successfulAudits = $"SELECT count(*) FROM reporting.audit_entries WHERE resource_id='{current.Reservation:D}' AND outcome='SUCCESS'";
+            var auditsBeforeCheckout = await Scalar(successfulAudits);
             var key=Guid.NewGuid();Assert.Equal(HttpStatusCode.ServiceUnavailable,(await Post(actors[1],current.Reservation,false,key)).StatusCode);
             Assert.Equal("CHECK_IN",await Scalar($"SELECT status FROM reservations.reservations WHERE id='{current.Reservation:D}'"));
             Assert.Equal("OCUPADA",await Scalar($"SELECT occupancy FROM rooms.rooms WHERE id='{current.Room:D}'"));
@@ -125,6 +127,10 @@ public sealed class StayTests
             Assert.Equal(true,await Scalar($"SELECT active FROM reservations.room_allocations WHERE reservation_id='{current.Reservation:D}'"));
             Assert.Equal(1L,await Scalar($"SELECT count(*) FROM reservations.stays WHERE reservation_id='{current.Reservation:D}' AND checked_out_at IS NULL"));
             Assert.Equal(0L,await Scalar($"SELECT count(*) FROM rooms.cleaning_tasks WHERE room_id='{current.Room:D}'"));
+            Assert.Equal(auditsBeforeCheckout, await Scalar(successfulAudits));
+            Assert.Equal(0L, await Scalar($"SELECT count(*) FROM reservations.outbox_events WHERE resource_id='{current.Reservation:D}' AND type='StayCheckedOut'"));
+            Assert.Equal(0L, await Scalar($"SELECT count(*) FROM identity.idempotency_records WHERE key='{key:D}'"));
+            Assert.Equal(0L, await Scalar($"SELECT count(*) FROM rooms.cleaning_tasks WHERE room_id='{current.Room:D}'"));
             await Scalar("DROP TRIGGER fail_cleaning_test ON rooms.cleaning_tasks");
             var done=await Post(actors[1],current.Reservation,false,key);Assert.Equal(HttpStatusCode.OK,done.StatusCode);
             using(var replay=await Post(actors[1],current.Reservation,false,key)){Assert.Equal(HttpStatusCode.OK,replay.StatusCode);Assert.True(replay.Headers.Contains("Idempotency-Replayed"));}

@@ -1,3 +1,4 @@
+param([switch]$FlujoLimpieza)
 $ErrorActionPreference = 'Stop'
 $frontend = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $root = (Resolve-Path (Join-Path $frontend '..')).Path
@@ -50,6 +51,15 @@ try {
   Copy-Item -LiteralPath ([IO.Path]::ChangeExtension($clockDll, '.deps.json')) -Destination $hostDir
   $dll = Join-Path $hostDir 'HospedajeVargas.Api.dll'
   $env:ConnectionStrings__Migrator = $connection
+  if ($FlujoLimpieza) {
+    $migrationPass = [guid]::NewGuid().ToString('N')
+    $runtimePass = [guid]::NewGuid().ToString('N')
+    $roleScript = Join-Path $root 'database/postgresql/init/01-roles-schemas.sql'
+    Get-Content -Raw -LiteralPath $roleScript | docker exec -i -e POSTGRES_DB=postgres -e "HV_MIGRATOR_PASSWORD=$migrationPass" -e "HV_RUNTIME_PASSWORD=$runtimePass" $container psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de roles en PostgreSQL efímero.' }
+    $env:ConnectionStrings__Migrator = "Host=127.0.0.1;Port=$databasePort;Database=postgres;Username=hv_migrator;Password=$migrationPass;Pooling=false"
+    $connection = "Host=127.0.0.1;Port=$databasePort;Database=postgres;Username=hv_runtime;Password=$runtimePass;Pooling=false"
+  }
   & dotnet $dll --migrate | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Falló la migración de la base efímera.' }
   $media = Join-Path $run 'media'; $ring = Join-Path $run 'keys'
@@ -105,7 +115,7 @@ INSERT INTO website.policy_texts(policy_version,revision,display_text,operationa
   $vite = Start-Process node -ArgumentList @((Join-Path $frontend 'node_modules\vite\bin\vite.js'),'--host','127.0.0.1','--port',"$webPort",'--strictPort') -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $run 'vite.out') -RedirectStandardError (Join-Path $run 'vite.err')
   Wait-Port $webPort $vite
   Push-Location $frontend
-  try { [string[]]$testFiles = if ($env:E2E_T23_GREP) { @('t23.spec.ts', '--grep', $env:E2E_T23_GREP) } else { @('t23.spec.ts') }
+  try { [string[]]$testFiles = if ($FlujoLimpieza) { @('flujo-limpieza.spec.ts') } elseif ($env:E2E_T23_GREP) { @('t23.spec.ts', '--grep', $env:E2E_T23_GREP) } else { @('t23.spec.ts') }
     & node './node_modules/@playwright/test/cli.js' test @testFiles; if ($LASTEXITCODE -ne 0) {
       Write-Host "Estado de procesos: backend=$($api.HasExited), frontend=$($vite.HasExited)."
       if ($vite.HasExited) { Write-Host "Código de salida del frontend: $($vite.ExitCode)." }

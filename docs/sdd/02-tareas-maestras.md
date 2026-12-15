@@ -241,12 +241,26 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 ## T24 — Regresión crítica, seguridad y QA UX
 
 - **Estado inicial:** PENDIENTE.
+- **Seguimiento T24:** PARCIAL; el responsable aceptó T23 y autorizó T24/G-BASE, reutilizando G-POL/G-OPS/G-API/G-UI. Hay regresiones y cobertura parcial registradas en `docs/evidencias/t24/resultados.md`; no se ha cumplido ni aceptado el cierre. RF-006/040 siguen diferidos, AT-X08 pertenece a T25 y las variantes de dos réplicas a T26.
+- **Continuación T24-A:** el responsable autorizó completar los pendientes. Sesión instrumentada 63 unitarias, 10 arquitectura y 33 integración; 64 unitarias en repetición posterior. AT-RF-012/013/026/027/028 y E2E-03 tienen evidencia local contrastada; las restantes filas y el alcance exacto de cobertura del dominio crítico siguen en revisión. Ver `docs/evidencias/t24/t24-a/`; T24 continúa PARCIAL.
+- **Actividad T24-B:** demostración local persistente iniciada con datos sintéticos y cuatro roles; revisión humana y estancias históricas pendientes. Se detectó un permiso faltante para bloqueo de pagos y se aplicó un ajuste mínimo solo a la base local, conservando el trigger de inmutabilidad. Ver `docs/evidencias/t24/t24-b/resultado.md`; T24/T24-A siguen PARCIALES.
+- **P24-B1** · Portal visitante y CUSTOMER verificados localmente en siete anchos. Revisión humana pendiente. [Comparación y resultados de la regresión](../evidencias/t24/rediseno-portal/revision.md).
+- **P24-B2** · Panel de recepción verificado en siete anchos, T22 5/5 y revisión humana pendiente. [Comparación y resultados](../evidencias/t24/rediseno-recepcion/revision.md).
+- **P24-B3** · Panel ADMIN verificado en ocho tamaños y nueve pruebas E2E. Aceptación visual humana pendiente. [Comparación y resultados](../evidencias/t24/rediseno-admin/revision.md).
+- **P24-B4** · Panel de Limpieza verificado en ocho tamaños, con T22 5/5, T23 1/1 y dos recorridos de accesibilidad T24. Aceptación visual humana pendiente. [Comparación y resultados](../evidencias/t24/rediseno-limpieza/revision.md).
+- **T24 · Flujo de limpieza.** Circuito de tres roles verificado con PostgreSQL efímero y `hv_runtime`. Se corrigió la identificación del responsable al paginar candidatos. [Evidencias, resultados SQL y guía manual](../evidencias/t24/flujo-limpieza/informe.md). T24 continúa PARCIAL.
+- **P24-C2 · PARCIAL.** 38/38 RF y 6/6 E2E locales, 37/38 RF y 5/6 E2E originales completos. 11/11 AT-X locales, 93,83 % de líneas críticas, 107 xUnit y 30 Playwright distintas aprobadas, con la repetición de los fallos registrada. Quedan abiertas AT-NF-01 (matriz exhaustiva por mutación), AT-NF-11 (contrato OpenAPI verificable) y la revisión visual humana. La invalidación de caché y AT-X08 siguen en T25, las variantes operativas de dos réplicas en T26. Sin checkpoint. [Cierre y matrices](../evidencias/t24/p24-c2/informe.md).
+- **P24-C3 · PARCIAL.** Inventario preliminar de 36 mutaciones P0 (34 protegidas); EP-62 ampliado y prueba 1/1; tres pruebas existentes 3/3 y arquitectura 10/10. AT-NF-01 y AT-NF-11 permanecen PARCIALES; OpenAPI y la matriz exhaustiva siguen pendientes. Sin checkpoint. [Informe](../evidencias/t24/p24-c3/informe.md).
+- **P24-C4-A · PARCIAL.** 66 respuestas estructuralmente documentadas, validación OpenAPI 2/2 y arquitectura 10/10; queda pendiente cotejo semántico integral por operación. AT-NF-11 parcial; sin checkpoint. [Informe](../evidencias/t24/p24-c4-a/informe.md).
+- **P24-C5 · PARCIAL.** 7/34 mutaciones acreditadas con HTTPS, PostgreSQL efímero y hv_runtime; 27 mutaciones, lecturas por recurso y réplicas pendientes. AT-NF-01 continúa parcial. [Matriz y resultados](../evidencias/t24/p24-c5/informe.md).
 - **Archivos permitidos:** backend/tests/, tests/e2e/, evidencia, correcciones mínimas aprobadas.
 - **Trabajo:** Ejecutar regresión funcional local: unitarias, integración PostgreSQL real, arquitectura y 6 E2E obligatorios; AT-RF P0, AT-X locales (AT-X08 se cierra en T25 y las variantes de dos réplicas en T26), pruebas 401/403/404 CSRF y UI accesible; corregir por caso, repetir. Registrar pendientes operativos sin aprobarlos.
 - **Verificación de salida:** RNF-01/02/03/09/11/12/15 en su alcance local; cobertura >=80% dominio crítico, AT-RF P0 locales y críticos locales aprobados; AT-X08, Redis, variantes dos réplicas y RNF operativos pendientes hasta T25–29. Cierre integral T27/T30; fallos explícitos.
 - **Regla de cierre:** informe real, commit local revisado por estudiante, no cambios ajenos. Si falta dependencia o aprobación, registrar BLOQUEADA; no inventar una implementación provisional.
 
 ## T25 — Redis versionado y rendimiento frontend
+
+- **Inicio local EN CURSO, 13/12/2026:** responsable autoriza T25 con excepción exclusiva de la dependencia T24; T24 y AT-NF-01/11 siguen PARCIALES. T04 verificada, G-BASE/G-UI reutilizadas; no se autoriza despliegue.
 
 - **Estado inicial:** PENDIENTE.
 - **Archivos permitidos:** adaptadores Redis, proyecciones públicas, frontend build, tests.
@@ -263,6 +277,8 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 - **Regla de cierre:** informe real, commit local revisado por estudiante, no cambios ajenos. Si falta dependencia o aprobación, registrar BLOQUEADA; no inventar una implementación provisional.
 
 ## T27 — CI y empaquetado reproducible
+
+- **Planificación autorizada P24-C5:** completar en T27 el cotejo semántico pendiente de 62 operaciones OpenAPI; AT-NF-11 continúa PARCIAL. Este traslado no modifica RNF, puertas ni dependencias y no autoriza por sí solo ejecutar T27.
 
 - **Estado inicial:** PENDIENTE.
 - **Archivos permitidos:**  .github/workflows/ci.yml, scripts de build/test, README, .gitignore.
@@ -309,3 +325,54 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 - **Trabajo:** Administrar galería publicada con medio seguro, versión, caché TTL 900s, orden y visibilidad según EP-66/67.
 - **Verificación de salida:** AT-RF-040, invalidación, falla de media; P1 no bloquea P0.
 - **Regla de cierre:** informe real, commit local revisado por estudiante, no cambios ajenos. Si falta dependencia o aprobación, registrar BLOQUEADA; no inventar una implementación provisional.
+
+
+## Seguimiento T25 · PARCIAL, 13/12/2026
+
+Avance local autorizado con excepción exclusiva T24→T25: caché Redis versionada del contenido público y servicios, invalidación por outbox y fallback verificados en infraestructura efímera; catálogo, pruebas pendientes y criterios completos continúan abiertos. Ver `docs/evidencias/t25/informe.md`. T24, AT-NF-01 y AT-NF-11 permanecen parciales.
+
+## Seguimiento P25-A · PARCIAL, 13/12/2026
+
+Implementada y probada localmente la caché versionada de catálogo y sus invalidaciones; pendientes y métricas en `docs/evidencias/t25/p25-a/informe.md`. AT-X08 sigue pendiente; AT-NF-08/10 y T25 no están cerrados. T26 requiere su autorización y completar T25 o aprobar expresamente una excepción de esa dependencia.
+
+## Seguimiento P25-B · PARCIAL, 13/12/2026
+
+AT-X08 y recorrido RF-037/E2E-05 con Redis acreditados localmente. La mediana Lighthouse móvil fue 5.946,625 ms y no cumple RNF-08; AT-NF-08/10 y T25 siguen parciales. Dos réplicas corresponden a T26 y CDN a T29. Detalle en `docs/evidencias/t25/p25-b/informe.md`.
+
+## Seguimiento P25-C · PARCIAL, 13/12/2026
+
+Acreditado localmente fallo selectivo de invalidación y recuperación por outbox; mediana LCP 5.789,499 ms no alcanza RNF-08. Persisten T25 parcial, la variante de dos réplicas en T26 y CDN en T29. Ver `docs/evidencias/t25/p25-c/informe.md`.
+
+## Seguimiento T26 · Inicio local autorizado, 13/12/2026
+
+Responsable autoriza T26 y excepción exclusiva T25→T26; T02 verificada, G-BASE y G-BD técnicas locales reutilizadas. T24/T25 siguen parciales; no se autoriza despliegue externo ni se infiere aceptación académica.
+
+## Seguimiento T26 · PARCIAL/BLOQUEADA, 13/12/2026
+
+Infraestructura y procedimientos preparados y revisados estáticamente; Docker en solo lectura por bloqueo de almacenamiento impidió build, réplicas y restore real. AT-NF-06/13 NO EJECUTADOS. ARM64 declarado, no compilado ni ejecutado. Evidencia: `docs/evidencias/t26/informe.md`.
+
+## Seguimiento P26-B · BLOQUEADA preventivamente, 13/12/2026
+
+El daemon respondió y una escritura efímera funcionó; las compilaciones se interrumpieron por la rápida reducción de espacio libre en C:, antes de completar. No se reprodujo el error de solo lectura; la corrección de cifrado y las pruebas de stack, recuperación y consumo permanecen NO EJECUTADAS. Evidencia: `docs/evidencias/t26/p26-b/informe.md`.
+
+## Seguimiento P26-B · Continuación PARCIAL, 13/12/2026
+
+Stack aislado levantado, 20 solicitudes distribuidas, failover puntual, gzip, dos pruebas de integración, respaldo autenticado y restore real con fixture verificados. Red adicional necesaria para puerto local; registro HTTP 500 bloqueó sesiones cruzadas. AT-NF-06/13 siguen PARCIALES; Redis cruzado, migrador concurrente y RPO/RTO integrales pendientes. ARM64 solo declarado. Detalle: `docs/evidencias/t26/p26-b/informe.md`.
+
+Checkpoint parcial P26-B `00b1c8f55c077198b442177e622b330884b85500`; seguimiento compartido sin confirmar.
+
+## Seguimiento P26-C · PARCIAL, 13/12/2026
+
+Corregidos esquema HTTPS confiable, red local, health PostgreSQL y dependencia OpenAPI vulnerable. Sesiones/CSRF/logout/desactivación y Redis cruzados, AT-X12 y exclusión migrador con reintento verificados en Docker; restore integral reducido 72,89 s. Rotación PFX fallida, RPO operativo y concurrencia de reserva/pago en réplicas pendientes. AT-NF-06/13 PARCIALES. Evidencia: `docs/evidencias/t26/p26-c/informe.md`.
+
+Checkpoint parcial P26-C `5988bb6e2a0eb6844f81b094e3984ab1c7e71773`; seguimiento compartido sin confirmar.
+
+## Seguimiento P26-D · PARCIAL, 13/12/2026
+
+Rotación PFX, sesiones, HTTPS/CSRF, concurrencia de reservas/pagos/reversión e idempotencia verificadas en réplicas aisladas; timeout migrador controlado. Backup manual y previo a migración verificados; temporizador diario solo preparado, tarea local rechazada por revisión automática. RPO operativo y AT-NF-06/13 siguen PARCIALES. Evidencia `docs/evidencias/t26/p26-d/informe.md`.
+
+Checkpoint parcial P26-D `7a7f75535c3b6a37b232671a4a8ee48ea64e3e2d`; seguimiento compartido sin confirmar.
+
+## Seguimiento P26-E · PARCIAL, 14/12/2026
+
+Dos tareas de disparo único ejecutadas y eliminadas. La primera generó copia íntegra pero devolvió 1 por el arnés; la segunda terminó `0xC000013A` sin copia. Sin tarea ni procesos temporales observables. Programación local exitosa y RPO operativo Oracle Cloud pendientes. Ver `docs/evidencias/t26/p26-e/informe.md`.
