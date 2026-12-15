@@ -1,0 +1,75 @@
+[
+  {
+    "name": "recepcion",
+    "width": 1648,
+    "height": 928,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "recepcion",
+    "width": 1440,
+    "height": 928,
+    "overflow": false
+  },
+  {
+    "name": "recepcion",
+    "width": 1920,
+    "height": 928,
+    "overflow": false
+  },
+  {
+    "name": "recepcion",
+    "width": 1024,
+    "height": 928,
+    "overflow": false
+  },
+  {
+    "name": "recepcion",
+    "width": 768,
+    "height": 928,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "recepcion",
+    "width": 390,
+    "height": 844,
+    "overflow": false
+  },
+  {
+    "name": "recepcion",
+    "width": 360,
+    "height": 844,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "menu",
+    "width": 360,
+    "height": 844,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "nueva-reserva",
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "limpieza",
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "name": "estancia",
+    "width": 768,
+    "height": 928,
+    "overflow": false,
+    "violations": []
+  }
+]

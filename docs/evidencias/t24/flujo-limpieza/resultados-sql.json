@@ -1,0 +1,225 @@
+{
+  "salida": {
+    "tarea": "PENDIENTE",
+    "ocupacion": "LIBRE",
+    "limpieza": "PENDIENTE",
+    "reserva": "FINALIZADA",
+    "estancia_cerrada": true,
+    "tareas_por_estancia": 1,
+    "relaciones_coherentes": true,
+    "asignada": false,
+    "responsable_elegible": false,
+    "responsable_esperado": null,
+    "inicio_utc": null,
+    "fin_utc": null,
+    "orden_temporal": null,
+    "historial": null,
+    "avisos_asignacion": 0,
+    "aviso_propio_leido": false,
+    "avisos_fin_propios": 0,
+    "avisos_duplicados": 0,
+    "eventos_fin": 0,
+    "incidencias_criticas_abiertas": 0,
+    "bloqueos_criticos_vigentes": 0,
+    "asignacion_reserva_original_activa": false,
+    "compromisos_futuros": 0,
+    "auditoria_tarea": null
+  },
+  "reasignada": {
+    "tarea": "PENDIENTE",
+    "ocupacion": "LIBRE",
+    "limpieza": "PENDIENTE",
+    "reserva": "FINALIZADA",
+    "estancia_cerrada": true,
+    "tareas_por_estancia": 1,
+    "relaciones_coherentes": true,
+    "asignada": true,
+    "responsable_elegible": true,
+    "responsable_esperado": true,
+    "inicio_utc": null,
+    "fin_utc": null,
+    "orden_temporal": null,
+    "historial": [
+      "ASSIGNED",
+      "ASSIGNED",
+      "ASSIGNED"
+    ],
+    "avisos_asignacion": 2,
+    "aviso_propio_leido": false,
+    "avisos_fin_propios": 0,
+    "avisos_duplicados": 0,
+    "eventos_fin": 0,
+    "incidencias_criticas_abiertas": 0,
+    "bloqueos_criticos_vigentes": 0,
+    "asignacion_reserva_original_activa": false,
+    "compromisos_futuros": 1,
+    "auditoria_tarea": [
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "ADMIN"
+      }
+    ]
+  },
+  "en_proceso": {
+    "tarea": "EN_LIMPIEZA",
+    "ocupacion": "LIBRE",
+    "limpieza": "EN_LIMPIEZA",
+    "reserva": "FINALIZADA",
+    "estancia_cerrada": true,
+    "tareas_por_estancia": 1,
+    "relaciones_coherentes": true,
+    "asignada": true,
+    "responsable_elegible": true,
+    "responsable_esperado": true,
+    "inicio_utc": "2026-12-13T03:07:27.768918+00:00",
+    "fin_utc": null,
+    "orden_temporal": null,
+    "historial": [
+      "ASSIGNED",
+      "ASSIGNED",
+      "ASSIGNED",
+      "STARTED"
+    ],
+    "avisos_asignacion": 3,
+    "aviso_propio_leido": true,
+    "avisos_fin_propios": 0,
+    "avisos_duplicados": 0,
+    "eventos_fin": 0,
+    "incidencias_criticas_abiertas": 0,
+    "bloqueos_criticos_vigentes": 0,
+    "asignacion_reserva_original_activa": false,
+    "compromisos_futuros": 1,
+    "auditoria_tarea": [
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "ADMIN"
+      },
+      {
+        "accion": "CLEANING_START",
+        "rol": "HOUSEKEEPING"
+      }
+    ]
+  },
+  "completada_con_bloqueo": {
+    "tarea": "COMPLETADA",
+    "ocupacion": "LIBRE",
+    "limpieza": "LIMPIA",
+    "reserva": "FINALIZADA",
+    "estancia_cerrada": true,
+    "tareas_por_estancia": 1,
+    "relaciones_coherentes": true,
+    "asignada": true,
+    "responsable_elegible": true,
+    "responsable_esperado": true,
+    "inicio_utc": "2026-12-13T03:07:27.768918+00:00",
+    "fin_utc": "2026-12-13T03:07:32.966669+00:00",
+    "orden_temporal": true,
+    "historial": [
+      "ASSIGNED",
+      "ASSIGNED",
+      "ASSIGNED",
+      "STARTED",
+      "COMPLETED"
+    ],
+    "avisos_asignacion": 3,
+    "aviso_propio_leido": true,
+    "avisos_fin_propios": 1,
+    "avisos_duplicados": 0,
+    "eventos_fin": 1,
+    "incidencias_criticas_abiertas": 1,
+    "bloqueos_criticos_vigentes": 1,
+    "asignacion_reserva_original_activa": false,
+    "compromisos_futuros": 1,
+    "auditoria_tarea": [
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "ADMIN"
+      },
+      {
+        "accion": "CLEANING_START",
+        "rol": "HOUSEKEEPING"
+      },
+      {
+        "accion": "CLEANING_COMPLETE",
+        "rol": "HOUSEKEEPING"
+      }
+    ]
+  },
+  "tras_inspeccion": {
+    "tarea": "COMPLETADA",
+    "ocupacion": "LIBRE",
+    "limpieza": "LIMPIA",
+    "reserva": "FINALIZADA",
+    "estancia_cerrada": true,
+    "tareas_por_estancia": 1,
+    "relaciones_coherentes": true,
+    "asignada": true,
+    "responsable_elegible": true,
+    "responsable_esperado": true,
+    "inicio_utc": "2026-12-13T03:07:27.768918+00:00",
+    "fin_utc": "2026-12-13T03:07:32.966669+00:00",
+    "orden_temporal": true,
+    "historial": [
+      "ASSIGNED",
+      "ASSIGNED",
+      "ASSIGNED",
+      "STARTED",
+      "COMPLETED"
+    ],
+    "avisos_asignacion": 3,
+    "aviso_propio_leido": true,
+    "avisos_fin_propios": 1,
+    "avisos_duplicados": 0,
+    "eventos_fin": 1,
+    "incidencias_criticas_abiertas": 0,
+    "bloqueos_criticos_vigentes": 0,
+    "asignacion_reserva_original_activa": false,
+    "compromisos_futuros": 1,
+    "auditoria_tarea": [
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "RECEPTIONIST"
+      },
+      {
+        "accion": "CLEANING_ASSIGN",
+        "rol": "ADMIN"
+      },
+      {
+        "accion": "CLEANING_START",
+        "rol": "HOUSEKEEPING"
+      },
+      {
+        "accion": "CLEANING_COMPLETE",
+        "rol": "HOUSEKEEPING"
+      }
+    ]
+  }
+}

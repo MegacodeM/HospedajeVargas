@@ -1,0 +1,4 @@
+services:
+  nginx:
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--cacert", "/run/hv-tls/tls.crt", "https://localhost/", "-o", "/dev/null"]

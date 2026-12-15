@@ -1,5 +1,47 @@
 # STATUS — Estado verificable del proyecto
 
+## T27 · Seguridad de publicación · PARCIAL
+
+Gitleaks 8.28.0 terminó sin hallazgos en 36 commits y 1.136 archivos candidatos. La guía privada de Azure y TRX con rutas locales se excluyeron; hay copias sanitizadas para la evidencia seleccionada. El titular confirmó el carácter ficticio de los datos de las maquetas y se verificaron 734 enlaces locales sin destinos ausentes en el índice. [Informe y límites](docs/evidencias/t27/revision-publicacion.md). T24 sigue PARCIAL por autorización detrás de Nginx y dos réplicas.
+
+## T27 · CI y publicación local · PARCIAL
+
+Se prepararon workflows locales de CI y validación de CD, junto con una revisión inicial de archivos y protecciones de ignore. CD falla deliberadamente hasta disponer de un adaptador verificado. La revisión de binarios, historial y hallazgos, E2E en CI, ejecución remota y clon limpio siguen pendientes. T24 permanece PARCIAL por la prueba de autorización tras Nginx con dos réplicas. [Evidencia y pasos de conexión](docs/evidencias/t27/preparacion.md).
+
+## Preparación T24/T27 · 15/12/2026
+
+Docker local disponible. Se revisó la reutilización del fixture SQL de autorización y del registro de upstream de Nginx; el arnés integrado y las pruebas por réplica siguen NO EJECUTADOS. La comparación estructural OpenAPI pasó con 66 operaciones P0; no acredita los 62 cotejos semánticos pendientes. [Alcance y revisión limitada de archivos versionados](docs/evidencias/t24/replicas-local/preparacion-15dic.md).
+
+## T24 · Regresión local de notificaciones · PARCIAL
+
+El 15/12/2026 pasó 1/1 la prueba de notificaciones HTTPS, propiedad y CSRF con PostgreSQL efímero y dos procesos API. El cliente se conectó directamente al primero. La prueba por Nginx con identificación por réplica y las variantes de propietario, asignación y rol continúan NO EJECUTADAS. [Resultado, matriz y guía UX](docs/evidencias/t24/replicas-local/informe.md).
+
+## T24 · EP-40 positivo con sesión real · 15/12/2026
+
+Tres variantes aprobadas en HTTPS local con PostgreSQL y Redis efímeros. ADMIN recibió 200 a las 16:08:01 y RECEPTIONIST a las 16:08:30 y 16:08:58 de Lima. Antes del check-out se comprobó en cada caso la reserva CHECK_IN y una estancia abierta para el operador autenticado. T24 sigue PARCIAL. [TRX, SHA, entorno y pendientes](docs/evidencias/t24/ep40/informe.md).
+
+## T29 · Verificación externa del titular · PARCIAL
+
+El titular verificó portada, catálogo de 25 habitaciones, fotos, panel ADMIN y caché en el borde. Un estático devolvió HIT con Age 208. El catálogo y auth/me devolvieron DYNAMIC y no-store, con 401/200 en auth/me según la sesión de la aplicación. Access concedió el caso positivo. El negativo devolvió invalid_user_id sin evaluar políticas. Quedan abiertos el negativo efectivo, la inspección actual de túnel/origen/servicios y el CD por SHA. [Registro con procedencia](docs/evidencias/t29/verificacion-manual.md) · [Matriz docente actualizada](CHECKLIST-DOCENTE.md).
+
+## T29 · Catálogo de habitaciones recuperado en Azure
+
+En la release privada basada en `776dc44`, `sudo python3 infrastructure/azure/restore-room-catalog.py` terminó con código 0. Tras cerrar sesión se verificaron 25 fichas y 25 rutas de foto PNG con HTTP 200, con cinco imágenes distintas por contenido, una por categoría. Se conservó la ficha 101 y su fotografía; la individual original 101 ocupa el número 201. T29 sigue PARCIAL.
+
+## T29 · Preparación del conector Cloudflare · PARCIAL
+
+El titular eligió el dominio principal hospedajevargas.site y confirmó la creación de Access con la política Hospedaje Vargas Access. Origen Azure verificado con SNI y Host del dominio principal. Portada y catálogo 200, auth/me 401, API no-store, JS/CSS inmutables y HSTS. Nginx solo publica 127.0.0.1:8443. Cloudflared 2026.12.0 instalado, unidad inactiva y token pendiente. Falta verificar política, reglas CDN, conector Healthy y acceso extremo a extremo. Ruta y DNS del dominio principal requieren autorización posterior. [Pasos de Cloudflare](infrastructure/cloudflare/README.md).
+
+## 15/12/2026 · T29 · Demostración privada operativa en Azure
+
+SSH automático verificado, demo levantada y comprobada desde Windows mediante túnel SSH con TLS. Migraciones, ADMIN, política, habitación sintética y restauración aislada verificadas en Azure. T29 sigue PARCIAL. El registro anterior de bloqueo SSH se conserva como antecedente. [Resumen de la evidencia](infrastructure/azure/README-publico.md).
+
+## 15/12/2026 · T29 · Despliegue académico restringido EN CURSO
+
+El titular autorizó la excepción limitada a las dependencias T24/T26 parciales y T27 pendiente y G-DEP para la VM Azure existente, preparación y operación privada especificadas en el registro maestro. No autoriza DNS ni publicación abierta. No cambia los estados de las tareas previas ni implica aprobación docente. Los intentos SSH no interactivos con comprobación estricta llegaron al servidor pero fueron rechazados por autenticación de clave pública; no se ejecutaron comandos remotos. El titular informó que SSH interactivo funciona y que su agente está activo con una clave; en el entorno de comandos de esta sesión, `ssh-add -l` no conecta al agente y `Get-Service ssh-agent` muestra Stopped/Disabled. Despliegue y verificaciones operativas NO EJECUTADOS.
+
+El entrypoint de la imagen admite ahora `--bootstrap-admin`, que antes rechazaba. Sintaxis comprobada con `/bin/sh -n` y `infrastructure/scripts/test-entrypoint.sh` pasó en un contenedor aislado sin red de la imagen local `hv-p26d-retry:local`: verifica rechazo por conexión ausente y argumentos adicionales y el encaminamiento con fixture. Bootstrap con PostgreSQL real aún NO EJECUTADO para este cambio. La estructura Compose fue comprobada con `config --quiet` y rutas ficticias, sin verificar certificados ni arranque.
+
 ## Día 2 · T09 · Publicación y catálogo — incremento técnico local VERIFICADO, 11/12/2026
 
 Checkpoint local T09: `80b8e33472d43ee6303a437eb28c3ff094bde9f6` · `feat: implement room publishing and public catalog`. Este registro del hash es posterior al commit y queda sin confirmar.
@@ -159,12 +201,12 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T21 | Frontend ADMIN | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
 | T22 | Frontend recepción | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
 | T23 | Frontend limpieza | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
-| T24 | Regresión crítica, seguridad y QA UX | PARCIAL | P24-D1 cubre las 27 rutas y diez lecturas. 26 mutaciones verificadas en el host con sesión real | EP-40 positivo en horario de ingreso, variantes de dos réplicas, cotejo OpenAPI y revisión visual pendientes |
+| T24 | Regresión crítica, seguridad y QA UX | PARCIAL | P24-D1 y su continuación acreditan el caso positivo pendiente de EP-40 en el host normal para ADMIN y RECEPTIONIST, además de las otras 26 mutaciones y diez lecturas de esa matriz | Variantes por propietario/asignación y rol detrás de Nginx en dos réplicas, revisión UX humana y 62 cotejos semánticos OpenAPI trasladados a T27 |
 | T25 | Redis versionado y rendimiento frontend | PARCIAL | Redis e invalidación verificadas localmente; ver P25-A–C | Rendimiento móvil no cumple RNF-08; RNF y CDN pendientes |
 | T26 | Docker/Nginx, réplicas y recuperación | PARCIAL | Réplicas, concurrencia y restore reducido verificados localmente; ver P26-B–E | Programación y RPO operativos, AT-NF-06/13 pendientes |
 | T27 | CI y empaquetado reproducible | PENDIENTE | — | G-BASE; GitHub autorizado para ejecutar workflow remoto |
 | T28 | Pruebas k6 y escalabilidad PostgreSQL | PENDIENTE | — | G-BASE; G-BD; entorno aislado autorizado y dataset PERF |
-| T29 | CD, dominio, DNS, CDN y HTTPS | PENDIENTE | — | G-DEP (explícita, por acción) |
+| T29 | CD, dominio, DNS, CDN y HTTPS | PARCIAL | Demo Azure privada documentada. DNS/TLS verificados y catálogo, CDN HIT y API DYNAMIC comprobados por el titular | Negativo efectivo de Access, estado actual de túnel/origen y exposición, CD y smoke vinculados al SHA probado |
 | T30 | Auditoría final, informe y demostración | PENDIENTE | — | Revisar T29 si pendiente; no inventar evidencia |
 | T31 | Perfil cliente P1 | PENDIENTE (P1) | — | Aprobación adicional P1; P0 primero |
 | T32 | Galería ampliada P1 | PENDIENTE (P1) | — | Aprobación adicional P1; P0 primero |

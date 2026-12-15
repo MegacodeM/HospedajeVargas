@@ -1,0 +1,14 @@
+{
+  "prueba": "T24 · salida, asignaciones, ejecución, avisos, auditoría y disponibilidad",
+  "resultado": "APROBADA",
+  "motor": "Chromium",
+  "anchos": [
+    360,
+    768,
+    1440
+  ],
+  "instancia": "PostgreSQL 18.1 efímero",
+  "rolApi": "hv_runtime",
+  "candidatosPruebaPaginacion": 21,
+  "finUtc": "2026-12-13T03:07:50.440Z"
+}

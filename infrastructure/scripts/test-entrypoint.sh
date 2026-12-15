@@ -13,6 +13,10 @@ if run ConnectionStrings__Database=fixture DataProtection__CertificatePassword=f
 if env -i PATH="$fixture/bin:$PATH" sh backend/docker-entrypoint.sh --migrate > /dev/null 2>&1; then echo 'Aceptó migrador sin conexión.' >&2; exit 1; fi
 migrate=$(env -i PATH="$fixture/bin:$PATH" ConnectionStrings__Migrator=fixture sh backend/docker-entrypoint.sh --migrate)
 [[ "$migrate" = 'HospedajeVargas.Api.dll --migrate' ]] || { echo 'No se invocó el migrador esperado.' >&2; exit 1; }
+if env -i PATH="$fixture/bin:$PATH" sh backend/docker-entrypoint.sh --bootstrap-admin > /dev/null 2>&1; then echo 'Aceptó bootstrap sin conexión.' >&2; exit 1; fi
+bootstrap=$(env -i PATH="$fixture/bin:$PATH" ConnectionStrings__Database=fixture sh backend/docker-entrypoint.sh --bootstrap-admin)
+[[ "$bootstrap" = 'HospedajeVargas.Api.dll --bootstrap-admin' ]] || { echo 'No se invocó el bootstrap esperado.' >&2; exit 1; }
+if env -i PATH="$fixture/bin:$PATH" ConnectionStrings__Database=fixture sh backend/docker-entrypoint.sh --bootstrap-admin extra > /dev/null 2>&1; then echo 'Aceptó argumentos adicionales.' >&2; exit 1; fi
 result=$(run ConnectionStrings__Database=fixture DataProtection__CertificatePassword=fixture Identity__ThrottleKey="$key" DataProtection__CertificatePath="$fixture/test.pfx" DataProtection__KeyDirectory="$fixture/keyring" Website__MediaDirectory="$fixture/media")
 [[ "$result" = 'HospedajeVargas.Api.dll' ]] || { echo 'No se invocó el host esperado.' >&2; exit 1; }
-printf 'Entrypoint: rechazos de configuración ausente/inválida y ejecución con fixture 6/6. No verifica criptografía PFX real.\n'
+printf 'Entrypoint: rechazos y encaminamiento de host, migrador y bootstrap verificados con fixtures. No verifica PostgreSQL ni criptografía PFX real.\n'

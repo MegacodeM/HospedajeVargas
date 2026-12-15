@@ -51,6 +51,8 @@ Propuesta: EP-47/48 `QuoteView` añade `policyTextRevision` (entero positivo) y 
 
 Propuesta F09-H01: usar fixtures mínimos por escenario y dataset DEMO RNF completo de 25 habitaciones/5 tipos, al menos 4 cuentas personal y 10 CUSTOMER ficticios. PERF separado con 25 habitaciones y 20 000 reservas históricas coherentes + actividad actual. Registrar semilla/fecha y conteos reales. No relajar RNF ni confundir ambas bases. Aprobar precisión documental.
 
+**15/12/2026 — Decisión G-DEP y T29:** el titular autoriza, para demostración académica privada, los recursos Azure y Cloudflare existentes y las acciones de preparación, transferencia, configuración y verificación privada especificadas en T29. Autoriza una excepción limitada al orden de las dependencias T24/T26 parciales y T27 pendiente. No autoriza DNS ni publicación abierta, ni recursos adicionales, borrados o exceder créditos. No aprueba las tareas pendientes ni sustituye validación docente.
+
 ## 3. Puertas de inicio y responsables (todas pendientes)
 
 | Puerta | Debe constar explícitamente | Quién aprueba | Alcance |

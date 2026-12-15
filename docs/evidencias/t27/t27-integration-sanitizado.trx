@@ -1,0 +1,315 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2a69a33d-3f90-4c83-a800-6e0e69a32011" name="T27 integration local" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-15T16:19:28.1642046-05:00" queuing="2026-12-15T16:19:28.1642049-05:00" start="2026-12-15T16:18:49.9441463-05:00" finish="2026-12-15T16:34:24.3175379-05:00" />
+  <TestSettings name="default" id="4d27a61e-b69d-4ab8-ac6b-ee1253f2b7c0">
+    <Deployment runDeploymentRoot="T27-integration" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="92ce10de-92c7-4287-a8a6-302e2e31e450" testId="ee2ba13c-b4f6-1b79-8bcc-c96d8cf81add" testName="Hv.IntegrationTests.HttpsCsrfTests.Ep07_and_authentication_endpoints_use_postgres_sessions_csrf_and_audit" computerName="local" duration="00:00:19.3779510" startTime="2026-12-15T16:29:03.2222243-05:00" endTime="2026-12-15T16:29:22.6001970-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="92ce10de-92c7-4287-a8a6-302e2e31e450" />
+    <UnitTestResult executionId="b12d8d03-ea92-4297-8279-3e2bda825c0f" testId="886ea5ae-26a5-319d-b794-5434710c0c44" testName="Hv.IntegrationTests.PostgresRedisSpikeTests.Real_services_enforce_constraints_and_shared_rollback" computerName="local" duration="00:00:16.7090111" startTime="2026-12-15T16:20:03.3742432-05:00" endTime="2026-12-15T16:20:20.1015813-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b12d8d03-ea92-4297-8279-3e2bda825c0f" />
+    <UnitTestResult executionId="a331dcc4-b2f9-4a9d-a15e-23e26b780ab1" testId="7eabb461-50a1-036c-e1b3-b99c9604af4a" testName="Hv.IntegrationTests.OperationsBoardBatchTests.Board_uses_a_fixed_number_of_queries_for_one_or_many_rooms" computerName="local" duration="00:00:08.8282430" startTime="2026-12-15T16:34:15.2985203-05:00" endTime="2026-12-15T16:34:24.1269185-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a331dcc4-b2f9-4a9d-a15e-23e26b780ab1" />
+    <UnitTestResult executionId="79ac8247-4dad-463d-bf24-1761edd2a140" testId="eddb09ab-c072-8b00-7116-d91fee40960d" testName="Hv.IntegrationTests.HttpsCsrfTests.WebsiteContent_migrations_publication_consent_and_shared_media" computerName="local" duration="00:00:20.3458610" startTime="2026-12-15T16:32:31.3208673-05:00" endTime="2026-12-15T16:32:51.6666731-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="79ac8247-4dad-463d-bf24-1761edd2a140" />
+    <UnitTestResult executionId="8ac63815-503f-40ad-b0f7-c5c9a88ab819" testId="fd404742-ae69-88a8-08f8-0c8e60100d1b" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 2)" computerName="local" duration="00:00:56.8157823" startTime="2026-12-15T16:22:55.0063335-05:00" endTime="2026-12-15T16:23:51.8224193-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8ac63815-503f-40ad-b0f7-c5c9a88ab819">
+      <Output>
+        <StdOut>
+        </StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2e58b51c-a2a7-4302-bfec-f6d26d66656d" testId="73c2c51a-4188-fc0e-d591-1187eab590ae" testName="Hv.IntegrationTests.OutboxIntegrationTests.Transaction_leases_retries_deduplication_and_versions_survive_failures" computerName="local" duration="00:00:07.3098628" startTime="2026-12-15T16:33:12.7959335-05:00" endTime="2026-12-15T16:33:20.1058414-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e58b51c-a2a7-4302-bfec-f6d26d66656d" />
+    <UnitTestResult executionId="f0f1a474-ed16-44cd-a184-8390a0e7a00c" testId="f144e2dd-e1e4-21e2-d7ce-7fc5c506f413" testName="Hv.IntegrationTests.PaymentLockPermissionTests.Runtime_can_lock_an_approved_payment_but_cannot_rewrite_it" computerName="local" duration="00:00:13.0068677" startTime="2026-12-15T16:19:28.1386472-05:00" endTime="2026-12-15T16:19:41.1186631-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f0f1a474-ed16-44cd-a184-8390a0e7a00c" />
+    <UnitTestResult executionId="7a5dd8a5-bfa3-4aa0-a0b7-8c4193919846" testId="a254e5c0-628b-e285-f9a8-a302d2d082d0" testName="Hv.IntegrationTests.HttpsCsrfTests.Https_token_is_accepted_by_second_instance_with_shared_encrypted_key_ring" computerName="local" duration="00:00:02.5778023" startTime="2026-12-15T16:25:18.3795394-05:00" endTime="2026-12-15T16:25:20.9568985-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a5dd8a5-bfa3-4aa0-a0b7-8c4193919846" />
+    <UnitTestResult executionId="778229ef-27b2-4c02-9470-f182320257a0" testId="ca679476-b028-a866-ff5e-ac7cbe503e63" testName="Hv.IntegrationTests.StayTests.Check_in_and_checkout_are_atomic_and_preserve_the_price" computerName="local" duration="00:00:09.7186114" startTime="2026-12-15T16:32:51.6673632-05:00" endTime="2026-12-15T16:33:01.3860443-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="778229ef-27b2-4c02-9470-f182320257a0" />
+    <UnitTestResult executionId="9a9a5b6d-2beb-472f-a316-15ee1ae90c8c" testId="d67da8f1-bd64-49e2-ec19-a3a64c8e2402" testName="Hv.IntegrationTests.HttpsCsrfTests.ReversalMigration_preserves_T11_payment_table" computerName="local" duration="00:00:11.2187311" startTime="2026-12-15T16:31:26.5028424-05:00" endTime="2026-12-15T16:31:37.7218746-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9a9a5b6d-2beb-472f-a316-15ee1ae90c8c" />
+    <UnitTestResult executionId="e65891e3-1460-436f-bd8b-584ee9e16195" testId="b8aa9a1d-3f2b-5663-c760-62dbfdf3feac" testName="Hv.IntegrationTests.ReportingIntegrationTests.Historical_occupancy_and_simulated_cash_use_actual_postgres_facts" computerName="local" duration="00:00:10.6360702" startTime="2026-12-15T16:33:44.8285337-05:00" endTime="2026-12-15T16:33:55.4639798-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e65891e3-1460-436f-bd8b-584ee9e16195" />
+    <UnitTestResult executionId="0cbbe520-283e-4803-9665-c72947d3d0c4" testId="0a79b6f3-3376-8f45-9a17-6352f7fa3555" testName="Hv.IntegrationTests.HttpsCsrfTests.PaymentMigration_upgrades_T10_and_preserves_existing_tables" computerName="local" duration="00:00:09.3040752" startTime="2026-12-15T16:28:35.1704576-05:00" endTime="2026-12-15T16:28:44.4746524-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0cbbe520-283e-4803-9665-c72947d3d0c4" />
+    <UnitTestResult executionId="72ade26a-ed18-455a-8f23-2c7e7adc83d6" testId="806f352c-e639-51b3-0ae7-62501cb63a5c" testName="Hv.IntegrationTests.HttpsCsrfTests.Pricing_migrations_versions_overlaps_and_rollback" computerName="local" duration="00:00:22.2622433" startTime="2026-12-15T16:20:57.1908503-05:00" endTime="2026-12-15T16:21:19.4528665-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="72ade26a-ed18-455a-8f23-2c7e7adc83d6" />
+    <UnitTestResult executionId="ffeea390-a6bc-4b6e-af33-03aab35207c7" testId="f3e7fa1d-7f7c-ef44-06b1-21a04b5ccde6" testName="Hv.IntegrationTests.HttpsCsrfTests.P25C_three_lighthouse_measurements" computerName="local" duration="00:01:07.8012797" startTime="2026-12-15T16:25:39.3638289-05:00" endTime="2026-12-15T16:26:47.1764382-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ffeea390-a6bc-4b6e-af33-03aab35207c7" />
+    <UnitTestResult executionId="3b294d41-bdab-41cf-b11a-edfa83754fdc" testId="cd90062d-8981-4776-16f0-5911c3ade972" testName="Hv.IntegrationTests.HttpsCsrfTests.RoomCatalog_migrates_and_publishes_real_shared_media" computerName="local" duration="00:00:29.0954039" startTime="2026-12-15T16:30:37.9912285-05:00" endTime="2026-12-15T16:31:07.0862167-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3b294d41-bdab-41cf-b11a-edfa83754fdc" />
+    <UnitTestResult executionId="e5fbf3d3-eeb2-439e-aa72-9fa880a9cf0a" testId="d9a3d692-8a6a-0cd5-d4d1-db423580a6df" testName="Hv.IntegrationTests.HttpsCsrfTests.Operational_conflicts_serialize_on_the_shared_room_lock" computerName="local" duration="00:00:19.7417816" startTime="2026-12-15T16:20:27.4100798-05:00" endTime="2026-12-15T16:20:47.1526433-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e5fbf3d3-eeb2-439e-aa72-9fa880a9cf0a" />
+    <UnitTestResult executionId="7a8daef5-ccad-48ae-b6d7-3b8a7abaf1a6" testId="593ceafd-5982-374d-521c-4633226b9311" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 0)" computerName="local" duration="00:00:42.5631178" startTime="2026-12-15T16:21:40.2738791-05:00" endTime="2026-12-15T16:22:22.8357573-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a8daef5-ccad-48ae-b6d7-3b8a7abaf1a6">
+      <Output>
+        <StdOut>
+        </StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3a4a5b14-f5b5-4f5d-954d-f8b59fc5fa8d" testId="d1c0387f-5999-9d46-1ae6-a53e44b0e936" testName="Hv.IntegrationTests.P26DLockWrappingTests.Ef_wraps_postgres_lock_timeout_in_invalid_operation" computerName="local" duration="00:00:07.3027434" startTime="2026-12-15T16:20:20.1036099-05:00" endTime="2026-12-15T16:20:27.4064870-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3a4a5b14-f5b5-4f5d-954d-f8b59fc5fa8d" />
+    <UnitTestResult executionId="ba9756f3-2eb5-4926-a402-7f4faa92d847" testId="b4bd4b21-fc8a-3575-61b9-8bccbdcb52de" testName="Hv.IntegrationTests.HttpsCsrfTests.Cleaning_migrates_from_T13_with_unassigned_task_preserved" computerName="local" duration="00:00:08.8059677" startTime="2026-12-15T16:28:44.4756259-05:00" endTime="2026-12-15T16:28:53.2817207-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ba9756f3-2eb5-4926-a402-7f4faa92d847" />
+    <UnitTestResult executionId="9d4d5425-caf2-45ab-bfd2-4348c44a39a3" testId="5816c3e2-8026-86a3-2be8-d578c031ddf5" testName="Hv.IntegrationTests.HttpsCsrfTests.ReservationExpiry_two_workers_expire_without_http_requests" computerName="local" duration="00:00:17.7278600" startTime="2026-12-15T16:26:47.1772886-05:00" endTime="2026-12-15T16:27:04.9050051-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9d4d5425-caf2-45ab-bfd2-4348c44a39a3" />
+    <UnitTestResult executionId="a0220863-1af0-4cb4-aebf-a9a0be0778f2" testId="d4ae9043-1ba9-81bb-ff94-cf1c6d52b13d" testName="Hv.IntegrationTests.HttpsCsrfTests.Operational_blocks_and_incidents_use_the_normal_host_and_preserve_existing_reservations" computerName="local" duration="00:00:15.3331169" startTime="2026-12-15T16:32:15.9873409-05:00" endTime="2026-12-15T16:32:31.3203597-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a0220863-1af0-4cb4-aebf-a9a0be0778f2" />
+    <UnitTestResult executionId="4c001a97-45d6-4810-904f-5514eb9b23e8" testId="53cd1386-61e2-4e07-c9d6-d844afec0644" testName="Hv.IntegrationTests.HttpsCsrfTests.Normal_host_room_reservation_stay_cleaning_and_operational_block" computerName="local" duration="00:00:38.9776868" startTime="2026-12-15T16:29:22.6008564-05:00" endTime="2026-12-15T16:30:01.5853013-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4c001a97-45d6-4810-904f-5514eb9b23e8" />
+    <UnitTestResult executionId="0d53784e-3060-4a66-9158-3e227b224709" testId="b6f51512-6a34-71f4-2572-ff0ac8919c68" testName="Hv.IntegrationTests.OpenApiDocumentTests.Versioned_document_is_parseable_and_passes_openapi_validation" computerName="local" duration="00:00:00.2251628" startTime="2026-12-15T16:33:01.4255444-05:00" endTime="2026-12-15T16:33:01.6506288-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0d53784e-3060-4a66-9158-3e227b224709" />
+    <UnitTestResult executionId="4fa0c621-0433-49dc-a451-589b959d2fb8" testId="f1b07d46-35b1-394b-3b38-c25557676d39" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 1)" computerName="local" duration="00:00:32.1663500" startTime="2026-12-15T16:22:22.8392190-05:00" endTime="2026-12-15T16:22:55.0053132-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4fa0c621-0433-49dc-a451-589b959d2fb8">
+      <Output>
+        <StdOut>
+        </StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9120af1e-740d-4734-82ae-8aad5ed0e41d" testId="637544df-62de-4c40-6334-caa70db26d73" testName="Hv.IntegrationTests.ReservationHttpConcurrencyTests.Independent_https_requests_obey_room_exclusion_and_idempotency" computerName="local" duration="00:00:37.1640153" startTime="2026-12-15T16:18:50.9061536-05:00" endTime="2026-12-15T16:19:28.0838625-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9120af1e-740d-4734-82ae-8aad5ed0e41d" />
+    <UnitTestResult executionId="e7fcec05-9aa5-403f-b2b6-de75f690e687" testId="8a9eba2c-5a1e-0c87-189f-fb5d8c165232" testName="Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis" computerName="local" duration="00:01:13.1038450" startTime="2026-12-15T16:27:04.9057676-05:00" endTime="2026-12-15T16:28:18.0095261-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e7fcec05-9aa5-403f-b2b6-de75f690e687" />
+    <UnitTestResult executionId="e1accbb2-b25d-47bd-ba80-365110578890" testId="c0d4d524-8780-aea0-bf86-bb258c20af8d" testName="Hv.IntegrationTests.HttpsCsrfTests.Stays_migrate_from_T12_without_replacing_existing_tables" computerName="local" duration="00:00:20.8170455" startTime="2026-12-15T16:21:19.4536305-05:00" endTime="2026-12-15T16:21:40.2715144-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e1accbb2-b25d-47bd-ba80-365110578890" />
+    <UnitTestResult executionId="6189760b-bba4-455a-b0b7-1073b519d241" testId="1eb4a19b-806a-8330-42fd-a2e32a99dc26" testName="Hv.IntegrationTests.NotificationsIntegrationTests.Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" computerName="local" duration="00:00:10.8194439" startTime="2026-12-15T16:19:52.5532216-05:00" endTime="2026-12-15T16:20:03.3730175-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6189760b-bba4-455a-b0b7-1073b519d241" />
+    <UnitTestResult executionId="213eb9b6-9ebc-4942-96b3-dc00a1f0bd23" testId="72d93b78-516d-d71c-b68a-4afd49b15adf" testName="Hv.IntegrationTests.HttpsCsrfTests.P24C5_Identity_and_inventory_enforce_roles_csrf_and_revocation_with_runtime_role" computerName="local" duration="00:00:17.1593503" startTime="2026-12-15T16:28:18.0104901-05:00" endTime="2026-12-15T16:28:35.1697311-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="213eb9b6-9ebc-4942-96b3-dc00a1f0bd23" />
+    <UnitTestResult executionId="2715fafb-92d7-40a2-9faa-2c47c27b654a" testId="9c565ae5-8965-ca35-fc50-fac8f087cbcb" testName="Hv.IntegrationTests.HttpsCsrfTests.ReservationAccess_ownership_and_real_operational_dependency" computerName="local" duration="00:00:19.4154655" startTime="2026-12-15T16:31:07.0870494-05:00" endTime="2026-12-15T16:31:26.5022181-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2715fafb-92d7-40a2-9faa-2c47c27b654a" />
+    <UnitTestResult executionId="cf2cecde-f175-42a4-919b-88a0bd5317c1" testId="32cb014a-7e16-fe2e-aba1-81e1ee6e5f34" testName="Hv.IntegrationTests.SimulatedPaymentTests.Payments_are_atomic_idempotent_private_and_use_the_post_lock_clock" computerName="local" duration="00:00:11.3026844" startTime="2026-12-15T16:33:33.5142749-05:00" endTime="2026-12-15T16:33:44.8162689-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cf2cecde-f175-42a4-919b-88a0bd5317c1" />
+    <UnitTestResult executionId="2cdc87f2-6336-4973-a037-a2b2ba05cbcf" testId="e150ff4c-0b45-bf83-1dfa-786a274b294f" testName="Hv.IntegrationTests.HttpsCsrfTests.RoomInventory_migrates_preserves_outbox_and_serves_versioned_admin_endpoints" computerName="local" duration="00:00:18.4041840" startTime="2026-12-15T16:25:20.9573154-05:00" endTime="2026-12-15T16:25:39.3624870-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2cdc87f2-6336-4973-a037-a2b2ba05cbcf" />
+    <UnitTestResult executionId="168f8bdb-58a3-4c2a-b875-f273206715b0" testId="c9ed3bd9-a8c0-407d-f14e-32684993c9e5" testName="Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit" computerName="local" duration="00:00:26.7637428" startTime="2026-12-15T16:24:02.2833890-05:00" endTime="2026-12-15T16:24:29.0473237-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="168f8bdb-58a3-4c2a-b875-f273206715b0" />
+    <UnitTestResult executionId="8be0f820-30ee-4c95-98ec-f80ec2ea1760" testId="ad3ea243-5e5b-d780-1013-fb22dd5a8048" testName="Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres" computerName="local" duration="00:00:49.3302813" startTime="2026-12-15T16:24:29.0482932-05:00" endTime="2026-12-15T16:25:18.3786613-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8be0f820-30ee-4c95-98ec-f80ec2ea1760" />
+    <UnitTestResult executionId="d1d3a580-824e-4b54-858e-a50c37bd19a6" testId="2316c8d2-fa70-cffa-eeca-1b75333ccea9" testName="Hv.IntegrationTests.InitialAdministratorTests.Concurrent_bootstrap_is_idempotent_and_audited" computerName="local" duration="00:00:13.4037016" startTime="2026-12-15T16:33:20.1064565-05:00" endTime="2026-12-15T16:33:33.5116868-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d1d3a580-824e-4b54-858e-a50c37bd19a6" />
+    <UnitTestResult executionId="3dec1abb-8acb-4fbb-81f6-d632f4c2338f" testId="605cdd5b-117a-9969-f460-855e9c38cb09" testName="Hv.IntegrationTests.HttpsCsrfTests.Notifications_worker_and_https_inbox_enforce_ownership_and_csrf" computerName="local" duration="00:00:36.4022047" startTime="2026-12-15T16:30:01.5873694-05:00" endTime="2026-12-15T16:30:37.9902985-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3dec1abb-8acb-4fbb-81f6-d632f4c2338f" />
+    <UnitTestResult executionId="3c082ece-701e-40c3-b1f0-4a5a16b36559" testId="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b" testName="Hv.IntegrationTests.CleaningTests.Cleaning_and_identity_share_real_tasks_and_transactional_locks" computerName="local" duration="00:00:10.2393216" startTime="2026-12-15T16:33:55.4648626-05:00" endTime="2026-12-15T16:34:05.7060483-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3c082ece-701e-40c3-b1f0-4a5a16b36559" />
+    <UnitTestResult executionId="ab890cfd-4175-40de-97d5-d264fbc095a1" testId="fbf2aed3-f03a-b14a-5f60-e090264f54e9" testName="Hv.IntegrationTests.ReservationIntegrityTests.Database_prevents_overlaps_under_concurrent_connections" computerName="local" duration="00:00:11.1437577" startTime="2026-12-15T16:33:01.6511423-05:00" endTime="2026-12-15T16:33:12.7951997-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ab890cfd-4175-40de-97d5-d264fbc095a1" />
+    <UnitTestResult executionId="bd73836a-4760-45b2-aea6-e77017285a40" testId="7988a163-1e2c-19df-45a8-77f56723f651" testName="Hv.IntegrationTests.IdentityMigrationTests.Empty_database_migrates_identity_before_reporting_without_fake_tables" computerName="local" duration="00:00:11.4327617" startTime="2026-12-15T16:19:41.1222904-05:00" endTime="2026-12-15T16:19:52.5523311-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bd73836a-4760-45b2-aea6-e77017285a40" />
+    <UnitTestResult executionId="4dd13d27-2a12-4d31-9981-361b2d5d6bb7" testId="69f8e08b-092e-93a0-8c9d-9166002582f0" testName="Hv.IntegrationTests.HttpsCsrfTests.ReservationMigration_upgrades_T09_without_replacing_outbox" computerName="local" duration="00:00:09.9390387" startTime="2026-12-15T16:28:53.2824866-05:00" endTime="2026-12-15T16:29:03.2213364-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4dd13d27-2a12-4d31-9981-361b2d5d6bb7" />
+    <UnitTestResult executionId="7a650d20-3c78-466a-a823-22f4646c91c2" testId="de8b84c9-2979-e5be-7893-616d940cbe94" testName="Hv.IntegrationTests.OpenApiDocumentTests.Versioned_document_preserves_special_wire_contracts" computerName="local" duration="00:00:00.0387833" startTime="2026-12-15T16:33:01.3866272-05:00" endTime="2026-12-15T16:33:01.4253155-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a650d20-3c78-466a-a823-22f4646c91c2" />
+    <UnitTestResult executionId="554caf03-1c60-435e-afb6-02df5d3697c3" testId="b7a1b778-b514-1144-ed4d-72f744991b3c" testName="Hv.IntegrationTests.HttpsCsrfTests.Operational_migrations_upgrade_T14_without_replacing_tasks" computerName="local" duration="00:00:10.4596474" startTime="2026-12-15T16:23:51.8230675-05:00" endTime="2026-12-15T16:24:02.2826557-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="554caf03-1c60-435e-afb6-02df5d3697c3" />
+    <UnitTestResult executionId="ce2ce711-3c82-414a-bf2e-556f77cad50f" testId="5510e224-a492-5691-eaa9-6eed490fe58b" testName="Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations" computerName="local" duration="00:00:24.3537727" startTime="2026-12-15T16:31:51.6331595-05:00" endTime="2026-12-15T16:32:15.9867607-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ce2ce711-3c82-414a-bf2e-556f77cad50f" />
+    <UnitTestResult executionId="bf1f577e-87e2-408f-b1c5-97a7fa112866" testId="24c3e31d-c3bf-85af-ca78-6aa8474fc575" testName="Hv.IntegrationTests.HttpsCsrfTests.Notifications_migrates_previous_release_without_losing_outbox" computerName="local" duration="00:00:10.0336258" startTime="2026-12-15T16:20:47.1533250-05:00" endTime="2026-12-15T16:20:57.1899745-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bf1f577e-87e2-408f-b1c5-97a7fa112866" />
+    <UnitTestResult executionId="fafdc565-43f3-42fe-b1cd-6d0f0363c425" testId="db94024c-7def-65f1-d2ab-450705779a8a" testName="Hv.IntegrationTests.CancellationTests.Cancellations_and_reversals_are_atomic_and_respect_policy_and_locks" computerName="local" duration="00:00:09.5896194" startTime="2026-12-15T16:34:05.7082843-05:00" endTime="2026-12-15T16:34:15.2973667-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fafdc565-43f3-42fe-b1cd-6d0f0363c425" />
+    <UnitTestResult executionId="ef8789e5-b07f-4cc8-b010-ce9934814914" testId="d80f5ad6-3c3a-aead-3669-896e931c8101" testName="Hv.IntegrationTests.HttpsCsrfTests.Reporting_and_audit_endpoints_restrict_roles_and_record_rate_and_denial" computerName="local" duration="00:00:13.9099427" startTime="2026-12-15T16:31:37.7233487-05:00" endTime="2026-12-15T16:31:51.6324780-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ef8789e5-b07f-4cc8-b010-ce9934814914" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Hv.IntegrationTests.P26DLockWrappingTests.Ef_wraps_postgres_lock_timeout_in_invalid_operation" storage="hv.integrationtests.dll" id="d1c0387f-5999-9d46-1ae6-a53e44b0e936">
+      <Execution id="3a4a5b14-f5b5-4f5d-954d-f8b59fc5fa8d" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.P26DLockWrappingTests" name="Ef_wraps_postgres_lock_timeout_in_invalid_operation" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P25C_redis_invalidation_failure_retries_after_commit" storage="hv.integrationtests.dll" id="c9ed3bd9-a8c0-407d-f14e-32684993c9e5">
+      <Execution id="168f8bdb-58a3-4c2a-b875-f273206715b0" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P25C_redis_invalidation_failure_retries_after_commit" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.ReservationHttpConcurrencyTests.Independent_https_requests_obey_room_exclusion_and_idempotency" storage="hv.integrationtests.dll" id="637544df-62de-4c40-6334-caa70db26d73">
+      <Execution id="9120af1e-740d-4734-82ae-8aad5ed0e41d" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.ReservationHttpConcurrencyTests" name="Independent_https_requests_obey_room_exclusion_and_idempotency" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.InitialAdministratorTests.Concurrent_bootstrap_is_idempotent_and_audited" storage="hv.integrationtests.dll" id="2316c8d2-fa70-cffa-eeca-1b75333ccea9">
+      <Execution id="d1d3a580-824e-4b54-858e-a50c37bd19a6" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.InitialAdministratorTests" name="Concurrent_bootstrap_is_idempotent_and_audited" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24C5_Identity_and_inventory_enforce_roles_csrf_and_revocation_with_runtime_role" storage="hv.integrationtests.dll" id="72d93b78-516d-d71c-b68a-4afd49b15adf">
+      <Execution id="213eb9b6-9ebc-4942-96b3-dc00a1f0bd23" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24C5_Identity_and_inventory_enforce_roles_csrf_and_revocation_with_runtime_role" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Ep07_and_authentication_endpoints_use_postgres_sessions_csrf_and_audit" storage="hv.integrationtests.dll" id="ee2ba13c-b4f6-1b79-8bcc-c96d8cf81add">
+      <Execution id="92ce10de-92c7-4287-a8a6-302e2e31e450" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Ep07_and_authentication_endpoints_use_postgres_sessions_csrf_and_audit" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 2)" storage="hv.integrationtests.dll" id="fd404742-ae69-88a8-08f8-0c8e60100d1b">
+      <Execution id="8ac63815-503f-40ad-b0f7-c5c9a88ab819" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.ReservationAccess_ownership_and_real_operational_dependency" storage="hv.integrationtests.dll" id="9c565ae5-8965-ca35-fc50-fac8f087cbcb">
+      <Execution id="2715fafb-92d7-40a2-9faa-2c47c27b654a" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="ReservationAccess_ownership_and_real_operational_dependency" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 0)" storage="hv.integrationtests.dll" id="593ceafd-5982-374d-521c-4633226b9311">
+      <Execution id="7a8daef5-ccad-48ae-b6d7-3b8a7abaf1a6" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Pricing_migrations_versions_overlaps_and_rollback" storage="hv.integrationtests.dll" id="806f352c-e639-51b3-0ae7-62501cb63a5c">
+      <Execution id="72ade26a-ed18-455a-8f23-2c7e7adc83d6" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Pricing_migrations_versions_overlaps_and_rollback" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Operational_blocks_and_incidents_use_the_normal_host_and_preserve_existing_reservations" storage="hv.integrationtests.dll" id="d4ae9043-1ba9-81bb-ff94-cf1c6d52b13d">
+      <Execution id="a0220863-1af0-4cb4-aebf-a9a0be0778f2" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Operational_blocks_and_incidents_use_the_normal_host_and_preserve_existing_reservations" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.CancellationTests.Cancellations_and_reversals_are_atomic_and_respect_policy_and_locks" storage="hv.integrationtests.dll" id="db94024c-7def-65f1-d2ab-450705779a8a">
+      <Execution id="fafdc565-43f3-42fe-b1cd-6d0f0363c425" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.CancellationTests" name="Cancellations_and_reversals_are_atomic_and_respect_policy_and_locks" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.ReservationExpiry_two_workers_expire_without_http_requests" storage="hv.integrationtests.dll" id="5816c3e2-8026-86a3-2be8-d578c031ddf5">
+      <Execution id="9d4d5425-caf2-45ab-bfd2-4348c44a39a3" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="ReservationExpiry_two_workers_expire_without_http_requests" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P25C_three_lighthouse_measurements" storage="hv.integrationtests.dll" id="f3e7fa1d-7f7c-ef44-06b1-21a04b5ccde6">
+      <Execution id="ffeea390-a6bc-4b6e-af33-03aab35207c7" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P25C_three_lighthouse_measurements" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.ReservationMigration_upgrades_T09_without_replacing_outbox" storage="hv.integrationtests.dll" id="69f8e08b-092e-93a0-8c9d-9166002582f0">
+      <Execution id="4dd13d27-2a12-4d31-9981-361b2d5d6bb7" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="ReservationMigration_upgrades_T09_without_replacing_outbox" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Reporting_and_audit_endpoints_restrict_roles_and_record_rate_and_denial" storage="hv.integrationtests.dll" id="d80f5ad6-3c3a-aead-3669-896e931c8101">
+      <Execution id="ef8789e5-b07f-4cc8-b010-ce9934814914" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Reporting_and_audit_endpoints_restrict_roles_and_record_rate_and_denial" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.RoomCatalog_migrates_and_publishes_real_shared_media" storage="hv.integrationtests.dll" id="cd90062d-8981-4776-16f0-5911c3ade972">
+      <Execution id="3b294d41-bdab-41cf-b11a-edfa83754fdc" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="RoomCatalog_migrates_and_publishes_real_shared_media" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Cleaning_migrates_from_T13_with_unassigned_task_preserved" storage="hv.integrationtests.dll" id="b4bd4b21-fc8a-3575-61b9-8bccbdcb52de">
+      <Execution id="ba9756f3-2eb5-4926-a402-7f4faa92d847" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Cleaning_migrates_from_T13_with_unassigned_task_preserved" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.OpenApiDocumentTests.Versioned_document_is_parseable_and_passes_openapi_validation" storage="hv.integrationtests.dll" id="b6f51512-6a34-71f4-2572-ff0ac8919c68">
+      <Execution id="0d53784e-3060-4a66-9158-3e227b224709" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.OpenApiDocumentTests" name="Versioned_document_is_parseable_and_passes_openapi_validation" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.PaymentLockPermissionTests.Runtime_can_lock_an_approved_payment_but_cannot_rewrite_it" storage="hv.integrationtests.dll" id="f144e2dd-e1e4-21e2-d7ce-7fc5c506f413">
+      <Execution id="f0f1a474-ed16-44cd-a184-8390a0e7a00c" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.PaymentLockPermissionTests" name="Runtime_can_lock_an_approved_payment_but_cannot_rewrite_it" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 1)" storage="hv.integrationtests.dll" id="f1b07d46-35b1-394b-3b38-c25557676d39">
+      <Execution id="4fa0c621-0433-49dc-a451-589b959d2fb8" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P25B_website_playwright_and_lighthouse_with_real_redis" storage="hv.integrationtests.dll" id="8a9eba2c-5a1e-0c87-189f-fb5d8c165232">
+      <Execution id="e7fcec05-9aa5-403f-b2b6-de75f690e687" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P25B_website_playwright_and_lighthouse_with_real_redis" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Normal_host_room_reservation_stay_cleaning_and_operational_block" storage="hv.integrationtests.dll" id="53cd1386-61e2-4e07-c9d6-d844afec0644">
+      <Execution id="4c001a97-45d6-4810-904f-5514eb9b23e8" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Normal_host_room_reservation_stay_cleaning_and_operational_block" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Https_token_is_accepted_by_second_instance_with_shared_encrypted_key_ring" storage="hv.integrationtests.dll" id="a254e5c0-628b-e285-f9a8-a302d2d082d0">
+      <Execution id="7a5dd8a5-bfa3-4aa0-a0b7-8c4193919846" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Https_token_is_accepted_by_second_instance_with_shared_encrypted_key_ring" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.RoomInventory_migrates_preserves_outbox_and_serves_versioned_admin_endpoints" storage="hv.integrationtests.dll" id="e150ff4c-0b45-bf83-1dfa-786a274b294f">
+      <Execution id="2cdc87f2-6336-4973-a037-a2b2ba05cbcf" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="RoomInventory_migrates_preserves_outbox_and_serves_versioned_admin_endpoints" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.OpenApiDocumentTests.Versioned_document_preserves_special_wire_contracts" storage="hv.integrationtests.dll" id="de8b84c9-2979-e5be-7893-616d940cbe94">
+      <Execution id="7a650d20-3c78-466a-a823-22f4646c91c2" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.OpenApiDocumentTests" name="Versioned_document_preserves_special_wire_contracts" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.PaymentMigration_upgrades_T10_and_preserves_existing_tables" storage="hv.integrationtests.dll" id="0a79b6f3-3376-8f45-9a17-6352f7fa3555">
+      <Execution id="0cbbe520-283e-4803-9665-c72947d3d0c4" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="PaymentMigration_upgrades_T10_and_preserves_existing_tables" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.CleaningTests.Cleaning_and_identity_share_real_tasks_and_transactional_locks" storage="hv.integrationtests.dll" id="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b">
+      <Execution id="3c082ece-701e-40c3-b1f0-4a5a16b36559" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.CleaningTests" name="Cleaning_and_identity_share_real_tasks_and_transactional_locks" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.SimulatedPaymentTests.Payments_are_atomic_idempotent_private_and_use_the_post_lock_clock" storage="hv.integrationtests.dll" id="32cb014a-7e16-fe2e-aba1-81e1ee6e5f34">
+      <Execution id="cf2cecde-f175-42a4-919b-88a0bd5317c1" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.SimulatedPaymentTests" name="Payments_are_atomic_idempotent_private_and_use_the_post_lock_clock" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Stays_migrate_from_T12_without_replacing_existing_tables" storage="hv.integrationtests.dll" id="c0d4d524-8780-aea0-bf86-bb258c20af8d">
+      <Execution id="e1accbb2-b25d-47bd-ba80-365110578890" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Stays_migrate_from_T12_without_replacing_existing_tables" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations" storage="hv.integrationtests.dll" id="5510e224-a492-5691-eaa9-6eed490fe58b">
+      <Execution id="ce2ce711-3c82-414a-bf2e-556f77cad50f" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P25B_ATX08_redis_stale_and_unavailable_never_authorizes_overlapping_reservations" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.ReversalMigration_preserves_T11_payment_table" storage="hv.integrationtests.dll" id="d67da8f1-bd64-49e2-ec19-a3a64c8e2402">
+      <Execution id="9a9a5b6d-2beb-472f-a316-15ee1ae90c8c" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="ReversalMigration_preserves_T11_payment_table" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.ReportingIntegrationTests.Historical_occupancy_and_simulated_cash_use_actual_postgres_facts" storage="hv.integrationtests.dll" id="b8aa9a1d-3f2b-5663-c760-62dbfdf3feac">
+      <Execution id="e65891e3-1460-436f-bd8b-584ee9e16195" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.ReportingIntegrationTests" name="Historical_occupancy_and_simulated_cash_use_actual_postgres_facts" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Operational_conflicts_serialize_on_the_shared_room_lock" storage="hv.integrationtests.dll" id="d9a3d692-8a6a-0cd5-d4d1-db423580a6df">
+      <Execution id="e5fbf3d3-eeb2-439e-aa72-9fa880a9cf0a" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Operational_conflicts_serialize_on_the_shared_room_lock" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.ReservationIntegrityTests.Database_prevents_overlaps_under_concurrent_connections" storage="hv.integrationtests.dll" id="fbf2aed3-f03a-b14a-5f60-e090264f54e9">
+      <Execution id="ab890cfd-4175-40de-97d5-d264fbc095a1" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.ReservationIntegrityTests" name="Database_prevents_overlaps_under_concurrent_connections" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.T25_public_website_uses_versioned_redis_and_falls_back_to_postgres" storage="hv.integrationtests.dll" id="ad3ea243-5e5b-d780-1013-fb22dd5a8048">
+      <Execution id="8be0f820-30ee-4c95-98ec-f80ec2ea1760" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="T25_public_website_uses_versioned_redis_and_falls_back_to_postgres" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.PostgresRedisSpikeTests.Real_services_enforce_constraints_and_shared_rollback" storage="hv.integrationtests.dll" id="886ea5ae-26a5-319d-b794-5434710c0c44">
+      <Execution id="b12d8d03-ea92-4297-8279-3e2bda825c0f" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.PostgresRedisSpikeTests" name="Real_services_enforce_constraints_and_shared_rollback" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Notifications_worker_and_https_inbox_enforce_ownership_and_csrf" storage="hv.integrationtests.dll" id="605cdd5b-117a-9969-f460-855e9c38cb09">
+      <Execution id="3dec1abb-8acb-4fbb-81f6-d632f4c2338f" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Notifications_worker_and_https_inbox_enforce_ownership_and_csrf" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.StayTests.Check_in_and_checkout_are_atomic_and_preserve_the_price" storage="hv.integrationtests.dll" id="ca679476-b028-a866-ff5e-ac7cbe503e63">
+      <Execution id="778229ef-27b2-4c02-9470-f182320257a0" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.StayTests" name="Check_in_and_checkout_are_atomic_and_preserve_the_price" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.NotificationsIntegrationTests.Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" storage="hv.integrationtests.dll" id="1eb4a19b-806a-8330-42fd-a2e32a99dc26">
+      <Execution id="6189760b-bba4-455a-b0b7-1073b519d241" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.NotificationsIntegrationTests" name="Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.OutboxIntegrationTests.Transaction_leases_retries_deduplication_and_versions_survive_failures" storage="hv.integrationtests.dll" id="73c2c51a-4188-fc0e-d591-1187eab590ae">
+      <Execution id="2e58b51c-a2a7-4302-bfec-f6d26d66656d" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.OutboxIntegrationTests" name="Transaction_leases_retries_deduplication_and_versions_survive_failures" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Notifications_migrates_previous_release_without_losing_outbox" storage="hv.integrationtests.dll" id="24c3e31d-c3bf-85af-ca78-6aa8474fc575">
+      <Execution id="bf1f577e-87e2-408f-b1c5-97a7fa112866" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Notifications_migrates_previous_release_without_losing_outbox" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.OperationsBoardBatchTests.Board_uses_a_fixed_number_of_queries_for_one_or_many_rooms" storage="hv.integrationtests.dll" id="7eabb461-50a1-036c-e1b3-b99c9604af4a">
+      <Execution id="a331dcc4-b2f9-4a9d-a15e-23e26b780ab1" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.OperationsBoardBatchTests" name="Board_uses_a_fixed_number_of_queries_for_one_or_many_rooms" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.WebsiteContent_migrations_publication_consent_and_shared_media" storage="hv.integrationtests.dll" id="eddb09ab-c072-8b00-7116-d91fee40960d">
+      <Execution id="79ac8247-4dad-463d-bf24-1761edd2a140" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="WebsiteContent_migrations_publication_consent_and_shared_media" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.IdentityMigrationTests.Empty_database_migrates_identity_before_reporting_without_fake_tables" storage="hv.integrationtests.dll" id="7988a163-1e2c-19df-45a8-77f56723f651">
+      <Execution id="bd73836a-4760-45b2-aea6-e77017285a40" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.IdentityMigrationTests" name="Empty_database_migrates_identity_before_reporting_without_fake_tables" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.Operational_migrations_upgrade_T14_without_replacing_tasks" storage="hv.integrationtests.dll" id="b7a1b778-b514-1144-ed4d-72f744991b3c">
+      <Execution id="554caf03-1c60-435e-afb6-02df5d3697c3" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="Operational_migrations_upgrade_T14_without_replacing_tasks" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ee2ba13c-b4f6-1b79-8bcc-c96d8cf81add" executionId="92ce10de-92c7-4287-a8a6-302e2e31e450" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="886ea5ae-26a5-319d-b794-5434710c0c44" executionId="b12d8d03-ea92-4297-8279-3e2bda825c0f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7eabb461-50a1-036c-e1b3-b99c9604af4a" executionId="a331dcc4-b2f9-4a9d-a15e-23e26b780ab1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eddb09ab-c072-8b00-7116-d91fee40960d" executionId="79ac8247-4dad-463d-bf24-1761edd2a140" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fd404742-ae69-88a8-08f8-0c8e60100d1b" executionId="8ac63815-503f-40ad-b0f7-c5c9a88ab819" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="73c2c51a-4188-fc0e-d591-1187eab590ae" executionId="2e58b51c-a2a7-4302-bfec-f6d26d66656d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f144e2dd-e1e4-21e2-d7ce-7fc5c506f413" executionId="f0f1a474-ed16-44cd-a184-8390a0e7a00c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a254e5c0-628b-e285-f9a8-a302d2d082d0" executionId="7a5dd8a5-bfa3-4aa0-a0b7-8c4193919846" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca679476-b028-a866-ff5e-ac7cbe503e63" executionId="778229ef-27b2-4c02-9470-f182320257a0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d67da8f1-bd64-49e2-ec19-a3a64c8e2402" executionId="9a9a5b6d-2beb-472f-a316-15ee1ae90c8c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b8aa9a1d-3f2b-5663-c760-62dbfdf3feac" executionId="e65891e3-1460-436f-bd8b-584ee9e16195" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0a79b6f3-3376-8f45-9a17-6352f7fa3555" executionId="0cbbe520-283e-4803-9665-c72947d3d0c4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="806f352c-e639-51b3-0ae7-62501cb63a5c" executionId="72ade26a-ed18-455a-8f23-2c7e7adc83d6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f3e7fa1d-7f7c-ef44-06b1-21a04b5ccde6" executionId="ffeea390-a6bc-4b6e-af33-03aab35207c7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cd90062d-8981-4776-16f0-5911c3ade972" executionId="3b294d41-bdab-41cf-b11a-edfa83754fdc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d9a3d692-8a6a-0cd5-d4d1-db423580a6df" executionId="e5fbf3d3-eeb2-439e-aa72-9fa880a9cf0a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="593ceafd-5982-374d-521c-4633226b9311" executionId="7a8daef5-ccad-48ae-b6d7-3b8a7abaf1a6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d1c0387f-5999-9d46-1ae6-a53e44b0e936" executionId="3a4a5b14-f5b5-4f5d-954d-f8b59fc5fa8d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b4bd4b21-fc8a-3575-61b9-8bccbdcb52de" executionId="ba9756f3-2eb5-4926-a402-7f4faa92d847" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5816c3e2-8026-86a3-2be8-d578c031ddf5" executionId="9d4d5425-caf2-45ab-bfd2-4348c44a39a3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d4ae9043-1ba9-81bb-ff94-cf1c6d52b13d" executionId="a0220863-1af0-4cb4-aebf-a9a0be0778f2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="53cd1386-61e2-4e07-c9d6-d844afec0644" executionId="4c001a97-45d6-4810-904f-5514eb9b23e8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b6f51512-6a34-71f4-2572-ff0ac8919c68" executionId="0d53784e-3060-4a66-9158-3e227b224709" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f1b07d46-35b1-394b-3b38-c25557676d39" executionId="4fa0c621-0433-49dc-a451-589b959d2fb8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="637544df-62de-4c40-6334-caa70db26d73" executionId="9120af1e-740d-4734-82ae-8aad5ed0e41d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8a9eba2c-5a1e-0c87-189f-fb5d8c165232" executionId="e7fcec05-9aa5-403f-b2b6-de75f690e687" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c0d4d524-8780-aea0-bf86-bb258c20af8d" executionId="e1accbb2-b25d-47bd-ba80-365110578890" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1eb4a19b-806a-8330-42fd-a2e32a99dc26" executionId="6189760b-bba4-455a-b0b7-1073b519d241" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="72d93b78-516d-d71c-b68a-4afd49b15adf" executionId="213eb9b6-9ebc-4942-96b3-dc00a1f0bd23" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9c565ae5-8965-ca35-fc50-fac8f087cbcb" executionId="2715fafb-92d7-40a2-9faa-2c47c27b654a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="32cb014a-7e16-fe2e-aba1-81e1ee6e5f34" executionId="cf2cecde-f175-42a4-919b-88a0bd5317c1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e150ff4c-0b45-bf83-1dfa-786a274b294f" executionId="2cdc87f2-6336-4973-a037-a2b2ba05cbcf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c9ed3bd9-a8c0-407d-f14e-32684993c9e5" executionId="168f8bdb-58a3-4c2a-b875-f273206715b0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ad3ea243-5e5b-d780-1013-fb22dd5a8048" executionId="8be0f820-30ee-4c95-98ec-f80ec2ea1760" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2316c8d2-fa70-cffa-eeca-1b75333ccea9" executionId="d1d3a580-824e-4b54-858e-a50c37bd19a6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="605cdd5b-117a-9969-f460-855e9c38cb09" executionId="3dec1abb-8acb-4fbb-81f6-d632f4c2338f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b" executionId="3c082ece-701e-40c3-b1f0-4a5a16b36559" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fbf2aed3-f03a-b14a-5f60-e090264f54e9" executionId="ab890cfd-4175-40de-97d5-d264fbc095a1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7988a163-1e2c-19df-45a8-77f56723f651" executionId="bd73836a-4760-45b2-aea6-e77017285a40" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69f8e08b-092e-93a0-8c9d-9166002582f0" executionId="4dd13d27-2a12-4d31-9981-361b2d5d6bb7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="de8b84c9-2979-e5be-7893-616d940cbe94" executionId="7a650d20-3c78-466a-a823-22f4646c91c2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b7a1b778-b514-1144-ed4d-72f744991b3c" executionId="554caf03-1c60-435e-afb6-02df5d3697c3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5510e224-a492-5691-eaa9-6eed490fe58b" executionId="ce2ce711-3c82-414a-bf2e-556f77cad50f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="24c3e31d-c3bf-85af-ca78-6aa8474fc575" executionId="bf1f577e-87e2-408f-b1c5-97a7fa112866" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="db94024c-7def-65f1-d2ab-450705779a8a" executionId="fafdc565-43f3-42fe-b1cd-6d0f0363c425" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d80f5ad6-3c3a-aead-3669-896e931c8101" executionId="ef8789e5-b07f-4cc8-b010-ce9934814914" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados sin formato de lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos los resultados cargados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="46" executed="46" passed="46" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>
+      </StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

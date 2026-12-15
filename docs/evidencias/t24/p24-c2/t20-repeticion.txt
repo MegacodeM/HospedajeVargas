@@ -1,0 +1,24 @@
+
+Running 5 tests using 1 worker
+
+(node:28088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\customer.spec.ts:66:1 › cliente reserva, paga, consulta aviso y cancela con reversión simulada (13.9s)
+  ok 2 tests\e2e\customer.spec.ts:176:1 › pago rechazado y recuperación idempotente después de perder la respuesta (6.6s)
+  ok 3 tests\e2e\customer.spec.ts:344:1 › cambio de tarifa exige nueva cotización y aceptación (7.5s)
+  ok 4 tests\e2e\customer.spec.ts:404:1 › el visitante vuelve a la selección no sensible tras registrarse (3.0s)
+  ok 5 tests\e2e\customer.spec.ts:495:1 › cambio de política con igual importe exige aceptación nueva (5.0s)
+
+  5 passed (38.2s)
+
+Running 1 test using 1 worker
+
+(node:16592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\offline.spec.ts:5:1 › muestra un error recuperable y conserva el diseño sin backend (3.5s)
+
+  1 passed (5.0s)

@@ -1,0 +1,77 @@
+
+Running 13 tests using 1 worker
+
+  x   1 tests\e2e\customer.spec.ts:66:1 › cliente reserva, paga, consulta aviso y cancela con reversión simulada (52.6s)
+  x   2 tests\e2e\customer.spec.ts:168:1 › pago rechazado y recuperación idempotente después de perder la respuesta (1.0m)
+  ok  3 tests\e2e\customer.spec.ts:242:1 › acceso propio, sesión y presentación adaptable (32.6s)
+  ok  4 tests\e2e\customer.spec.ts:272:1 › expiración persistente y sesión revocada (8.9s)
+  ok  5 tests\e2e\customer.spec.ts:311:1 › conflicto de disponibilidad y reserva ajena (13.8s)
+  ok  6 tests\e2e\customer.spec.ts:336:1 › cambio de tarifa exige nueva cotización y aceptación (7.2s)
+  ok  7 tests\e2e\customer.spec.ts:386:1 › el visitante vuelve a la selección no sensible tras registrarse (2.5s)
+  ok  8 tests\e2e\customer.spec.ts:418:1 › reserva incierta se consulta y recupera con la misma clave (10.3s)
+  ok  9 tests\e2e\customer.spec.ts:465:1 › cambio de política con igual importe exige aceptación nueva (7.7s)
+  ok 10 tests\e2e\customer.spec.ts:519:1 › recarga con resultado incierto bloquea una nueva intención (5.3s)
+  ok 11 tests\e2e\public.spec.ts:6:1 › portal y catálogo reales, detalle, errores y diseño responsive (3.4s)
+  ok 12 tests\e2e\public.spec.ts:57:1 › registro, acceso, persistencia, protección y cierre de sesión con backend real (6.1s)
+  ok 13 tests\e2e\public.spec.ts:125:1 › muestra el bloqueo temporal sin revelar datos de la cuenta (3.7s)
+
+
+  1) tests\e2e\customer.spec.ts:66:1 › cliente reserva, paga, consulta aviso y cancela con reversión simulada 
+
+    [31mTest timeout of 40000ms exceeded.[39m
+
+    Error: locator.fill: Test timeout of 40000ms exceeded.
+    Call log:
+    [2m  - waiting for getByLabel('Nombre completo')[22m
+
+
+       9 | async function register(page: Page) {
+      10 |   const email = `${randomUUID()}@example.test`; const password = `Hv-${randomUUID()}-Aa9!`
+    > 11 |   await page.goto('/registro'); await page.getByLabel('Nombre completo').fill('Cliente sintético'); await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password)
+         |                                                                          ^
+      12 |   await page.getByRole('button', { name: 'Crear cuenta' }).click(); await expect(page.getByText('Tu cuenta fue creada.')).toBeVisible(); await page.getByRole('link', { name: 'Iniciar sesión' }).last().click()
+      13 |   await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+      14 |   await expect(page.getByText('Cliente sintético')).toBeVisible()
+        at register (D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\e2e\customer.spec.ts:11:74)
+        at D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\e2e\customer.spec.ts:26:47
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\customer-cliente-reserva-p-1e30b-cela-con-reversión-simulada\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\customer-cliente-reserva-p-1e30b-cela-con-reversión-simulada\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\e2e\customer.spec.ts:168:1 › pago rechazado y recuperación idempotente después de perder la respuesta 
+
+    [31mTest timeout of 40000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 40000ms exceeded.
+    Call log:
+    [2m  - navigating to "https://127.0.0.1:49741/registro", waiting until "load"[22m
+
+
+       9 | async function register(page: Page) {
+      10 |   const email = `${randomUUID()}@example.test`; const password = `Hv-${randomUUID()}-Aa9!`
+    > 11 |   await page.goto('/registro'); await page.getByLabel('Nombre completo').fill('Cliente sintético'); await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password)
+         |              ^
+      12 |   await page.getByRole('button', { name: 'Crear cuenta' }).click(); await expect(page.getByText('Tu cuenta fue creada.')).toBeVisible(); await page.getByRole('link', { name: 'Iniciar sesión' }).last().click()
+      13 |   await page.getByLabel('Correo electrónico').fill(email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+      14 |   await expect(page.getByText('Cliente sintético')).toBeVisible()
+        at register (D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\e2e\customer.spec.ts:11:14)
+        at D:\PROYECTO_ARQUITECTURA\HospedajeVargas\frontend\tests\e2e\customer.spec.ts:56:9
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\customer-pago-rechazado-y--4d1f4-pués-de-perder-la-respuesta\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\customer-pago-rechazado-y--4d1f4-pués-de-perder-la-respuesta\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\e2e\customer.spec.ts:66:1 › cliente reserva, paga, consulta aviso y cancela con reversión simulada 
+    tests\e2e\customer.spec.ts:168:1 › pago rechazado y recuperación idempotente después de perder la respuesta 
+  11 passed (4.2m)
+Estado de procesos: backend=False, frontend=False.

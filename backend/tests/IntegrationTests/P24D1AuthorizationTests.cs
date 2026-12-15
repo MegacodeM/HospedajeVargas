@@ -4,12 +4,13 @@ using System.Text.Json;
 using Npgsql;
 using SkiaSharp;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Hv.IntegrationTests;
 
-public sealed partial class HttpsCsrfTests
+public sealed partial class HttpsCsrfTests(ITestOutputHelper testOutput)
 {
-    private static async Task VerifyP24D1(NpgsqlConnection db, SecurityActor anonymous, SecurityActor admin,
+    private async Task VerifyP24D1(NpgsqlConnection db, SecurityActor anonymous, SecurityActor admin,
         SecurityActor reception, SecurityActor cleaner, SecurityActor customer, SecurityActor foreignCustomer,
         SecurityActor foreignCleaner, string media, int variant)
     {
@@ -71,6 +72,11 @@ public sealed partial class HttpsCsrfTests
             if (token != null) request.Headers.Add("X-CSRF-TOKEN", token);
             if (keyed) request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("D"));
             using var response = await actor.Client.SendAsync(request);
+            if (ep == 40 && ReferenceEquals(actor, staff) && token == staff.Token)
+            {
+                var observedAt = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "America/Lima");
+                testOutput.WriteLine($"EP-40 variant={variant} role={actor.Role} lima={observedAt:O} expected={expected} http={(int)response.StatusCode}");
+            }
             Assert.True(expected == (int)response.StatusCode, $"EP-{ep} {actor.Role}: expected {expected}, got {(int)response.StatusCode}");
             var json = await response.Content.ReadAsStringAsync();
             if (expected >= 400)
@@ -191,7 +197,19 @@ public sealed partial class HttpsCsrfTests
         await Call(49, customer, post, $"reservations/{current}/payments", new { scenario = "STANDARD_DEMO" }, customer.Token, 201, true);
         var afterOpening = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "America/Lima").Hour >= 14;
         await Mutate(40, post, $"operations/reservations/{current}/check-in", new { identityVerified = true }, staff, S, afterOpening ? 200 : 409);
-        if (!afterOpening)
+        if (afterOpening)
+        {
+            var staffId = await ActorId(staff);
+            var openStays = await Sql($"""
+                SELECT count(*) FROM reservations.stays s
+                JOIN reservations.reservations r ON r.id=s.reservation_id
+                WHERE r.id='{current}' AND r.status='CHECK_IN' AND s.checked_in_by='{staffId}'
+                    AND s.checked_out_at IS NULL
+                """);
+            Assert.Equal(1L, (long)openStays!);
+            testOutput.WriteLine($"EP-40 role={staff.Role} reservation=CHECK_IN openStaysForActor=1");
+        }
+        else
         {
             // Prepare an occupied room for the independent checkout and housekeeping cases.
             var operatorId = await ActorId(staff);

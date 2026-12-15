@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ok 1 tests\e2e\t22.spec.ts:83:1 › recepción: disponibilidad, reserva, pago, ingreso, salida y limpieza (40.0s)
+  ok 2 tests\e2e\t22.spec.ts:222:1 › reserva telefónica, reversión, incidencias y permisos (21.6s)
+  ok 3 tests\e2e\t22.spec.ts:327:1 › reasignación, tarea iniciada y acceso operativo de ADMIN (22.5s)
+  ok 4 tests\e2e\t22.spec.ts:434:1 › recupera reserva tras respuesta perdida sin duplicados (8.5s)
+  ok 5 tests\e2e\t22.spec.ts:503:1 › no-show, ingreso bloqueado y excepción exclusiva ADMIN (13.9s)
+
+  5 passed (1.8m)

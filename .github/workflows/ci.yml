@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Restore locked dependencies
+        run: dotnet restore HospedajeVargas.sln --locked-mode
+      - name: Build
+        run: dotnet build HospedajeVargas.sln --no-restore --configuration Release
+      - name: Unit tests
+        run: dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=unit.trx' --results-directory ../test-results
+      - name: Architecture tests
+        run: dotnet test tests/ArchitectureTests/Hv.ArchitectureTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=architecture.trx' --results-directory ../test-results
+      - name: Integration tests
+        run: dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=integration.trx' --results-directory ../test-results
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: test-results/*.trx
+          if-no-files-found: warn
+          retention-days: 7
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Discover Playwright tests
+        run: npx --no-install playwright test --list
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - run: node docs/api/comparar-rutas.cjs
+      - run: node docs/api/verificar-completitud.cjs
+      - run: node docs/api/verificar-identity.cjs
+  secret-patterns:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check selected credential patterns
+        shell: bash
+        run: |
+          set +e
+          git grep -I -q -E -e '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' -e 'ghp_[A-Za-z0-9]{36}' -e 'AKIA[0-9A-Z]{16}'
+          result=$?
+          set -e
+          if [ "$result" -eq 0 ]; then
+            echo "A selected credential pattern was detected."
+            exit 1
+          fi
+          if [ "$result" -ne 1 ]; then
+            echo "Credential pattern scan could not complete."
+            exit "$result"
+          fi

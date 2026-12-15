@@ -2,6 +2,31 @@
 
 Fuente original: [imagen de la rúbrica](docs/sdd/rubrica-docente.png) proporcionada en la conversación. La columna puntaje no contiene ponderaciones. No inventar peso, nota ni porcentaje de cumplimiento. **Estado de partida:** documentación redactada; 0 criterios certificados mediante implementación. El checklist diferencia diseño de evidencia; no marcar `[x]` hasta revisar el resultado real de cada criterio con docente.
 
+## Matriz de seguimiento técnico · auditoría del 15/12/2026 y verificación manual posterior
+
+Los estados corresponden a las evidencias disponibles. La lista de cierre docente al final conserva las casillas de aceptación académica. P0 abarca 38 RF. RF-006 y RF-040 siguen diferidos.
+
+| N.º | Criterio docente | Estado y evidencia | Pendiente para entrega |
+|---:|---|---|---|
+| 1 | Problema y requerimientos | PARCIAL. [Caso y supuestos](docs/01-analisis-del-problema.md), 40 RF, 15 RNF y 20 RN. | Validar el alcance académico y la trazabilidad con el responsable y el docente. |
+| 2 | Análisis y diseño | PARCIAL. [UML y BPMN](docs/diagramas) y [modelo relacional](docs/base-de-datos). | Revisar modelos renderizados contra flujos implementados y esquema migrado. |
+| 3 | Arquitectura de bajo y alto nivel | PARCIAL. Siete módulos, 14 proyectos de módulo y 10/10 pruebas de arquitectura. [LLD](docs/08-arquitectura-LLD.md). | Resolver el acceso SQL del [coordinador](backend/src/HospedajeVargas.Api/Orchestration/StayCoordinator.cs) a la idempotencia de Identity frente al límite de fachadas. Revisar ADR y cotejo semántico. |
+| 4 | Desarrollo basado en SDD | PARCIAL. [Siete paquetes de especificación](specs), commits y evidencias por incremento. | Reconciliar estados históricos con pruebas y commits. Confirmar la metodología con el docente. |
+| 5 | Unitarias e integración | VERIFICADA en la campaña local documentada. 64 unitarias, 33 integraciones tras tres repeticiones y 93,83 % de líneas del dominio crítico seleccionado. [Resultados](docs/evidencias/t24/p24-c2/informe.md). [EP-40](docs/evidencias/t24/ep40/informe.md) dio 200 en 3/3 variantes y [notificaciones](docs/evidencias/t24/replicas-local/informe.md) pasó 1/1. | Completar la autorización por Nginx y dos réplicas. Reproducir sobre el SHA candidato en CI. |
+| 6 | E2E | VERIFICADA en el alcance funcional local acumulado. [Seis recorridos](docs/evidencias/t24/p24-c2/matriz-e2e-y-at.md) y [variante Redis de E2E-05](docs/evidencias/t25/p25-b/informe.md). | Ejecutar los seis sobre la misma versión candidata y conservar trazas. |
+| 7 | Interfaz y experiencia de usuario | PARCIAL. SPA para cinco actores y [comprobaciones automáticas de accesibilidad](docs/evidencias/t24/p24-c2/matriz-rnf.md). | Revisión humana por rol a 360/768/1440, teclado, foco, contraste y zoom. |
+| 8 | Escalabilidad frontend y backend | PARCIAL. Dos réplicas ejercitadas. [LCP móvil comparable de 5,789 s](docs/evidencias/t25/p25-c/informe.md). | Alcanzar mediana ≤2,5 s, verificar expiración distribuida y comparar p95/RPS con una y dos réplicas. |
+| 9 | Escalabilidad de BD | PARCIAL. PostgreSQL con migraciones, rangos, exclusión y [pruebas de concurrencia](docs/evidencias/t26/p26-d/informe.md). | Fixture PERF, planes Q1–Q3 antes/después y presupuesto de conexiones en T28. |
+| 10 | Dominio o subdominio, DNS y CDN | PARCIAL. El titular verificó entrada a la aplicación, HIT en un estático y DYNAMIC/no-store en catálogo y sesión. [Evidencia T29 por procedencia](docs/evidencias/t29/verificacion-manual.md). | Denegación efectiva de Access e inspección de túnel, origen y red. Asociar evidencias a la versión de entrega. |
+| 11 | Implementación de caché | VERIFICADA para las tres superficies públicas P0 en local. [Hit/miss, TTL, invalidación, fallback y muestra comparativa](docs/evidencias/t25/p25-a/informe.md). | Medir las variantes con y sin Redis bajo la carga controlada de T28. |
+| 12 | CI/CD | PARCIAL. [Workflows locales preparados](docs/evidencias/t27/preparacion.md), pendientes de ejecución remota. CD está deliberadamente bloqueado. | E2E en CI, CI verde, bloqueo ante fallo y CD por SHA con rollback comprobado. |
+| 13 | Carga k6 | PENDIENTE. [T28](docs/sdd/02-tareas-maestras.md) define las cuatro variantes y los umbrales. | Scripts, dataset, ejecución aislada y métricas crudas A/B/C/D. |
+| 14 | Código fuente y BD en GitHub | PARCIAL. Remoto privado conectado; Gitleaks sin hallazgos en 36 commits y 1.136 candidatos. Índice con evidencias seleccionadas y enlaces verificados. [Revisión y límites](docs/evidencias/t27/revision-publicacion.md). | Autorizar commit y publicación; comprobar clon limpio, migración y seed sintético. |
+| 15 | Informe final | PENDIENTE. Hay anexos de pruebas y operación. | T30 debe integrar resultados, fallos, limitaciones y referencias por criterio. |
+| 16 | Presentación y dominio del tema | PARCIAL. Demo privada y [recorrido operativo](docs/evidencias/t24/flujo-limpieza/recorrido-manual.md) disponibles. | Ensayo del estudiante con los cinco actores y sustentación de decisiones y resultados. |
+
+## Línea de base histórica
+
 | N.º | Criterio (rúbrica) | Diseño ya disponible | Evidencia requerida para marcar completo | Tarea/estado inicial |
 |---:|---|---|---|---|
 | 1 | Identificación del problema y requerimientos | F01–03, 40 RF/15 RNF/20 RN, fuentes | aprobación de caso/alcance y trazabilidad, distinguir evidencia regional e hipótesis local, entrevistas si real | T00/T30 · redactado, validación pendiente |

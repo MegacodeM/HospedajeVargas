@@ -1,0 +1,31 @@
+{
+  "resoluciones": 8,
+  "kpis": [
+    "1",
+    "1",
+    "0",
+    "1"
+  ],
+  "axe": [
+    {
+      "view": "Dashboard",
+      "width": 1600,
+      "violations": 0
+    },
+    {
+      "view": "Dashboard",
+      "width": 768,
+      "violations": 0
+    },
+    {
+      "view": "Dashboard",
+      "width": 360,
+      "violations": 0
+    },
+    {
+      "view": "Menú",
+      "width": 360,
+      "violations": 0
+    }
+  ]
+}

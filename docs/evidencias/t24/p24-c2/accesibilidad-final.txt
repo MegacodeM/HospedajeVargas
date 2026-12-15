@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+(node:21040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\t24-accessibility.spec.ts:17:1 › axe: portal y paneles de los cuatro roles (31.1s)
+
+  1 passed (32.9s)

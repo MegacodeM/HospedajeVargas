@@ -1,0 +1,32 @@
+name: CD preparation
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full commit SHA with successful CI
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate-release:
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Validate commit and CI
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPOSITORY/commits/$RELEASE_SHA" --jq .sha | grep -Fx "$RELEASE_SHA"
+          gh api "repos/$REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$RELEASE_SHA&status=success&per_page=100" --jq '.workflow_runs | length' | grep -E '^[1-9][0-9]*$'
+      - name: Require verified deployment adapter
+        run: |
+          echo "Deployment adapter, backup, migration, smoke and rollback are not configured."
+          exit 1

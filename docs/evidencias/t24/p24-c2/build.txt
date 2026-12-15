@@ -1,0 +1,25 @@
+  Hv.BuildingBlocks -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\BuildingBlocks\bin\Debug\net10.0\Hv.BuildingBlocks.dll
+  Hv.Billing.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Billing\Contracts\bin\Debug\net10.0\Hv.Billing.Contracts.dll
+  Hv.Website.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Website\Contracts\bin\Debug\net10.0\Hv.Website.Contracts.dll
+  Hv.Notifications.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Notifications\Contracts\bin\Debug\net10.0\Hv.Notifications.Contracts.dll
+  Hv.Identity.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Identity\Contracts\bin\Debug\net10.0\Hv.Identity.Contracts.dll
+  Hv.Rooms.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Rooms\Contracts\bin\Debug\net10.0\Hv.Rooms.Contracts.dll
+  Hv.Reservations.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reservations\Contracts\bin\Debug\net10.0\Hv.Reservations.Contracts.dll
+  Hv.Reporting.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reporting\Contracts\bin\Debug\net10.0\Hv.Reporting.Contracts.dll
+  Hv.Website -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Website\Implementation\bin\Debug\net10.0\Hv.Website.dll
+  Hv.Rooms -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Rooms\Implementation\bin\Debug\net10.0\Hv.Rooms.dll
+  Hv.Reporting -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reporting\Implementation\bin\Debug\net10.0\Hv.Reporting.dll
+  Hv.Reservations -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reservations\Implementation\bin\Debug\net10.0\Hv.Reservations.dll
+  Hv.Notifications -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Notifications\Implementation\bin\Debug\net10.0\Hv.Notifications.dll
+  Hv.Billing -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Billing\Implementation\bin\Debug\net10.0\Hv.Billing.dll
+  Hv.Identity -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Identity\Implementation\bin\Debug\net10.0\Hv.Identity.dll
+  HospedajeVargas.Api -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\HospedajeVargas.Api\bin\Debug\net10.0\HospedajeVargas.Api.dll
+  Hv.ArchitectureTests -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\ArchitectureTests\bin\Debug\net10.0\Hv.ArchitectureTests.dll
+  Hv.UnitTests -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\UnitTests\bin\Debug\net10.0\Hv.UnitTests.dll
+  Hv.IntegrationTests -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:32.04

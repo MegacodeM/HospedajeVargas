@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ok  1 tests\e2e\admin.spec.ts:20:1 › administrador consulta tablero, reportes, usuarios, inventario, tarifas y contenido real (52.3s)
+  ok  2 tests\e2e\admin.spec.ts:259:1 › roles no administrativos no acceden al panel ni a reportes (21.1s)
+  ok  3 tests\e2e\admin.spec.ts:336:1 › conflicto de versión, navegación y fallo recuperable (7.2s)
+  ok  4 tests\e2e\t21-validation.spec.ts:49:1 › AT-RF-004: cambio de rol y estado de cuenta (7.4s)
+  ok  5 tests\e2e\t21-validation.spec.ts:103:1 › AT-RF-007/008: edición y restricciones por reserva confirmada (9.4s)
+  ok  6 tests\e2e\t21-validation.spec.ts:175:1 › AT-RF-015: dos incidencias, mantenimiento y recuperación idempotente (9.2s)
+  ok  7 tests\e2e\t21-validation.spec.ts:268:1 › AT-RF-032/033: ocupación histórica, N/D y reversiones por fecha propia (8.8s)
+  ok  8 tests\e2e\t21-validation.spec.ts:322:1 › resultado incierto mantiene bloqueo tras sesión revocada y recarga (11.8s)
+  ok  9 tests\e2e\t24-accessibility.spec.ts:17:1 › axe: portal y paneles de los cuatro roles (33.7s)
+  ok 10 tests\e2e\t24a-board-accessibility.spec.ts:4:1 › tablero ADMIN móvil conserva tabla legible y desplazamiento local por teclado (5.1s)
+
+  10 passed (2.9m)

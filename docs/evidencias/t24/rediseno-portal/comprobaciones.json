@@ -1,0 +1,110 @@
+[
+  {
+    "view": "portal",
+    "width": 1648,
+    "height": 928,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "portal",
+    "width": 360,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "portal",
+    "width": 390,
+    "height": 844,
+    "overflow": 0
+  },
+  {
+    "view": "portal",
+    "width": 768,
+    "height": 928,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "portal",
+    "width": 1024,
+    "height": 928,
+    "overflow": 0
+  },
+  {
+    "view": "portal",
+    "width": 1440,
+    "height": 928,
+    "overflow": 0
+  },
+  {
+    "view": "portal",
+    "width": 1920,
+    "height": 928,
+    "overflow": 0
+  },
+  {
+    "view": "disponibilidad",
+    "width": 768,
+    "height": 928,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "cotizacion",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "acceso",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "cuenta",
+    "width": 1648,
+    "height": 928,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "mis-reservas",
+    "width": 1648,
+    "height": 928,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "mis-reservas",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "detalle",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "constancia",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  },
+  {
+    "view": "notificaciones",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "violations": []
+  }
+]

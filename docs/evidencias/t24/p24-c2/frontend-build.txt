@@ -1,0 +1,44 @@
+
+> hospedaje-vargas-frontend@0.0.1 build
+> tsc -b && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 101 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      0.36 kB │ gzip:  0.26 kB
+dist/assets/inter-latin-400-normal-C38fXH4l.woff2   23.66 kB
+dist/assets/inter-latin-500-normal-Cerq10X2.woff2   24.27 kB
+dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2   24.36 kB
+dist/assets/inter-latin-600-normal-LgqL8muc.woff2   24.45 kB
+dist/assets/inter-latin-400-normal-CyCys3Eg.woff    30.70 kB
+dist/assets/inter-latin-600-normal-CiBQ2DWP.woff    31.26 kB
+dist/assets/inter-latin-500-normal-BL9OpVg8.woff    31.28 kB
+dist/assets/inter-latin-700-normal-BLAVimhd.woff    31.32 kB
+dist/assets/Housekeeping-B5izNMX0.css                4.31 kB │ gzip:  1.47 kB
+dist/assets/Admin-CJO6rw45.css                       5.44 kB │ gzip:  1.79 kB
+dist/assets/index-CDrzYtk-.css                      51.72 kB │ gzip: 12.16 kB
+dist/assets/intent-BZOX0Jii.js                       0.26 kB │ gzip:  0.16 kB
+dist/assets/CustomerHeading-CznO8YgY.js              0.42 kB │ gzip:  0.26 kB
+dist/assets/Notifications-CJkb5daV.js                0.42 kB │ gzip:  0.30 kB
+dist/assets/selection-C_d8ylF0.js                    0.57 kB │ gzip:  0.36 kB
+dist/assets/Policy-CLpdnrTz.js                       0.91 kB │ gzip:  0.49 kB
+dist/assets/RoomCard-z9Fa5kFo.js                     1.20 kB │ gzip:  0.55 kB
+dist/assets/Receipt-DOd_u9AL.js                      1.56 kB │ gzip:  0.73 kB
+dist/assets/StaySearch-CFtGDtFJ.js                   1.62 kB │ gzip:  0.80 kB
+dist/assets/NotificationList-Bd8x6RUU.js             1.75 kB │ gzip:  0.85 kB
+dist/assets/Catalog-BQ-GqdjJ.js                      1.79 kB │ gzip:  0.83 kB
+dist/assets/Reservations-B4qbC0zz.js                 1.89 kB │ gzip:  0.92 kB
+dist/assets/RoomDetail-CUKM5BW3.js                   2.12 kB │ gzip:  0.97 kB
+dist/assets/Availability-Bn9TYSIK.js                 2.90 kB │ gzip:  1.30 kB
+dist/assets/Auth-B6XIdiwt.js                         3.36 kB │ gzip:  1.44 kB
+dist/assets/Home-Dsusoems.js                         4.31 kB │ gzip:  1.51 kB
+dist/assets/Booking-Db19fIux.js                      7.01 kB │ gzip:  2.75 kB
+dist/assets/ReservationDetail-C2hD_ZuO.js            7.34 kB │ gzip:  2.75 kB
+dist/assets/Reports-BiVxHZZd.js                     10.33 kB │ gzip:  3.49 kB
+dist/assets/Housekeeping-BZLQ1Ajf.js                14.47 kB │ gzip:  4.83 kB
+dist/assets/Reception-DU-xRX9o.js                   33.47 kB │ gzip:  9.12 kB
+dist/assets/Admin-BZzqAzgQ.js                       35.95 kB │ gzip:  9.10 kB
+dist/assets/index-BvyBNhb9.js                      256.51 kB │ gzip: 83.25 kB
+✓ built in 6.14s

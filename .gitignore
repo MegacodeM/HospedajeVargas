@@ -25,3 +25,12 @@ debug.log
 /.t26-local/
 /frontend/.hv-live/
 /.p26b-work-*/
+/backend/.t24a-tools/
+/backend/.t24a-work/
+/frontend/.t25-build/
+/frontend/.p25a-build/
+/frontend/.p25b-build/
+/frontend/.p25c-build/
+/docs/evidencias/t27/t27-integration.trx
+/docs/evidencias/t24/replicas-local/notificaciones.trx
+/infrastructure/azure/README.md

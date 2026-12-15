@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 tests\e2e\t23.spec.ts:43:1 › check-out, tarea propia, incidencia crítica, finalización y bloqueo conservado (23.4s)
+
+  1 passed (25.1s)

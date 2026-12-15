@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 tests\e2e\t22.spec.ts:83:1 › recepción: disponibilidad, reserva, pago, ingreso, salida y limpieza (16.6s)
+  ok 2 tests\e2e\t22.spec.ts:327:1 › reasignación, tarea iniciada y acceso operativo de ADMIN (12.6s)
+
+  2 passed (30.9s)

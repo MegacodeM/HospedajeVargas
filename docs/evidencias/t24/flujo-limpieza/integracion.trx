@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="c6644756-58e6-4ace-8122-d784f2e53112" name="T24 test local" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T21:58:16.7685191-05:00" queuing="2026-12-12T21:58:16.7685196-05:00" start="2026-12-12T21:57:58.0095843-05:00" finish="2026-12-12T21:58:30.8223546-05:00" />
+  <TestSettings name="default" id="377071dc-7dfa-4c2e-b00c-14a3dd069b9d">
+    <Deployment runDeploymentRoot="T24-local" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="702ef81c-3c8b-4091-a43b-807ed48fe2dd" testId="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b" testName="Hv.IntegrationTests.CleaningTests.Cleaning_and_identity_share_real_tasks_and_transactional_locks" computerName="local" duration="00:00:07.7261004" startTime="2026-12-12T21:58:16.7451182-05:00" endTime="2026-12-12T21:58:24.4382540-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="702ef81c-3c8b-4091-a43b-807ed48fe2dd" />
+    <UnitTestResult executionId="94b3d21c-cf2f-4ffb-aac2-c28cbf1c0651" testId="1eb4a19b-806a-8330-42fd-a2e32a99dc26" testName="Hv.IntegrationTests.NotificationsIntegrationTests.Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" computerName="local" duration="00:00:06.2668779" startTime="2026-12-12T21:58:24.4415646-05:00" endTime="2026-12-12T21:58:30.7058972-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="94b3d21c-cf2f-4ffb-aac2-c28cbf1c0651" />
+    <UnitTestResult executionId="59ea1649-c5d7-45ae-bb26-b1a3ebc946aa" testId="ca679476-b028-a866-ff5e-ac7cbe503e63" testName="Hv.IntegrationTests.StayTests.Check_in_and_checkout_are_atomic_and_preserve_the_price" computerName="local" duration="00:00:14.3842448" startTime="2026-12-12T21:58:02.3019253-05:00" endTime="2026-12-12T21:58:16.7002059-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="59ea1649-c5d7-45ae-bb26-b1a3ebc946aa" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Hv.IntegrationTests.NotificationsIntegrationTests.Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" storage="hv.integrationtests.dll" id="1eb4a19b-806a-8330-42fd-a2e32a99dc26">
+      <Execution id="94b3d21c-cf2f-4ffb-aac2-c28cbf1c0651" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.NotificationsIntegrationTests" name="Consumer_commit_before_ack_is_deduplicated_and_inbox_is_private" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.CleaningTests.Cleaning_and_identity_share_real_tasks_and_transactional_locks" storage="hv.integrationtests.dll" id="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b">
+      <Execution id="702ef81c-3c8b-4091-a43b-807ed48fe2dd" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.CleaningTests" name="Cleaning_and_identity_share_real_tasks_and_transactional_locks" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.StayTests.Check_in_and_checkout_are_atomic_and_preserve_the_price" storage="hv.integrationtests.dll" id="ca679476-b028-a866-ff5e-ac7cbe503e63">
+      <Execution id="59ea1649-c5d7-45ae-bb26-b1a3ebc946aa" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.StayTests" name="Check_in_and_checkout_are_atomic_and_preserve_the_price" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7bdeb868-1c26-5a1f-d841-d6dc78bcce7b" executionId="702ef81c-3c8b-4091-a43b-807ed48fe2dd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1eb4a19b-806a-8330-42fd-a2e32a99dc26" executionId="94b3d21c-cf2f-4ffb-aac2-c28cbf1c0651" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca679476-b028-a866-ff5e-ac7cbe503e63" executionId="59ea1649-c5d7-45ae-bb26-b1a3ebc946aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados sin formato de lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos los resultados cargados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>
+      </StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

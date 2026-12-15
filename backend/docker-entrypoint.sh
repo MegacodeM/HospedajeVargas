@@ -4,6 +4,10 @@ if [ "${1:-}" = "--migrate" ]; then
   test -n "${ConnectionStrings__Migrator:-}" || { echo 'Falta conexion del migrador.' >&2; exit 1; }
   exec dotnet HospedajeVargas.Api.dll --migrate
 fi
+if [ "${1:-}" = "--bootstrap-admin" ] && [ "$#" -eq 1 ]; then
+  test -n "${ConnectionStrings__Database:-}" || { echo 'Falta conexion de ejecucion.' >&2; exit 1; }
+  exec dotnet HospedajeVargas.Api.dll --bootstrap-admin
+fi
 test "$#" -eq 0 || { echo 'Argumento no admitido.' >&2; exit 1; }
 test -n "${ConnectionStrings__Database:-}" || { echo 'Falta conexion de ejecucion.' >&2; exit 1; }
 test -n "${DataProtection__CertificatePassword:-}" || { echo 'Falta contrasena de Data Protection.' >&2; exit 1; }

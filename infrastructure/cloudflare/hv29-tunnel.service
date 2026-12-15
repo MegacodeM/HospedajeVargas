@@ -1,0 +1,21 @@
+[Unit]
+Description=Cloudflare Tunnel de la demo privada Hospedaje Vargas
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/hv29-tunnel/token
+
+[Service]
+DynamicUser=yes
+LoadCredential=tunnel-token:/etc/hv29-tunnel/token
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file %d/tunnel-token
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

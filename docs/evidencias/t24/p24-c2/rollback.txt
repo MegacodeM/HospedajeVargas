@@ -1,0 +1,22 @@
+  Hv.BuildingBlocks -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\BuildingBlocks\bin\Debug\net10.0\Hv.BuildingBlocks.dll
+  Hv.Reporting.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reporting\Contracts\bin\Debug\net10.0\Hv.Reporting.Contracts.dll
+  Hv.Reservations.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reservations\Contracts\bin\Debug\net10.0\Hv.Reservations.Contracts.dll
+  Hv.Website.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Website\Contracts\bin\Debug\net10.0\Hv.Website.Contracts.dll
+  Hv.Billing.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Billing\Contracts\bin\Debug\net10.0\Hv.Billing.Contracts.dll
+  Hv.Rooms.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Rooms\Contracts\bin\Debug\net10.0\Hv.Rooms.Contracts.dll
+  Hv.Identity.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Identity\Contracts\bin\Debug\net10.0\Hv.Identity.Contracts.dll
+  Hv.Reporting -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reporting\Implementation\bin\Debug\net10.0\Hv.Reporting.dll
+  Hv.Notifications.Contracts -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Notifications\Contracts\bin\Debug\net10.0\Hv.Notifications.Contracts.dll
+  Hv.Reservations -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Reservations\Implementation\bin\Debug\net10.0\Hv.Reservations.dll
+  Hv.Website -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Website\Implementation\bin\Debug\net10.0\Hv.Website.dll
+  Hv.Identity -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Identity\Implementation\bin\Debug\net10.0\Hv.Identity.dll
+  Hv.Rooms -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Rooms\Implementation\bin\Debug\net10.0\Hv.Rooms.dll
+  Hv.Billing -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Billing\Implementation\bin\Debug\net10.0\Hv.Billing.dll
+  Hv.Notifications -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\Modules\Notifications\Implementation\bin\Debug\net10.0\Hv.Notifications.dll
+  HospedajeVargas.Api -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\src\HospedajeVargas.Api\bin\Debug\net10.0\HospedajeVargas.Api.dll
+  Hv.IntegrationTests -> D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll
+Serie de pruebas para D:\PROYECTO_ARQUITECTURA\HospedajeVargas\backend\tests\IntegrationTests\bin\Debug\net10.0\Hv.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+Archivo de resultados: D:\PROYECTO_ARQUITECTURA\HospedajeVargas\docs\evidencias\t24\p24-c2\rollback\USUARIO_EQUIPO_2026-12-13_09_31_41_net10.0.trx
+
+Correctas! - Con error:     0, Superado:     1, Omitido:     0, Total:     1, Duración: 20 s - Hv.IntegrationTests.dll (net10.0)

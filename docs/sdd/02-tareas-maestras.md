@@ -240,6 +240,10 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 
 ## T24 — Regresión crítica, seguridad y QA UX
 
+- **Regresión local de notificaciones · PARCIAL.** Prueba 1/1 de destinatario y CSRF con PostgreSQL efímero y dos hosts. Cliente directo a un host. La matriz de autorización por Nginx sigue pendiente. [Informe y guía UX](../evidencias/t24/replicas-local/informe.md).
+
+- **EP-40 · VERIFICADA en horario de ingreso, 15/12/2026.** Tres variantes locales con cookie real, CSRF y reserva sintética dieron 200 y una estancia abierta atribuida al operador (ADMIN/RECEPTIONIST). T24 continúa PARCIAL por las variantes de autorización entre réplicas y UX humana. El cotejo semántico restante pertenece a T27. [Resultados y TRX](../evidencias/t24/ep40/informe.md).
+
 - **Estado inicial:** PENDIENTE.
 - **Seguimiento T24:** PARCIAL; el responsable aceptó T23 y autorizó T24/G-BASE, reutilizando G-POL/G-OPS/G-API/G-UI. Hay regresiones y cobertura parcial registradas en `docs/evidencias/t24/resultados.md`; no se ha cumplido ni aceptado el cierre. RF-006/040 siguen diferidos, AT-X08 pertenece a T25 y las variantes de dos réplicas a T26.
 - **Continuación T24-A:** el responsable autorizó completar los pendientes. Sesión instrumentada 63 unitarias, 10 arquitectura y 33 integración; 64 unitarias en repetición posterior. AT-RF-012/013/026/027/028 y E2E-03 tienen evidencia local contrastada; las restantes filas y el alcance exacto de cobertura del dominio crítico siguen en revisión. Ver `docs/evidencias/t24/t24-a/`; T24 continúa PARCIAL.
@@ -279,6 +283,8 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 
 ## T27 — CI y empaquetado reproducible
 
+- **Preparación local · PARCIAL.** Workflows de CI y validación bloqueada de CD, reglas de ignore y revisión inicial de archivos preparados. Quedan las dependencias técnicas, E2E, revisión de historial y binarios y la ejecución remota. [Detalle](../evidencias/t27/preparacion.md).
+
 - **Planificación autorizada P24-C5:** completar en T27 el cotejo semántico pendiente de 62 operaciones OpenAPI; AT-NF-11 continúa PARCIAL. Este traslado no modifica RNF, puertas ni dependencias y no autoriza por sí solo ejecutar T27.
 
 - **Estado inicial:** PENDIENTE.
@@ -296,6 +302,18 @@ Orden lógico: dependencias, no solo número de tarea. T19 puede empezar tras T0
 - **Regla de cierre:** informe real, commit local revisado por estudiante, no cambios ajenos. Si falta dependencia o aprobación, registrar BLOQUEADA; no inventar una implementación provisional.
 
 ## T29 — CD, dominio, DNS, CDN y HTTPS
+
+- **Seguimiento del titular · PARCIAL.** Catálogo y fotos accesibles, estático con HIT, y catálogo y sesión de aplicación con DYNAMIC/no-store. La denegación efectiva por Access está pendiente: el tester devolvió invalid_user_id y no evaluó políticas. Faltan comprobación operativa actual del túnel/origen y CD sobre la versión probada. Se conservan dependencias y permisos existentes. [Registro y alcance](../evidencias/t29/verificacion-manual.md).
+
+- **Catálogo Azure:** 25 fichas y 25 fotos comprobadas sin sesión en el origen privado. La recuperación de datos sintéticos conserva la 101. Ver STATUS.md.
+
+- **Dominio principal · PARCIAL.** El titular seleccionó hospedajevargas.site y confirmó la política Hospedaje Vargas Access. Host HTTP y TLS del dominio raíz verificados en el origen existente. La publicación y DNS continúan pendientes de autorización.
+
+- **Continuación del conector · PARCIAL.** El titular autorizó instalar y preparar cloudflared en la VM existente. La preparación en Azure quedó verificada. La ruta y su DNS esperan pruebas de Access y autorización por acción. [Configuración y pruebas pendientes](../../infrastructure/cloudflare/README.md).
+
+- **15/12/2026 · PARCIAL.** Demo privada operativa en Azure. Migrador, bootstrap ADMIN, datos sintéticos, HTTPS por SSH, respaldo y recuperación aislada verificados. G-DEP continúa limitada al alcance privado. [Resumen de evidencia](../../infrastructure/azure/README-publico.md).
+
+- **15/12/2026 · EN CURSO, alcance restringido:** el titular autoriza T29 y una excepción al orden T24/T26 parciales y T27 pendiente para demostración académica privada en Azure. G-DEP autorizada para VM y recursos existentes, preparación local, SSH, transferencia, secretos externos, imágenes, base nueva aislada, migraciones, ADMIN, datos sintéticos, persistencia, respaldo, restauración mínima y verificación privada. No autoriza DNS ni publicación abierta, nuevos recursos, eliminación de datos o gasto superior a los créditos. Las tareas previas conservan sus estados y pendientes; validación docente no inferida.
 
 - **Estado inicial:** PENDIENTE.
 - **Archivos permitidos:**  .github/workflows/cd.yml, infrastructure/cloudflare, nginx, documentación release.

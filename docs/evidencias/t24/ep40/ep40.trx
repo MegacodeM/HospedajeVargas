@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="89241c21-af94-474f-baa8-41903e0c71ea" name="T24 EP-40 local" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-15T16:08:09.5060045-05:00" queuing="2026-12-15T16:08:09.5060052-05:00" start="2026-12-15T16:07:20.3219838-05:00" finish="2026-12-15T16:09:05.1110431-05:00" />
+  <TestSettings name="default" id="d0509fe9-9609-4d21-bcd6-f20efd2573ef">
+    <Deployment runDeploymentRoot="T24-EP40" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="85e4de39-1295-4529-9ca7-e260b0fef7c9" testId="fd404742-ae69-88a8-08f8-0c8e60100d1b" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 2)" computerName="local" duration="00:00:26.8062996" startTime="2026-12-15T16:08:38.1438279-05:00" endTime="2026-12-15T16:09:04.9373128-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="85e4de39-1295-4529-9ca7-e260b0fef7c9">
+      <Output>
+        <StdOut>EP-40 variant=2 role=RECEPTIONIST lima=2026-12-15T16:08:58.3268710-05:00 expected=200 http=200
+EP-40 role=RECEPTIONIST reservation=CHECK_IN openStaysForActor=1</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="76cdd54d-0177-41e5-ae07-f42404ed2c81" testId="593ceafd-5982-374d-521c-4633226b9311" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 0)" computerName="local" duration="00:00:45.7636701" startTime="2026-12-15T16:07:23.6823337-05:00" endTime="2026-12-15T16:08:09.4397230-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="76cdd54d-0177-41e5-ae07-f42404ed2c81">
+      <Output>
+        <StdOut>EP-40 variant=0 role=ADMIN lima=2026-12-15T16:08:01.0272963-05:00 expected=200 http=200
+EP-40 role=ADMIN reservation=CHECK_IN openStaysForActor=1</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="cf03aecb-55f9-4d1a-ae28-e254f1b6a457" testId="f1b07d46-35b1-394b-3b38-c25557676d39" testName="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 1)" computerName="local" duration="00:00:28.6880034" startTime="2026-12-15T16:08:09.4690694-05:00" endTime="2026-12-15T16:08:38.1306500-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cf03aecb-55f9-4d1a-ae28-e254f1b6a457">
+      <Output>
+        <StdOut>EP-40 variant=1 role=RECEPTIONIST lima=2026-12-15T16:08:30.6298028-05:00 expected=200 http=200
+EP-40 role=RECEPTIONIST reservation=CHECK_IN openStaysForActor=1</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 1)" storage="hv.integrationtests.dll" id="f1b07d46-35b1-394b-3b38-c25557676d39">
+      <Execution id="cf03aecb-55f9-4d1a-ae28-e254f1b6a457" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 2)" storage="hv.integrationtests.dll" id="fd404742-ae69-88a8-08f8-0c8e60100d1b">
+      <Execution id="85e4de39-1295-4529-9ca7-e260b0fef7c9" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+    <UnitTest name="Hv.IntegrationTests.HttpsCsrfTests.P24D1_authorization_and_resource_scope(variant: 0)" storage="hv.integrationtests.dll" id="593ceafd-5982-374d-521c-4633226b9311">
+      <Execution id="76cdd54d-0177-41e5-ae07-f42404ed2c81" />
+      <TestMethod codeBase="Hv.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Hv.IntegrationTests.HttpsCsrfTests" name="P24D1_authorization_and_resource_scope" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="fd404742-ae69-88a8-08f8-0c8e60100d1b" executionId="85e4de39-1295-4529-9ca7-e260b0fef7c9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="593ceafd-5982-374d-521c-4633226b9311" executionId="76cdd54d-0177-41e5-ae07-f42404ed2c81" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f1b07d46-35b1-394b-3b38-c25557676d39" executionId="cf03aecb-55f9-4d1a-ae28-e254f1b6a457" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados sin formato de lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos los resultados cargados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>
+      </StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

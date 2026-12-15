@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+(node:21492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\t23.spec.ts:73:1 › check-out, tarea propia, incidencia crítica, finalización y bloqueo conservado (37.8s)
+
+  1 passed (39.7s)

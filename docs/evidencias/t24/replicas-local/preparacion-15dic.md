@@ -1,0 +1,7 @@
+# Preparación local T24 y comprobaciones independientes
+
+15/12/2026. Base Git `776dc4451ff878c41b40c989f2ac8490fbd6a8ff`; árbol de trabajo con cambios previos. Motor Docker 29.5.3 disponible fuera del sandbox. El fixture de autorización `P24D1AuthorizationTests` toma instantáneas de PostgreSQL y medios antes y después de denegaciones, pero usa un cliente conectado directamente a un host. El Nginx existente registra `upstream_addr`; falta una correlación verificable por solicitud entre ese registro y el resultado de cada caso, así como el aislamiento de la topología con ambas réplicas reales. **Arnés y pruebas por Nginx NO EJECUTADOS** en esta preparación.
+
+En la revisión independiente para T27, `node docs/api/comparar-rutas.cjs` comunicó 66 rutas P0, sin faltantes ni duplicados entre el catálogo, la captura histórica de rutas y OpenAPI. `node docs/api/verificar-completitud.cjs` comunicó 66 operaciones sin problemas estructurales. `node docs/api/verificar-identity.cjs` confirmó las cuatro lecturas ya documentadas. Los 62 cotejos semánticos restantes continúan PENDIENTES.
+
+Una revisión local limitada de 827 rutas versionadas y 761 archivos de texto de hasta 2 MB no detectó rutas con las extensiones sensibles configuradas ni coincidencias de claves privadas PEM, patrones de tokens GitHub o claves AWS AKIA. La revisión excluyó archivos binarios y grandes, trabajo sin seguimiento, historial Git y otras clases de secretos. No constituye aprobación de publicación.
