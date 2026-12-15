@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using Testcontainers.Redis;
 using Xunit;
 
 namespace Hv.IntegrationTests;
@@ -20,11 +21,22 @@ public sealed partial class HttpsCsrfTests
     }
 
     [Fact]
-    public async Task P24C5_Identity_and_inventory_enforce_roles_csrf_and_revocation_with_runtime_role()
+    public Task P24C5_Identity_and_inventory_enforce_roles_csrf_and_revocation_with_runtime_role() => RunAuthorizationFixture(null);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public Task P24D1_authorization_and_resource_scope(int variant) => RunAuthorizationFixture(variant);
+
+    private async Task RunAuthorizationFixture(int? variant)
     {
         await using var pg = new PostgreSqlBuilder().WithImage("postgres:18.1").WithPassword(Guid.NewGuid().ToString("N"))
             .WithCreateParameterModifier(c => { foreach (var bindings in c.HostConfig.PortBindings.Values) foreach (var binding in bindings) binding.HostIP = "127.0.0.1"; }).Build();
         await pg.StartAsync();
+        await using var redis = variant.HasValue ? new RedisBuilder().WithImage("redis:8.2.3")
+            .WithCreateParameterModifier(c => { foreach (var bindings in c.HostConfig.PortBindings.Values) foreach (var binding in bindings) binding.HostIP = "127.0.0.1"; }).Build() : null;
+        if (redis is not null) await redis.StartAsync();
         var rootDb = pg.GetConnectionString();
         var migratorPassword = Guid.NewGuid().ToString("N");
         var runtimePassword = Guid.NewGuid().ToString("N");
@@ -63,7 +75,8 @@ public sealed partial class HttpsCsrfTests
         try
         {
             var port = FreePort();
-            host = StartHost(port, pfx, certPassword, ring.FullName, runtimeDb);
+            var media = Directory.CreateDirectory(Path.Combine(dir.FullName, "media")).FullName;
+            host = StartHost(port, pfx, certPassword, ring.FullName, runtimeDb, media, academicDemo: variant.HasValue, redis: redis?.GetConnectionString());
             SecurityActor NewActor(string role)
             {
                 var handler = new HttpClientHandler { CookieContainer = new CookieContainer() };
@@ -104,9 +117,12 @@ public sealed partial class HttpsCsrfTests
                 Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
             await Login(customer, customerEmail);
             var customerId = (await customer.Client.GetFromJsonAsync<JsonElement>("auth/me")).GetProperty("id").GetGuid();
-            using (var logout = await Send(customer, HttpMethod.Post, "auth/logout", new { }, customer.Token)) Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
-            using (var afterLogout = await customer.Client.GetAsync("auth/me")) Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
-            await Login(customer, customerEmail);
+            if (!variant.HasValue)
+            {
+                using (var logout = await Send(customer, HttpMethod.Post, "auth/logout", new { }, customer.Token)) Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+                using (var afterLogout = await customer.Client.GetAsync("auth/me")) Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+                await Login(customer, customerEmail);
+            }
             var workers = new List<SecurityActor>();
             foreach (var role in new[] { "RECEPTIONIST", "HOUSEKEEPING" })
             {
@@ -115,7 +131,30 @@ public sealed partial class HttpsCsrfTests
                 Assert.Equal(HttpStatusCode.Created, created.StatusCode);
                 var worker = NewActor(role); await Login(worker, email); workers.Add(worker);
             }
+            if (variant is int run)
+            {
+                var otherCustomer = NewActor("CUSTOMER");
+                var otherEmail = $"second-{Guid.NewGuid():N}@example.test";
+                using var registration = await Send(otherCustomer, HttpMethod.Post, "auth/register",
+                    new { name = "Segundo cliente", email = otherEmail, password = accountPassword }, await Token(otherCustomer));
+                Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+                await Login(otherCustomer, otherEmail);
+                var otherWorker = NewActor("HOUSEKEEPING");
+                var workerEmail = $"second-worker-{Guid.NewGuid():N}@example.test";
+                using var creation = await Send(admin, HttpMethod.Post, "admin/users",
+                    new { name = "Segundo trabajador", email = workerEmail, password = accountPassword, role = otherWorker.Role }, admin.Token);
+                Assert.Equal(HttpStatusCode.Created, creation.StatusCode);
+                await Login(otherWorker, workerEmail);
+                await VerifyP24D1(sql, anonymous, admin, workers[0], workers[1], customer, otherCustomer, otherWorker,
+                    media, run);
+                return;
+            }
             var rejectedActors = new[] { anonymous, customer, workers[0], workers[1] };
+            async Task<string> WebsiteSnapshot(string table)
+            {
+                await using var command = new NpgsqlCommand($"SELECT to_jsonb(t)::text FROM website.{table} t", sql);
+                return (string)(await command.ExecuteScalarAsync())!;
+            }
             var deniedEmail = $"denied-{Guid.NewGuid():N}@example.test";
             var create = new { name = "Cuenta sintética", email = deniedEmail, password = accountPassword, role = "HOUSEKEEPING" };
             var patch = new { active = false, version = 1 };
@@ -146,6 +185,22 @@ public sealed partial class HttpsCsrfTests
                     await assertUnchanged();
                 }
             }
+            var generalBefore = await WebsiteSnapshot("site_settings");
+            var general = new { name = "Demo", title = "Portada sintética", description = "Prueba académica", version = 1 };
+            await CheckDeniedMatrix(HttpMethod.Put, "admin/website/general", general,
+                async () => Assert.Equal(generalBefore, await WebsiteSnapshot("site_settings")));
+            using (var updatedGeneral = await Send(admin, HttpMethod.Put, "admin/website/general", general, admin.Token))
+                Assert.Equal(HttpStatusCode.OK, updatedGeneral.StatusCode);
+            Assert.NotEqual(generalBefore, await WebsiteSnapshot("site_settings"));
+
+            var contactBefore = await WebsiteSnapshot("contact_info");
+            var contact = new { email = "demo@example.test", locationText = "Lugar sintético", version = 1 };
+            await CheckDeniedMatrix(HttpMethod.Put, "admin/website/contact", contact,
+                async () => Assert.Equal(contactBefore, await WebsiteSnapshot("contact_info")));
+            using (var updatedContact = await Send(admin, HttpMethod.Put, "admin/website/contact", contact, admin.Token))
+                Assert.Equal(HttpStatusCode.OK, updatedContact.StatusCode);
+            Assert.NotEqual(contactBefore, await WebsiteSnapshot("contact_info"));
+
             await CheckDeniedMatrix(HttpMethod.Post, "admin/users", create, async () =>
             {
                 Assert.Equal(0L, await CountEmail(deniedEmail));

@@ -377,7 +377,7 @@ public sealed partial class HttpsCsrfTests
         return response.StatusCode;
     }
 
-    private static Process StartHost(int port, string pfx, string password, string ring, string? connectionString = null, string? mediaDirectory = null, bool academicDemo = false)
+    private static Process StartHost(int port, string pfx, string password, string ring, string? connectionString = null, string? mediaDirectory = null, bool academicDemo = false, string? redis = null)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "HospedajeVargas.sln"))) root = root.Parent;
@@ -394,6 +394,7 @@ public sealed partial class HttpsCsrfTests
         start.Environment["Logging__LogLevel__Default"] = "Warning";
         if(academicDemo) start.Environment["Billing__AcademicDemoEnabled"]="true";
         if(mediaDirectory!=null) start.Environment["Website__MediaDirectory"]=mediaDirectory;
+        if(redis!=null) start.Environment["ConnectionStrings__Redis"]=redis;
         if (connectionString is not null)
         {
             start.Environment["ConnectionStrings__Database"] = connectionString;

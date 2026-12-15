@@ -159,7 +159,7 @@ AT-RF-007 verificó conflictos de capacidad, referencias y versión. AT-RF-008 v
 | T21 | Frontend ADMIN | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
 | T22 | Frontend recepción | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
 | T23 | Frontend limpieza | VERIFICADA | Incremento técnico y E2E locales; ver detalle al final | T24, RNF y aceptación académica pendientes |
-| T24 | Regresión crítica, seguridad y QA UX | PARCIAL | Regresión y seguridad locales; ver P24-C2–C5 | 27 mutaciones, lecturas por recurso, cotejo OpenAPI y revisión visual pendientes |
+| T24 | Regresión crítica, seguridad y QA UX | PARCIAL | P24-D1 cubre las 27 rutas y diez lecturas. 26 mutaciones verificadas en el host con sesión real | EP-40 positivo en horario de ingreso, variantes de dos réplicas, cotejo OpenAPI y revisión visual pendientes |
 | T25 | Redis versionado y rendimiento frontend | PARCIAL | Redis e invalidación verificadas localmente; ver P25-A–C | Rendimiento móvil no cumple RNF-08; RNF y CDN pendientes |
 | T26 | Docker/Nginx, réplicas y recuperación | PARCIAL | Réplicas, concurrencia y restore reducido verificados localmente; ver P26-B–E | Programación y RPO operativos, AT-NF-06/13 pendientes |
 | T27 | CI y empaquetado reproducible | PENDIENTE | — | G-BASE; GitHub autorizado para ejecutar workflow remoto |
@@ -454,6 +454,14 @@ El responsable reprogramó para T27 el cotejo semántico pendiente de 62 operaci
 Se acreditaron 7/34 mutaciones (EP-04/06/07/10/11/13/14) con PostgreSQL efímero, HTTPS, autenticación real y `hv_runtime`: 401 anónimo con CSRF válido, roles denegados aplicables, CSRF ausente/inválido, SQL sin cambios indebidos y casos positivos; logout propio de los cuatro roles y revocación. Prueba ampliada 1/1. Quedan 27 mutaciones, lecturas por recurso y variantes de dos réplicas sin acreditar; AT-NF-01 y T24 siguen PARCIALES. [Matriz y resultados](docs/evidencias/t24/p24-c5/informe.md).
 
 Checkpoint local parcial P24-C5: `3a59ac304db2e179236475d16843864916cbc34a` · `test: verify MVP authorization and security controls`. Conserva el checkpoint OpenAPI anterior. Esta anotación y la planificación T27 permanecen sin confirmar en STATUS.md junto con cambios preexistentes; AT-NF-01, AT-NF-11 y T24 continúan PARCIALES.
+
+## P24-D · Seguridad local — PARCIAL
+
+EP-60 y EP-64: prueba ampliada de roles, sesión real, CSRF y filas de negocio pasó 1/1 en PostgreSQL efímero. Las 27 mutaciones conservan pendientes de verificación exhaustiva, incluidos efectos secundarios; también faltan lecturas por recurso y aceptación integral. T24 y AT-NF-01 siguen PARCIALES. Ver `docs/evidencias/t24/p24-d/informe.md`.
+
+## P24-D1 · Autorización y propiedad de recursos — PARCIAL
+
+Las 27 mutaciones pendientes se ejercitaron con sesiones reales. En 26 se verificaron los éxitos y rechazos aplicables. EP-40 devolvió 409 antes de las 14:00 de Lima para ambos roles permitidos. Su regresión con reloj controlado acredita el ingreso, y queda pendiente recibir 200 con cookie real en el host normal. Se verificaron diez lecturas, incluidos reserva, pagos, tareas asignadas y avisos propios. T24 y AT-NF-01 siguen PARCIALES. [Matriz por endpoint y resultados](docs/evidencias/t24/p24-d1/informe.md).
 
 ## T25 · Inicio local autorizado — EN CURSO, 13/12/2026
 
