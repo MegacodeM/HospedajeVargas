@@ -25,8 +25,20 @@ jobs:
         run: dotnet test tests/UnitTests/Hv.UnitTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=unit.trx' --results-directory ../test-results
       - name: Architecture tests
         run: dotnet test tests/ArchitectureTests/Hv.ArchitectureTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=architecture.trx' --results-directory ../test-results
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - name: Prepare browser and Lighthouse integration fixtures
+        working-directory: frontend
+        run: |
+          npm ci
+          npm ci --prefix tests/lighthouse
+          npm run build
+          npx --no-install playwright install --with-deps chromium
       - name: Integration tests
         run: dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=integration.trx' --results-directory ../test-results
+      - name: Check Debug migration fixture
+        run: dotnet test tests/IntegrationTests/Hv.IntegrationTests.csproj -c Debug --no-restore --filter FullyQualifiedName~Empty_database_migrates_identity_before_reporting_without_fake_tables
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,6 +66,42 @@ jobs:
       - run: npm run build
       - name: Discover Playwright tests
         run: npx --no-install playwright test --list
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [t20, t21, t22, t23, flujo-limpieza]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - name: Build API and test clock
+        run: |
+          dotnet restore backend/HospedajeVargas.sln --locked-mode
+          dotnet build backend/src/HospedajeVargas.Api -c Release --no-restore
+          dotnet build frontend/tests/t22-clock -c Release
+      - name: Install Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.t19-temp/browsers" npx --no-install playwright install --with-deps chromium
+      - name: Run isolated Playwright suite
+        shell: pwsh
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          if ($env:SUITE -eq 'flujo-limpieza') {
+            ./frontend/scripts/e2e-t23.ps1 -Configuration Release -FlujoLimpieza
+          } else {
+            & "./frontend/scripts/e2e-$env:SUITE.ps1" -Configuration Release
+          }
   contracts:
     runs-on: ubuntu-24.04
     steps:

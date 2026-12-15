@@ -392,7 +392,7 @@ public sealed partial class HttpsCsrfTests
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "HospedajeVargas.sln"))) root = root.Parent;
         Assert.NotNull(root);
-        var dll = Path.Combine(root.FullName, "src", "HospedajeVargas.Api", "bin", "Debug", "net10.0", "HospedajeVargas.Api.dll");
+        var dll = TestHostPath.Resolve(root);
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root.FullName };
         start.ArgumentList.Add(dll);
         start.Environment["ASPNETCORE_URLS"] = $"https://127.0.0.1:{port}";

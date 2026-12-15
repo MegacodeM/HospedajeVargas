@@ -1,5 +1,5 @@
 const http=require('node:http'),https=require('node:https'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
-const root=path.resolve('frontend/.p25c-build'), evidence=path.resolve('docs/evidencias/t25/p25-c'), apiPort=Number(process.env.P25C_API_PORT);
+const root=path.resolve('frontend/dist'), evidence=path.resolve('docs/evidencias/t25/p25-c'), apiPort=Number(process.env.P25C_API_PORT);
 (async()=>{
  const server=http.createServer((req,res)=>{
   const uri=new URL(req.url,'http://localhost');
@@ -14,9 +14,9 @@ const root=path.resolve('frontend/.p25c-build'), evidence=path.resolve('docs/evi
  try {
   const warm=await fetch(origin+'/api/v1/public/website'); if(!warm.ok)throw Error('No se pudo calentar la proyección pública.'); await warm.arrayBuffer();
   const fileUrl=require('node:url').pathToFileURL;
-  const {default:lighthouse}=await import(fileUrl(path.resolve('docs/evidencias/t25/p25-b/lighthouse-tool/node_modules/lighthouse/core/index.js')).href);
-  const launcher=await import(fileUrl(path.resolve('docs/evidencias/t25/p25-b/lighthouse-tool/node_modules/chrome-launcher/dist/index.js')).href);
-  chrome=await launcher.launch({chromePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',chromeFlags:['--headless=new','--disable-gpu']});
+  const {default:lighthouse}=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/lighthouse/core/index.js')).href);
+  const launcher=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/chrome-launcher/dist/index.js')).href);
+  chrome=await launcher.launch({chromePath:require('@playwright/test').chromium.executablePath(),chromeFlags:['--headless=new','--disable-gpu']});
   const runId=require('node:crypto').randomUUID(),samples=[];
   for(let i=1;i<=3;i++){const result=await lighthouse(origin+'/',{port:chrome.port,output:'json',onlyCategories:['performance'],logLevel:'error'});const lhr=result.lhr;fs.writeFileSync(path.join(evidence,`lighthouse-${runId}-${i}.json`),JSON.stringify(lhr,null,2));samples.push(lhr.audits['largest-contentful-paint'].numericValue);console.log(`Lighthouse ${i}: LCP ${samples.at(-1)} ms`)}
   console.log('LCP mediana ms:',[...samples].sort((a,b)=>a-b)[1]);

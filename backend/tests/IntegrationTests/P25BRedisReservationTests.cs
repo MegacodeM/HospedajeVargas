@@ -65,7 +65,7 @@ public sealed partial class HttpsCsrfTests
             Assert.NotNull(root);
             var port = FreePort();
             var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root.FullName };
-            start.ArgumentList.Add(Path.Combine(root.FullName, "src", "HospedajeVargas.Api", "bin", "Debug", "net10.0", "HospedajeVargas.Api.dll"));
+            start.ArgumentList.Add(TestHostPath.Resolve(root));
             start.Environment["ASPNETCORE_ENVIRONMENT"] = "Testing";
             start.Environment["ASPNETCORE_URLS"] = $"https://127.0.0.1:{port}";
             start.Environment["Kestrel__Certificates__Default__Path"] = pfx;

@@ -30,7 +30,7 @@ public sealed class InitialAdministratorTests
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "HospedajeVargas.sln"))) root = root.Parent;
         Assert.NotNull(root);
             var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = root.FullName };
-            start.ArgumentList.Add(Path.Combine(root.FullName, "src", "HospedajeVargas.Api", "bin", "Debug", "net10.0", "HospedajeVargas.Api.dll"));
+            start.ArgumentList.Add(TestHostPath.Resolve(root));
             start.ArgumentList.Add("--bootstrap-admin");
             start.Environment["ConnectionStrings__Database"] = connectionString;
             start.Environment["Identity__Bootstrap__Name"] = "Administrador sintético";

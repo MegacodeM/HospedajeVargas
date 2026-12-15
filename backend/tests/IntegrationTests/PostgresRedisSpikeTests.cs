@@ -161,7 +161,7 @@ public class PostgresRedisSpikeTests
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "HospedajeVargas.sln"))) root = root.Parent;
         Assert.NotNull(root);
-        var dll = Path.Combine(root!.FullName, "src", "HospedajeVargas.Api", "bin", "Debug", "net10.0", "HospedajeVargas.Api.dll");
+        var dll = TestHostPath.Resolve(root);
         Assert.True(File.Exists(dll), "Compilar el host antes de ejecutar integración.");
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();

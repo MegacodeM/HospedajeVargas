@@ -1,6 +1,6 @@
 const http = require('node:http'), https = require('node:https'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const { chromium } = require(path.resolve('frontend/node_modules/@playwright/test'));
-const root=path.resolve('frontend/.p25b-build'), evidence=path.resolve('docs/evidencias/t25/p25-b');
+const root=path.resolve('frontend/dist'), evidence=path.resolve('docs/evidencias/t25/p25-b');
 const runId=require('node:crypto').randomUUID(); const apiPort=Number(process.env.P25B_API_PORT), password=process.env.P25B_ADMIN_PASSWORD;
 (async()=>{
  const server=http.createServer((req,res)=>{
@@ -15,7 +15,7 @@ const runId=require('node:crypto').randomUUID(); const apiPort=Number(process.en
  });
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const origin=`http://127.0.0.1:${server.address().port}`;let browser,chrome;
  try {
-  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+  browser=await chromium.launch({executablePath:require('@playwright/test').chromium.executablePath(),headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:720}});
   const warm=await page.request.get(origin+'/api/v1/public/website');if(!warm.ok())throw Error('No se pudo calentar Website');
   await page.goto(origin+'/login'); await page.getByLabel('Correo electrónico').fill('admin@example.test'); await page.getByLabel('Contraseña',{exact:true}).fill(password);
@@ -33,9 +33,9 @@ const runId=require('node:crypto').randomUUID(); const apiPort=Number(process.en
   const coverStatus=await visitor.locator('.hero-backdrop').evaluate(e=>({complete:e.complete,width:e.naturalWidth,src:e.currentSrc}));if(!coverStatus.complete||!coverStatus.width)throw Error('Portada no cargó');
   await visitor.screenshot({path:path.join(evidence,`visitante-${runId}.png`)}); console.log('E2E-05 navegador: título, portada y servicio visibles.');await browser.close();browser=null;
   const fileUrl=require('node:url').pathToFileURL;
-  const {default:lighthouse}=await import(fileUrl(path.resolve('docs/evidencias/t25/p25-b/lighthouse-tool/node_modules/lighthouse/core/index.js')).href);
-  const launcher=await import(fileUrl(path.resolve('docs/evidencias/t25/p25-b/lighthouse-tool/node_modules/chrome-launcher/dist/index.js')).href);
-  chrome=await launcher.launch({chromePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',chromeFlags:['--headless=new','--disable-gpu']});
+  const {default:lighthouse}=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/lighthouse/core/index.js')).href);
+  const launcher=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/chrome-launcher/dist/index.js')).href);
+  chrome=await launcher.launch({chromePath:require('@playwright/test').chromium.executablePath(),chromeFlags:['--headless=new','--disable-gpu']});
   const samples=[];for(let i=1;i<=3;i++){const result=await lighthouse(origin+'/',{port:chrome.port,output:'json',onlyCategories:['performance'],logLevel:'error'});const lhr=result.lhr;fs.writeFileSync(path.join(evidence,`lighthouse-${runId}-${i}.json`),JSON.stringify(lhr,null,2));samples.push(lhr.audits['largest-contentful-paint'].numericValue);console.log(`Lighthouse ${i}: LCP ${samples.at(-1)} ms`)}
   console.log('LCP mediana ms:',[...samples].sort((a,b)=>a-b)[1]);
  } finally {if(chrome)await chrome.kill();if(browser)await browser.close();server.closeAllConnections();server.close()}

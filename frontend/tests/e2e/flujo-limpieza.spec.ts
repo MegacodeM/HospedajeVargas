@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createStaff, date, login, paidReservation } from './cleaning-fixture'
 
-const dir=resolve('../docs/evidencias/t24/flujo-limpieza')
+const dir=resolve(process.env.E2E_JOURNEY_EVIDENCE_DIR || '../docs/evidencias/t24/flujo-limpieza')
 const root='/api/v1'
 const tasks='/operations/cleaning-tasks'
 const row=(page:Page)=>page.getByRole('row').filter({has:page.getByRole('cell',{name:'T19',exact:true})})
@@ -45,7 +45,7 @@ test('T24 · salida, asignaciones, ejecución, avisos, auditoría y disponibilid
   await mkdir(dir,{recursive:true})
   const db=process.env.E2E_DB_CONTAINER
   if(!db || !/^[a-f0-9]{64}$/.test(db)) throw new Error('Se requiere PostgreSQL efímero del runner T23.')
-  const sql=await readFile(resolve(dir,'verificar.sql'),'utf8')
+  const sql=await readFile(resolve('../docs/evidencias/t24/flujo-limpieza/verificar.sql'),'utf8')
   const snapshots:Record<string,unknown>={}
   const staff=await createStaff(page)
   const reservation=await paidReservation(page)

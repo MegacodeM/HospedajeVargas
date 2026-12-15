@@ -133,7 +133,7 @@ public class IdentityMigrationTests
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "HospedajeVargas.sln"))) root = root.Parent;
         Assert.NotNull(root);
-        var dll = Path.Combine(root!.FullName, "src", "HospedajeVargas.Api", "bin", "Debug", "net10.0", "HospedajeVargas.Api.dll");
+        var dll = TestHostPath.Resolve(root);
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
         start.ArgumentList.Add(dll); start.ArgumentList.Add("--migrate");
         start.Environment["ConnectionStrings__Migrator"] = connectionString;
