@@ -127,6 +127,16 @@ public sealed partial class HttpsCsrfTests
             replica = StartHost(replicaPort, pfx, password, ring.FullName, db);
             await WaitReady(client, replicaPort, replica);
             using (var replicaMe = await client.GetAsync($"https://127.0.0.1:{replicaPort}/api/v1/auth/me")) Assert.Equal(HttpStatusCode.OK, replicaMe.StatusCode);
+            using (var replicaForbidden = await client.GetAsync($"https://127.0.0.1:{replicaPort}/api/v1/admin/users")) Assert.Equal(HttpStatusCode.Forbidden, replicaForbidden.StatusCode);
+            using (var replicaMissingCsrf = new HttpRequestMessage(HttpMethod.Post, $"https://127.0.0.1:{replicaPort}/api/v1/auth/logout") { Content = JsonContent.Create(new { }) })
+            using (var denied = await client.SendAsync(replicaMissingCsrf)) Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+            using (var replicaInvalidCsrf = new HttpRequestMessage(HttpMethod.Post, $"https://127.0.0.1:{replicaPort}/api/v1/auth/logout") { Content = JsonContent.Create(new { }) })
+            {
+                replicaInvalidCsrf.Headers.Add("X-CSRF-TOKEN", "invalid");
+                using var denied = await client.SendAsync(replicaInvalidCsrf);
+                Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+            }
+            using (var stillAuthenticated = await client.GetAsync(baseUrl + "/me")) Assert.Equal(HttpStatusCode.OK, stillAuthenticated.StatusCode);
             await using (var expiryConnection = new NpgsqlConnection(db))
             {
                 await expiryConnection.OpenAsync();

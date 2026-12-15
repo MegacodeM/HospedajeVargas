@@ -463,6 +463,10 @@ EP-60 y EP-64: prueba ampliada de roles, sesión real, CSRF y filas de negocio p
 
 Las 27 mutaciones pendientes se ejercitaron con sesiones reales. En 26 se verificaron los éxitos y rechazos aplicables. EP-40 devolvió 409 antes de las 14:00 de Lima para ambos roles permitidos. Su regresión con reloj controlado acredita el ingreso, y queda pendiente recibir 200 con cookie real en el host normal. Se verificaron diez lecturas, incluidos reserva, pagos, tareas asignadas y avisos propios. T24 y AT-NF-01 siguen PARCIALES. [Matriz por endpoint y resultados](docs/evidencias/t24/p24-d1/informe.md).
 
+## P24-D2 · Réplicas y criterios restantes — PARCIAL
+
+La prueba HTTPS ampliada pasó 1/1 con dos procesos y PostgreSQL efímero. Comprobó continuidad y revocación de sesión, rechazo por rol y CSRF en la segunda réplica. Faltan Nginx y variantes entre propietarios y roles. EP-40 positivo con cookie real, revisión humana y cotejo semántico OpenAPI siguen pendientes. [Evidencia y alcance](docs/evidencias/t24/p24-d2/informe.md).
+
 ## T25 · Inicio local autorizado — EN CURSO, 13/12/2026
 
 El responsable autorizó T25 local y aprobó una excepción limitada a la dependencia T24→T25, manteniendo T24 PARCIAL. T04 está verificada; se reutilizan G-BASE y G-UI previamente autorizadas para el trabajo local, y ADR-007 fue aprobado técnicamente con G-BD en T02 condicionado al spike. No se aprueban AT-NF-01/11 ni el despliegue. Persisten 27 mutaciones, lecturas por recurso, 62 cotejos semánticos de OpenAPI para T27, variantes de dos réplicas y revisión visual humana. T25 se ejecutará con entornos efímeros, no la demo persistente.
