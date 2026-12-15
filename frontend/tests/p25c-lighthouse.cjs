@@ -15,10 +15,9 @@ const root=path.resolve('frontend/dist'), evidence=path.resolve('docs/evidencias
   const warm=await fetch(origin+'/api/v1/public/website'); if(!warm.ok)throw Error('No se pudo calentar la proyección pública.'); await warm.arrayBuffer();
   const fileUrl=require('node:url').pathToFileURL;
   const {default:lighthouse}=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/lighthouse/core/index.js')).href);
-  const launcher=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/chrome-launcher/dist/index.js')).href);
-  chrome=await launcher.launch({chromePath:require('@playwright/test').chromium.executablePath(),chromeFlags:['--headless=new','--disable-gpu']});
+  chrome=await require('./lighthouse/browser.cjs').launch();
   const runId=require('node:crypto').randomUUID(),samples=[];
   for(let i=1;i<=3;i++){const result=await lighthouse(origin+'/',{port:chrome.port,output:'json',onlyCategories:['performance'],logLevel:'error'});const lhr=result.lhr;fs.writeFileSync(path.join(evidence,`lighthouse-${runId}-${i}.json`),JSON.stringify(lhr,null,2));samples.push(lhr.audits['largest-contentful-paint'].numericValue);console.log(`Lighthouse ${i}: LCP ${samples.at(-1)} ms`)}
   console.log('LCP mediana ms:',[...samples].sort((a,b)=>a-b)[1]);
- }finally{if(chrome)await chrome.kill();server.closeAllConnections();server.close()}
+ }finally{if(chrome)await chrome.close();server.closeAllConnections();server.close()}
 })().then(()=>process.exit(0)).catch(e=>{console.error(e.stack||e.message);process.exit(1)});

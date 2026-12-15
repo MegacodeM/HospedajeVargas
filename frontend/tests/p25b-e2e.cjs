@@ -34,9 +34,8 @@ const runId=require('node:crypto').randomUUID(); const apiPort=Number(process.en
   await visitor.screenshot({path:path.join(evidence,`visitante-${runId}.png`)}); console.log('E2E-05 navegador: título, portada y servicio visibles.');await browser.close();browser=null;
   const fileUrl=require('node:url').pathToFileURL;
   const {default:lighthouse}=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/lighthouse/core/index.js')).href);
-  const launcher=await import(fileUrl(path.resolve('frontend/tests/lighthouse/node_modules/chrome-launcher/dist/index.js')).href);
-  chrome=await launcher.launch({chromePath:require('@playwright/test').chromium.executablePath(),chromeFlags:['--headless=new','--disable-gpu']});
+  chrome=await require('./lighthouse/browser.cjs').launch();
   const samples=[];for(let i=1;i<=3;i++){const result=await lighthouse(origin+'/',{port:chrome.port,output:'json',onlyCategories:['performance'],logLevel:'error'});const lhr=result.lhr;fs.writeFileSync(path.join(evidence,`lighthouse-${runId}-${i}.json`),JSON.stringify(lhr,null,2));samples.push(lhr.audits['largest-contentful-paint'].numericValue);console.log(`Lighthouse ${i}: LCP ${samples.at(-1)} ms`)}
   console.log('LCP mediana ms:',[...samples].sort((a,b)=>a-b)[1]);
- } finally {if(chrome)await chrome.kill();if(browser)await browser.close();server.closeAllConnections();server.close()}
+ } finally {if(chrome)await chrome.close();if(browser)await browser.close();server.closeAllConnections();server.close()}
 })().then(()=>process.exit(0)).catch(e=>{console.error(e.stack||e.message);process.exit(1)});

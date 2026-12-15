@@ -42,7 +42,7 @@ try {
   if ($LASTEXITCODE -ne 0 -or !$container) { throw 'Docker no pudo iniciar PostgreSQL efímero.' }
   $env:E2E_DB_CONTAINER = $container
   for ($i = 0; $i -lt 80; $i++) {
-    docker exec $container pg_isready -U postgres 2>$null | Out-Null
+    docker exec $container pg_isready -h 127.0.0.1 -U postgres 2>$null | Out-Null
     if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Milliseconds 250
   }
   if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL efímero no estuvo listo.' }
